@@ -76,11 +76,13 @@ Set a business retention policy for leads, IP addresses, private files, queued j
 
 The website is live at https://micropipette-manufacturer.vercel.app/. The connected Vercel account can access the existing project `prj_B8ErQclXXMfSirv7QA7Tf1sBpIfT` in team `frisbee6` (`team_v8Ln0nCr3RLShPej2Avz3SyA`). The unrelated local CLI login cannot access this project; use the connected account or authenticate the CLI to the correct team instead of creating another project.
 
-Verified application release: commit `3d0228e`, Production deployment `dpl_4RUZGQG1t9GR7QSsDgfo7gcYNmYZ`, state READY. The existing public domain points to it. No application rebuild is needed for subsequent documentation/test-only changes.
+Pull request #1 was merged into `main` on 29 November 2026. The merge revision `719c061` automatically produced Production deployment `dpl_4hzaRSuLo5vZ2xqB8AsB69N1hj5z`, state READY. Its existing domain assignment, 14 live HTTP checks and signed-in admin dashboard were verified. The merge tree exactly matched the tested PR head. Later documentation/test-only commits do not alter that application implementation.
+
+Previous verified application deployment: `dpl_4RUZGQG1t9GR7QSsDgfo7gcYNmYZ` (revision `3d0228e`), retained as a rollback reference.
 
 ### Subsequent releases
 
-1. Run the repository verification checks and inspect [pull request #1](https://github.com/divyanhu9122/micropipette_manufacturer/pull/1), from `codex/production-backend` to `main`. Confirm the intended Production Branch in the existing Vercel project's Git settings before merging. The default repository branch still holds the older implementation until the PR is merged.
+1. Open a change branch and review its pull request into `main`, which is the verified Production Branch for the existing Vercel project. Run the repository verification checks before merging. Merging updates Production automatically; do not replay already applied database migrations as part of an ordinary code release.
 2. Keep Production and Preview configuration separate. The current branch push creates a Preview; Supabase credentials are configured only for Production. Use a separate Supabase project and non-sensitive fixtures if functional previews are needed. Do not copy the production secret into shared previews.
 3. Build the selected tested revision with the Production target and its Production environment values. Do not assign an existing unconfigured Preview build to the public domain. For the current release, the connected Vercel API rebuilt the selected source as Production; the public domain was assigned after the build became READY.
 4. Verify the deployment commit, target, READY state and existing domain assignment. Check public routes/search/sitemap, private route denials and the staff session. A successful build alone does not verify database access. Test real enquiry persistence or uploads only with explicit fixture permission; avoid duplicate submissions or unnecessary alerts.

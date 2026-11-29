@@ -11,7 +11,7 @@ The agreed scope is a product catalogue and quote-enquiry website with an intern
 - Persistent content/settings editors, publication controls, private draft previews, staged uploads, validation and unsaved-change protection.
 - Public pages, navigation, search, sitemap and quote selections use published records. Unpublished records stay private.
 - The reviewed public/admin defects are fixed. See [QA remediation](docs/QA_REMEDIATION.md) for the individual findings and verification limits.
-- The tested application revision `3d0228e` is live at [the existing website](https://micropipette-manufacturer.vercel.app/). Production deployment: `dpl_4RUZGQG1t9GR7QSsDgfo7gcYNmYZ`. The existing domain assignment was verified.
+- [Pull request #1](https://github.com/divyanhu9122/micropipette_manufacturer/pull/1) is merged into `main`. Its application tree was verified live at [the existing website](https://micropipette-manufacturer.vercel.app/) on merge revision `719c061`, Production deployment `dpl_4hzaRSuLo5vZ2xqB8AsB69N1hj5z`. The existing domain assignment and signed-in admin session were verified after deployment.
 
 ## Verification and release
 
@@ -19,7 +19,7 @@ The latest application release passed 65 backend/database/workflow tests, eight 
 
 The verification workflow now also starts the built server and runs the expanded HTTP smoke suite without production credentials; all 45 checks passed locally with backend credentials disabled. Separate editor/sales accounts on the live site, final published product/PDF journeys, email delivery, physical devices and additional browsers still need acceptance checks.
 
-Code is pushed to `codex/production-backend`; [pull request #1](https://github.com/divyanhu9122/micropipette_manufacturer/pull/1) targets `main`. The default branch still contains the older application until that PR is merged. The live release was built with Production environment values. A successful branch Preview build does not establish that its backend is configured. See [release operations](docs/BACKEND_SETUP.md#existing-vercel-deployment).
+The default branch `main` now contains the tested implementation and automatically deploys to Production in the existing Vercel project. The merge had exactly the verified PR tree and passed 14 further live HTTP checks; the admin session and original database counts were preserved. The release uses Production environment values. A successful branch Preview build does not establish that its backend is configured. See [release operations](docs/BACKEND_SETUP.md#existing-vercel-deployment).
 
 ## Required before the full catalogue launch
 
