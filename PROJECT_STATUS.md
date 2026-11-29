@@ -1,103 +1,32 @@
-# Project Status & Safe Handover Document
+# Project status and handover
 
-> **Last Updated**: 25 October 2026  
-> **Repository Path**: `E:\divyanshu\micropipette`  
-> **Current Git Branch**: `main`  
-> **Overall Progress**: ~75% Complete (Frontend, UI Prototypes, Server API Handlers, and Mock CMS Integration: 100%; External CMS Infrastructure: Pending)
+Updated 29 November 2026, Asia/Kolkata. This replaces the obsolete prototype plan; earlier versions remain in Git history.
 
----
+The agreed scope is a product catalogue and quote-enquiry website with an internal CMS and separate admin, editor and sales permissions. Customer accounts, orders and payments are outside this scope.
 
-## 1. Project Purpose & Confirmed Scope
+## Completed
 
-**Micropipette Manufacturer** (`MicropipetteManufacturer.in` / `MicropipetteManufacturer.com`) is a B2B precision scientific liquid-handling and measurement platform. It supports product discovery, ISO 8655 calibration specifications, multi-facet volume/channel filtering, quotation requests (product-specific, universal, and OEM private-label), central technical resource downloads, SEO-indexed technical articles, and an internal Admin CMS management console.
+- One maintained Next.js application at the repository root; reference archives are not deployed applications.
+- Supabase PostgreSQL, staff Auth with MFA, role permissions, RLS, private Storage, auditing, persistent enquiries, shared limits and a notification outbox.
+- Persistent content/settings editors, publication controls, private draft previews, staged uploads, validation and unsaved-change protection.
+- Public pages, navigation, search, sitemap and quote selections use published records. Unpublished records stay private.
+- The reviewed public/admin defects are fixed. See [QA remediation](docs/QA_REMEDIATION.md) for the individual findings and verification limits.
+- The tested application revision `3d0228e` is live at [the existing website](https://micropipette-manufacturer.vercel.app/). Production deployment: `dpl_4RUZGQG1t9GR7QSsDgfo7gcYNmYZ`. The existing domain assignment was verified.
 
-### Permitted Corporate Brands
-- **`LABXE`**: Scientific liquid-handling equipment, single/multichannel pipettes, bottle-top dispensers, and electronic pipette controllers.
-- **`SSCIENCES`** (*Singh Science Systems*): Mini, Excellent, Science Plus (semi-autoclavable), FAC Plus (fully autoclavable), and 8-channel series (*"Technology For Better Science."*).
-- **`DANWER`**: High-precision analytical balances, laboratory scales, and precision instruments.
-- **Strict Prohibition**: `LABAIDS` is explicitly excluded from this repository and must never be referenced.
+## Verification and release
 
----
+The latest application release passed 65 backend/database/workflow tests, eight UI regression tests, lint, TypeScript, a production build, 34 local production smoke checks and 14 live HTTP checks. Authenticated admin checks covered draft persistence, validation, PNG/PDF uploads, private previews, settings controls and mobile navigation; temporary fixtures were removed.
 
-## 2. Technology Stack & Key Architecture
+The verification workflow now also starts the built server and runs the expanded HTTP smoke suite without production credentials; all 45 checks passed locally with backend credentials disabled. Separate editor/sales accounts on the live site, final published product/PDF journeys, email delivery, physical devices and additional browsers still need acceptance checks.
 
-- **Frontend**: Next.js 16.3.4 (App Router) + React 19.2.8 + strict TypeScript 5.
-- **Styling**: Vanilla CSS + scoped CSS Modules + custom design tokens (`src/styles/tokens.css`). Zero TailwindCSS.
-- **Typography**: Google Fonts via `next/font/google` (Manrope headings, Inter body/tables).
-- **API Pipeline**: Next.js Route Handlers (`/api/enquiries`, `/api/revalidate`) with in-memory IP rate limiting (5 req/min), honeypot spam protection, and RFC 5322 regex validation.
-- **Data Access Layer**: Dual-mode server CMS client (`src/lib/cms/`) with automatic fallback to verified internal datasets (`admin.data.ts`) when Supabase is offline.
-- **Target Backend (Stage 9)**: Supabase (PostgreSQL 16+, Supabase Storage, Row Level Security; specified in [`CMS_DATA_ARCHITECTURE.md`](CMS_DATA_ARCHITECTURE.md)).
+Code is pushed to `codex/production-backend`; [pull request #1](https://github.com/divyanhu9122/micropipette_manufacturer/pull/1) targets `main`. The default branch still contains the older application until that PR is merged. The live release was built with Production environment values. A successful branch Preview build does not establish that its backend is configured. See [release operations](docs/BACKEND_SETUP.md#existing-vercel-deployment).
 
----
+## Required before the full catalogue launch
 
-## 3. Verification & Test Status (25 October 2026)
+1. Supply and approve real product data, specifications, images, PDFs and company/legal copy. Existing unverified catalogue records remain drafts.
+2. Enter approved public company contact details and business hours in Settings. The staff login and enquiry-recipient emails are not automatically public contacts.
+3. Choose an email provider, verify its sender domain and configure private production credentials. Enquiries are saved in the CMS; outbound notifications remain pending. Auth SMTP is separate.
+4. Enable Supabase leaked-password protection where supported and replace the authenticator setup secret previously shared in chat if it remains active. These account-owner actions have not been performed.
+5. Approve retention, backup/restore and monitoring arrangements. Use a separate Supabase project for development and preview before further live-data testing.
 
-| Verification Check | Target / Scope | Result | Details |
-|---|---|:---:|---|
-| **TypeScript Typecheck** | Entire Repository (`npm run typecheck`) | **PASS (Code 0)** | Strict `tsc --noEmit` passed with 0 errors. |
-| **ESLint Quality Check** | Entire Repository (`npm run lint`) | **PASS (Code 0)** | 0 errors, 0 warnings. Unused imports in `route.ts` and `client.ts` resolved. |
-| **Turbopack Production Build** | Next.js App Router (`npm run build`) | **PASS (Code 0)** | Successfully generated all 85 static, SSG, and dynamic routes in ~56s. |
-| **Validation Engine** | Edge cases & RFC 5322 regex | **PASS (27/27)** | Verified bad domains, trailing dots, empty names, and length boundaries. |
-| **Live API Routes** | `/api/enquiries` & `/api/revalidate` | **PASS (13/13)** | Verified valid contact & OEM quotes, honeypot traps, 429 rate limiter, and 401 unauthorized webhooks. |
-| **CMS Fallback Fetchers** | `src/lib/cms/fetchers.ts` | **PASS (9/9)** | Verified products, categories, brands, resources, blog articles, and settings fallback. |
-| **Combined Test Suite** | `node scratch/test_suite.mjs` | **PASS (59/59)** | Executed via `npx tsx` against live local production server on port 3000. |
-
----
-
-## 4. Git Repository Status
-
-- **Branch**: `main`
-- **Working Tree**: Modified files prepared for review:
-  - `src/app/api/enquiries/route.ts` (removed unused `CmsEnquiryPayload` import)
-  - `src/lib/cms/client.ts` (removed unused `StrapiResponse`, `StrapiCollectionResponse` imports)
-  - `README.md` (comprehensive update replacing obsolete Phase 0 text)
-  - `PROJECT_STATUS.md` (new status and handover tracker)
-- **Commits Ahead of `origin/main`**: Exactly 4 commits pending push:
-  1. `39933d0`: Stage 7 admin prototypes for categories, brands, resources, blog, and settings
-  2. `343be83`: Stage 8 CMS Data Architecture specification and client foundation
-  3. `5124410`: Stage 12 enquiry API pipeline with spam protection, rate limiting, and client integration
-  4. `d834bdd`: Stage 12 RFC 5322 email validation fix, mock enquiry ID standardization, and 59-point test suite pass
-- **Commits Behind `origin/main`**: 0 (verified with `git fetch origin` and `git log main..origin/main`).
-
----
-
-## 5. Current Blockers & Pending Infrastructure
-
-1. **Pending Remote Push**: The 4 completed feature commits plus this hygiene commit need to be pushed to GitHub (`git push origin main`) upon TL review.
-2. **Supabase Backend & PostgreSQL (Stage 9)**: The architectural blueprint and data contracts are locked (`CMS_DATA_ARCHITECTURE.md`), and the client layer is being integrated with Supabase.
-3. **Transactional Email Service**: Inquiries currently log receipts to the server console; production SMTP / SES dispatch is pending Stage 12 production configuration.
-4. **Media CDN & Object Storage (Stage 11)**: AWS S3 or Cloudinary integration for PDF datasheets and high-res media is pending backend deployment.
-
----
-
-## 6. How to Run and Test
-
-```sh
-# 1. Start local development server
-npm run dev
-
-# 2. Run static type checking
-npm run typecheck
-
-# 3. Run linting checks
-npm run lint
-
-# 4. Run production build
-npm run build
-
-# 5. Run 59-point automated test suite (requires server on port 3000)
-npx tsx scratch/test_suite.mjs
-```
-
----
-
-## 7. Exact Next Task: Stage 9 — Supabase Backend Initialization
-
-- **Objective**: Stand up the managed Supabase backend (PostgreSQL 16+, Supabase Storage, Row Level Security) and connect the Next.js frontend client layer.
-- **Reference Document**: [`CMS_DATA_ARCHITECTURE.md`](CMS_DATA_ARCHITECTURE.md) (contains full table schemas for Products, Categories, Brands, Resources, Blog Articles, Applications, FAQs, Enquiries, and Settings).
-- **Step-by-Step Sequence**:
-  1. Initialize Supabase managed project and database instance.
-  2. Configure PostgreSQL tables and schema matching `CMS_DATA_ARCHITECTURE.md`.
-  3. Configure Supabase Storage buckets for product media and PDF technical documents.
-  4. Configure Row Level Security (RLS) policies and role permissions (`anon` read, server-side enquiry write).
-  5. Set environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`) to connect frontend.
+No completion percentage is assigned: code delivery, content approval and operational readiness are separate acceptance items. Connection commands are in [backend setup](docs/BACKEND_SETUP.md), and implementation details are in [architecture](docs/ARCHITECTURE.md).
