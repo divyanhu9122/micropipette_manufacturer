@@ -56,12 +56,12 @@ npm run lint
 npm run typecheck
 npm run build
 npm audit --omit=dev
-npm run start -- --hostname 127.0.0.1 --port 3010
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3010
 # In another terminal:
 node tests/smoke.mjs http://127.0.0.1:3010
 ```
 
-Unit/route tests use controlled network fixtures. Database tests replay the actual migrations in embedded PostgreSQL and test grants/RLS for anonymous, unapproved, password-only, admin, editor, sales, disabled and revoked sessions. CI does not require production credentials.
+Unit/route tests use controlled network fixtures. Database tests replay the actual migrations in embedded PostgreSQL and test grants/RLS for anonymous, unapproved, password-only, admin, editor, sales, disabled and revoked sessions. CI also starts the production build and checks public pages, canonical links, security headers and denial of private routes. CI does not require production credentials and its smoke checks never submit a valid enquiry.
 
 The opt-in live integration test creates clearly labelled disposable Auth accounts, catalogue records, an enquiry and private files in the configured Supabase project, then cleans up only its own fixtures. Run only against an owned local server with email delivery disabled. Production intake requires Vercel's trusted IP headers; to simulate them on a loopback production test server:
 
@@ -76,6 +76,6 @@ Do not expose that simulated server to the network. Do not set VERCEL=1 on an ar
 
 ## Deployment
 
-The intended address remains https://micropipette-manufacturer.vercel.app/. Production deployment requires access to that existing Vercel project. No replacement hosting project is required. Configure production environment values privately, link the existing project, deploy the tested revision and smoke-test the public forms and staff workflows. Do not provide production secrets to untrusted preview builds.
+The application is live at https://micropipette-manufacturer.vercel.app/ in the existing Vercel project. The tested application revision is `3d0228e`; [pull request #1](https://github.com/divyanhu9122/micropipette_manufacturer/pull/1) contains it and targets `main`. The default GitHub branch has not yet been merged. Follow the [release procedure](docs/BACKEND_SETUP.md#existing-vercel-deployment) for subsequent updates. Branch previews currently lack a separate Supabase backend; they are not proof of working production forms or staff access. Do not provide production secrets to untrusted preview builds.
 
-See [architecture](docs/ARCHITECTURE.md), [operations and connection](docs/BACKEND_SETUP.md), and [current change report](docs/CHANGE_REPORT.md).
+See [project status and owner actions](PROJECT_STATUS.md), [QA fixes](docs/QA_REMEDIATION.md), [architecture](docs/ARCHITECTURE.md), [operations and connection](docs/BACKEND_SETUP.md), and [current change report](docs/CHANGE_REPORT.md).

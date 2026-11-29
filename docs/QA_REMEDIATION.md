@@ -41,6 +41,7 @@ The cleanup API requires active staff membership, the appropriate content permis
 - Eight server-rendered UI regression tests cover catalogue options/default selections, contact settings/fallbacks, About links/placeholders and structured settings controls.
 - Production build, lint and TypeScript checks pass.
 - The local production smoke suite passed 34 checks without creating enquiries or sending email.
+- The expanded smoke suite subsequently passed 45 checks with backend credentials disabled and is now part of GitHub verification. It also checks the running server's security headers, page canonicals, private previews, cleanup authorization, job access, sitemap and robots output.
 - Browser checks confirmed empty quote selection, dialog focus/Tab/Escape/return focus, FAQ semantic visibility, brand destinations, search loading then results, manual hero navigation and a 390-pixel phone viewport without horizontal document overflow.
 
 Separate editor/sales production accounts, real published product/PDF journeys, delivered email, physical devices and other browsers require further acceptance checks. Production admin checks verified discard confirmation/cancellation, staged PNG/PDF uploads, field validation and focus, draft saving/reopening, specification persistence, authenticated previews and image delivery, named contact settings, mobile header spacing and hidden navigation. The temporary product and both uploaded files were removed; original catalogue counts and staff access were preserved. Detailed evidence is stored locally.

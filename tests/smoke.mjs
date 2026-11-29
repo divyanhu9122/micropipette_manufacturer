@@ -15,6 +15,12 @@ for (const route of [
   "/products",
   "/resources",
   "/contact",
+  "/about",
+  "/request-quote",
+  "/faq",
+  "/search",
+  "/privacy-policy",
+  "/terms",
   "/staff/login",
 ]) {
   const response = await fetch(base + route, {
@@ -23,6 +29,41 @@ for (const route of [
   const html = await response.text();
   assert.equal(response.status, 200, route);
   assert.ok(html.includes("<html"), `${route} did not return a page`);
+  assert.equal(response.headers.get("x-frame-options"), "DENY", route);
+  assert.equal(
+    response.headers.get("x-content-type-options"),
+    "nosniff",
+    route,
+  );
+  assert.match(
+    response.headers.get("content-security-policy") || "",
+    /frame-ancestors 'none'/,
+    route,
+  );
+  if (
+    [
+      "/products",
+      "/resources",
+      "/contact",
+      "/about",
+      "/request-quote",
+      "/faq",
+    ].includes(route)
+  ) {
+    const canonicals = [
+      ...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"[^>]*>/g),
+    ];
+    assert.equal(canonicals.length, 1, `${route} must have one canonical`);
+    const canonical = new URL(canonicals[0][1]);
+    assert.equal(canonical.pathname, route, `${route} canonical path`);
+    if (process.env.NEXT_PUBLIC_SITE_URL) {
+      assert.equal(
+        canonical.origin,
+        new URL(process.env.NEXT_PUBLIC_SITE_URL).origin,
+        `${route} canonical origin`,
+      );
+    }
+  }
   checks++;
 }
 
@@ -31,6 +72,7 @@ for (const route of [
   "/admin/enquiries",
   "/admin/products",
   "/admin/settings",
+  "/admin/preview/products/22222222-2222-4222-8222-222222222222",
 ]) {
   const response = await fetch(base + route, { redirect: "manual" });
   // Next.js may stream a 200 shell before the server-page guard redirects.
@@ -78,6 +120,7 @@ const administrativeRoutes = [
   ["POST", "/api/admin/staff"],
   ["PATCH", `/api/admin/staff/${id}`],
   ["GET", `/api/admin/enquiries/${id}/attachment`],
+  ["DELETE", "/api/admin/media"],
 ];
 for (const [method, route] of administrativeRoutes) {
   const response = await fetch(base + route, {
@@ -130,6 +173,40 @@ assert.equal(response.status, 403);
 checks++;
 response = await fetch(base + "/api/revalidate", { method: "POST" });
 assert.equal(response.status, 401);
+checks++;
+
+response = await fetch(base + "/api/jobs/notifications");
+assert.equal(response.status, 401);
+assert.match(response.headers.get("cache-control"), /private.*no-store/);
+checks++;
+
+response = await fetch(base + "/sitemap.xml");
+assert.equal(response.status, 200);
+const sitemap = await response.text();
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  (match) => new URL(match[1]),
+);
+assert.ok(locations.some((url) => url.pathname === "/request-quote"));
+assert.ok(
+  locations.every(
+    (url) => !/^\/(admin|staff|auth|api)(\/|$)/.test(url.pathname),
+  ),
+);
+if (process.env.NEXT_PUBLIC_SITE_URL) {
+  assert.ok(
+    locations.every(
+      (url) => url.origin === new URL(process.env.NEXT_PUBLIC_SITE_URL).origin,
+    ),
+  );
+}
+checks++;
+
+response = await fetch(base + "/robots.txt");
+assert.equal(response.status, 200);
+const robots = await response.text();
+assert.match(robots, /Disallow: \/admin\//);
+assert.match(robots, /Disallow: \/staff\//);
+assert.match(robots, /Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
 checks++;
 
 function walk(directory) {

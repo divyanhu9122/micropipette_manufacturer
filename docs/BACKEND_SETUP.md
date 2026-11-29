@@ -36,7 +36,7 @@ node scripts/check-backend.mjs --remote
 node scripts/check-backend.mjs --remote --production
 ```
 
-The remote check sends HEAD requests only. It verifies connectivity/columns, not policy correctness. npm test replays policy tests without live keys. Keep production and development/preview projects separate before adding real customer data; this initial project currently supports setup and disposable integration testing. Never copy real lead data into test fixtures.
+The remote check sends HEAD requests only. It verifies connectivity/columns, not policy correctness. npm test replays policy tests without live keys. The connected project now serves the live website. Use a separate development/preview project for future fixture-based integration runs and never copy real lead data into test fixtures.
 
 ## First administrator and recovery
 
@@ -74,4 +74,16 @@ Set a business retention policy for leads, IP addresses, private files, queued j
 
 ## Existing Vercel deployment
 
-Keep https://micropipette-manufacturer.vercel.app/. The logged-in CLI account rajuyadav03 currently cannot access its project. The owner is arranging access. Link that existing project when it becomes visible, set Production environment variables privately and deploy the tested revision. Do not create a replacement URL or publish secrets in Git/PRs/preview environments. Verify public routes, enquiry persistence and upload, sign-in/MFA, role permissions and private-cache headers after deployment. The GitHub branch can be reviewed before changing the live site.
+The website is live at https://micropipette-manufacturer.vercel.app/. The connected Vercel account can access the existing project `prj_B8ErQclXXMfSirv7QA7Tf1sBpIfT` in team `frisbee6` (`team_v8Ln0nCr3RLShPej2Avz3SyA`). The unrelated local CLI login cannot access this project; use the connected account or authenticate the CLI to the correct team instead of creating another project.
+
+Verified application release: commit `3d0228e`, Production deployment `dpl_4RUZGQG1t9GR7QSsDgfo7gcYNmYZ`, state READY. The existing public domain points to it. No application rebuild is needed for subsequent documentation/test-only changes.
+
+### Subsequent releases
+
+1. Run the repository verification checks and inspect [pull request #1](https://github.com/divyanhu9122/micropipette_manufacturer/pull/1), from `codex/production-backend` to `main`. Confirm the intended Production Branch in the existing Vercel project's Git settings before merging. The default repository branch still holds the older implementation until the PR is merged.
+2. Keep Production and Preview configuration separate. The current branch push creates a Preview; Supabase credentials are configured only for Production. Use a separate Supabase project and non-sensitive fixtures if functional previews are needed. Do not copy the production secret into shared previews.
+3. Build the selected tested revision with the Production target and its Production environment values. Do not assign an existing unconfigured Preview build to the public domain. For the current release, the connected Vercel API rebuilt the selected source as Production; the public domain was assigned after the build became READY.
+4. Verify the deployment commit, target, READY state and existing domain assignment. Check public routes/search/sitemap, private route denials and the staff session. A successful build alone does not verify database access. Test real enquiry persistence or uploads only with explicit fixture permission; avoid duplicate submissions or unnecessary alerts.
+5. Keep the previous known-good Production deployment ID for rollback. A code rollback does not undo database migrations or restore deleted business data. Migrations must remain backward-compatible with any release that may be restored.
+
+Never publish credentials in Git, pull requests, logs or screenshots. Private environment changes require a new deployment to affect running application code. The final catalogue, public contact details and notification provider remain separate launch inputs; see [current status](../PROJECT_STATUS.md).
