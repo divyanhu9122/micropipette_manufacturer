@@ -38,12 +38,12 @@ The cleanup API requires active staff membership, the appropriate content permis
 ## Verification
 
 - 65 backend, configuration, workflow and database-policy tests pass, including cleanup authorization, preservation of referenced media and failure handling.
-- Six server-rendered UI regression tests cover catalogue options/default selections, contact settings/fallbacks, About links/placeholders and structured settings controls.
+- Eight server-rendered UI regression tests cover catalogue options/default selections, contact settings/fallbacks, About links/placeholders and structured settings controls.
 - Production build, lint and TypeScript checks pass.
 - The local production smoke suite passed 34 checks without creating enquiries or sending email.
 - Browser checks confirmed empty quote selection, dialog focus/Tab/Escape/return focus, FAQ semantic visibility, brand destinations, search loading then results, manual hero navigation and a 390-pixel phone viewport without horizontal document overflow.
 
-Separate editor/sales production accounts, real published product/PDF journeys, delivered email, physical devices and other browsers require further acceptance checks. Production admin checks after deployment are recorded separately in the local QA evidence.
+Separate editor/sales production accounts, real published product/PDF journeys, delivered email, physical devices and other browsers require further acceptance checks. Production admin checks verified discard confirmation/cancellation, staged PNG/PDF uploads, field validation and focus, draft saving/reopening, specification persistence, authenticated previews and image delivery, named contact settings, mobile header spacing and hidden navigation. The temporary product and both uploaded files were removed; original catalogue counts and staff access were preserved. Detailed evidence is stored locally.
 
 ## Remaining owner actions
 

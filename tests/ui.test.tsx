@@ -112,3 +112,31 @@ test("contact settings provide named controls and invalid JSON stays recoverable
   assert.match(invalid, /<textarea/);
   assert.match(invalid, /Enter a valid JSON object/);
 });
+
+test("an unselected settings group does not offer arbitrary specification fields", () => {
+  const html = renderToStaticMarkup(
+    <ObjectFields
+      id="settings"
+      label="Public settings"
+      group=""
+      value="{}"
+      onChange={() => {}}
+    />,
+  );
+  assert.match(html, /Choose a settings group first/);
+  assert.doesNotMatch(html, /New specification label|Add specification/);
+});
+
+test("custom specification labels keep valid input IDs and associated labels", () => {
+  const html = renderToStaticMarkup(
+    <ObjectFields
+      id="specifications"
+      label="Specifications"
+      value='{"Accuracy at 10 µL":"±1%"}'
+      onChange={() => {}}
+    />,
+  );
+  assert.match(html, /for="specifications-entry-0"/);
+  assert.match(html, /id="specifications-entry-0"/);
+  assert.doesNotMatch(html, /id="[^"]*\s[^"]*"/);
+});

@@ -354,7 +354,7 @@ export const CONTENT_DEFINITIONS: Record<ContentEntity, ContentDefinition> = {
         label: "Public settings",
         type: "json",
         default: "{}",
-        hint: "site: name, tagline, description, logo, favicon. contact: email, phone, address, linkedin, twitter. seo: title, description, image. navigation: catalogueUrl. Values are text. Never put credentials here.",
+        hint: "Choose a settings group and fill its named fields. Contact settings include business hours. Advanced JSON is available when needed. Never put credentials here.",
       },
       publication("is_public"),
     ],

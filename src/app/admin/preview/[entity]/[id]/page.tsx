@@ -10,6 +10,8 @@ import { parseRecordId } from "@/lib/validation/admin";
 import styles from "@/features/admin/Admin.module.css";
 import css from "@/features/admin/cms/Cms.module.css";
 
+export const metadata = { title: "Private content preview" };
+
 export default async function ContentPreview({
   params,
 }: {
@@ -32,6 +34,19 @@ export default async function ContentPreview({
   if (error)
     throw new Error("The saved preview could not load. Please try again.");
   if (!data) notFound();
+  const linkedNames = new Map<string, string>();
+  await Promise.all(
+    definition.fields
+      .filter((field) => field.lookup && data[field.key])
+      .map(async (field) => {
+        const { data: linked } = await client
+          .from(field.lookup!)
+          .select("name")
+          .eq("id", data[field.key])
+          .maybeSingle();
+        linkedNames.set(field.key, linked?.name || "Linked record unavailable");
+      }),
+  );
   return (
     <div className={styles.workspace}>
       <p className={css.notice}>
@@ -50,7 +65,12 @@ export default async function ContentPreview({
         )
         .map((field) => {
           const value = data[field.key];
-          if (value === null || value === "" || value === undefined)
+          if (
+            value === null ||
+            value === "" ||
+            value === undefined ||
+            (typeof value === "object" && Object.keys(value).length === 0)
+          )
             return null;
           const values = Array.isArray(value) ? value : [value];
           return (
@@ -96,10 +116,18 @@ export default async function ContentPreview({
                 })
               ) : (
                 <div className={css.detail}>
-                  {typeof value === "object" ? (
+                  {linkedNames.has(field.key) ? (
+                    linkedNames.get(field.key)
+                  ) : typeof value === "object" ? (
                     <pre style={{ whiteSpace: "pre-wrap" }}>
                       {JSON.stringify(value, null, 2)}
                     </pre>
+                  ) : typeof value === "boolean" ? (
+                    value ? (
+                      "Yes"
+                    ) : (
+                      "No"
+                    )
                   ) : (
                     String(value)
                   )}

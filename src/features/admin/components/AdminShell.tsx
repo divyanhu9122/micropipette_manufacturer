@@ -27,6 +27,7 @@ export default function AdminShell({
     settings: "Settings",
     staff: "Staff access",
     enquiries: "Enquiries",
+    preview: "Content preview",
   };
   const title =
     pathname === "/admin"

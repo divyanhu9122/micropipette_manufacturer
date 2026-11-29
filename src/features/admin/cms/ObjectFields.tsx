@@ -55,7 +55,8 @@ export default function ObjectFields({
   } catch {
     valid = false;
   }
-  const fields = group
+  const settingsMode = group !== undefined;
+  const fields = settingsMode
     ? SETTING_FIELDS[group] || []
     : Object.keys(object).map((key) => ({ key, label: key, type: "text" }));
   const complex = Object.values(object).some(
@@ -67,19 +68,21 @@ export default function ObjectFields({
     <div id={id} role="group" aria-label={label}>
       {!advanced && valid && !complex ? (
         <div className={css.objectFields}>
-          {group && !fields.length && <p>Choose a settings group first.</p>}
-          {fields.map((field) => (
+          {settingsMode && !fields.length && (
+            <p>Choose a settings group first.</p>
+          )}
+          {fields.map((field, index) => (
             <div key={field.key}>
-              <label htmlFor={`${id}-${field.key}`}>{field.label}</label>
+              <label htmlFor={`${id}-entry-${index}`}>{field.label}</label>
               <input
-                id={`${id}-${field.key}`}
+                id={`${id}-entry-${index}`}
                 name={field.key}
                 type={field.type || "text"}
                 className={styles.field}
                 value={String(object[field.key] ?? "")}
                 onChange={(event) => change(field.key, event.target.value)}
               />
-              {!group && (
+              {!settingsMode && (
                 <button
                   type="button"
                   onClick={() => {
@@ -93,7 +96,7 @@ export default function ObjectFields({
               )}
             </div>
           ))}
-          {!group && (
+          {!settingsMode && (
             <div>
               <label htmlFor={`${id}-new`}>New specification label</label>
               <input
