@@ -34,7 +34,7 @@ export default function ProductToolbar({
         <input
           aria-label="Search products by name, model or brand"
           type="search"
-          placeholder="Search product, model, SKU or brand"
+          placeholder="Search by name, model or brand"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
         />

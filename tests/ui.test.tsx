@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import CatalogueImage from "@/components/products/CatalogueImage";
 import ProductListingApp from "@/features/products/product-listing/ProductListingApp";
 import UniversalQuoteApp from "@/features/products/universal-quote/UniversalQuoteApp";
+import ProductEnquiryForm from "@/features/products/product-enquiry/ProductEnquiryForm";
+import { productCatalog } from "@/features/products/product-detail/product-detail.data";
 import ContactPageApp from "@/features/contact/ContactPageApp";
 import AboutPageApp from "@/features/about/AboutPageApp";
 import ObjectFields from "@/features/admin/cms/ObjectFields";
@@ -182,4 +184,15 @@ test("only public catalogue image routes get a responsive rendition set", () => 
     />,
   );
   assert.doesNotMatch(staffImage, /srcSet|[?&]width=/i);
+});
+
+test("product quotes show the saved model and omit the label when it is missing", () => {
+  const example = Object.values(productCatalog)[0];
+  for (const model of ["M-17", ""]) {
+    const html = renderToStaticMarkup(
+      <ProductEnquiryForm product={{ ...example, title: "Precision balance", productCode: model }} />,
+    );
+    assert.ok(html.includes(model ? 'value="Precision balance (Model M-17)"' : 'value="Precision balance"'));
+    assert.doesNotMatch(html, /SKU:/);
+  }
 });

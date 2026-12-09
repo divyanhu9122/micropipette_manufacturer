@@ -20,6 +20,9 @@ export default function ProductEnquiryForm({
   product,
 }: ProductEnquiryFormProps) {
   const navigation = useSiteNavigation();
+  const productLabel = product.productCode
+    ? `${product.title} (Model ${product.productCode})`
+    : product.title;
   const preferredBrands = Array.from(
     new Set([
       product.brand,
@@ -81,7 +84,7 @@ export default function ProductEnquiryForm({
             : undefined,
           country: formData.country || "Not specified",
           type: "Product Quote",
-          product: `${product.title} (${product.productCode || product.slug})`,
+          product: productLabel,
           productSlug: product.slug,
           quantity: formData.quantity,
           message: [
@@ -274,7 +277,7 @@ export default function ProductEnquiryForm({
             <span>Selected Product</span>
             <input
               type="text"
-              value={`${product.title} (SKU: ${product.productCode})`}
+              value={productLabel}
               readOnly
             />
           </label>
