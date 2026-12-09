@@ -43,9 +43,33 @@ export function errorResponse(error: unknown, operation: string) {
 }
 
 export function databaseError(
-  error: { code?: string } | null,
+  error: { code?: string; message?: string } | null,
   operation: string,
 ): never {
+  const validation: Record<string, [string, string]> = {
+    product_existing_slug: [
+      "slug",
+      "Existing product URLs require a redirect plan before changing.",
+    ],
+    product_reserved_slug: [
+      "slug",
+      "This URL is used by a catalogue page. Choose a different slug.",
+    ],
+    product_public_summary: [
+      "short_description",
+      "Add a short overview before publishing.",
+    ],
+    product_public_brand: ["brand_id", "Choose a published brand."],
+    product_public_category: ["category_id", "Choose a published category."],
+  };
+  const field =
+    error?.message && Object.hasOwn(validation, error.message)
+      ? validation[error.message]
+      : undefined;
+  if (error?.code === "23514" && field)
+    throw new HttpError(400, "INVALID_INPUT", field[1], {
+      [field[0]]: field[1],
+    });
   const status =
     error?.code === "42501"
       ? 403

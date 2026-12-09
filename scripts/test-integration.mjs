@@ -260,6 +260,8 @@ async function run() {
       method: "POST",
       body: {
         title: `Integration instrument ${runId}`,
+        short_description:
+          "Synthetic catalogue entry for the integration test.",
         slug,
         brand_id: brand.id,
         category_id: category.id,

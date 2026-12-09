@@ -13,28 +13,8 @@ export default async function Dashboard() {
     "resources",
     "enquiries",
   ];
-  const contentTables = tables.filter((table) => table !== "enquiries");
-  const [results, published, contact, audit] = await Promise.all([
-    Promise.all(
-      tables.map((table) =>
-        client.from(table).select("id", { count: "exact", head: true }),
-      ),
-    ),
-    Promise.all(
-      contentTables.map((table) =>
-        client
-          .from(table)
-          .select("id", { count: "exact", head: true })
-          .eq(
-            table === "blog_articles"
-              ? "is_published"
-              : table === "resources"
-                ? "is_public"
-                : "is_active",
-            true,
-          ),
-      ),
-    ),
+  const [counts, contact, audit] = await Promise.all([
+    client.rpc("staff_catalogue_counts"),
     client
       .from("settings")
       .select("value")
@@ -75,9 +55,11 @@ export default async function Dashboard() {
       }
     }),
   );
-  const failed =
-    [...results, ...published].some((result) => result.error) ||
-    Boolean(audit.error || contact.error);
+  type Counts = { section: string; total: number; published: number | null };
+  const byTable = new Map(
+    (counts.data as Counts[] | null)?.map((row) => [row.section, row]),
+  );
+  const failed = Boolean(counts.error || audit.error || contact.error);
   return (
     <div className={styles.workspace}>
       <div className={styles.pageHead}>
@@ -98,23 +80,24 @@ export default async function Dashboard() {
         </p>
       )}
       <div className={styles.kpis}>
-        {tables.map((table, index) => (
-          <article className={styles.kpi} key={table}>
-            <div className={styles.kpiLabel}>{table.replaceAll("_", " ")}</div>
-            <div className={styles.kpiValue}>
-              {results[index].error
-                ? "Unavailable"
-                : (results[index].count ?? 0)}
-            </div>
-            {index < published.length && (
-              <p className={css.help}>
-                {published[index].error
-                  ? "Publication counts unavailable"
-                  : `${published[index].count ?? 0} published · ${(results[index].count ?? 0) - (published[index].count ?? 0)} drafts`}
-              </p>
-            )}
-          </article>
-        ))}
+        {tables.map((table) => {
+          const row = byTable.get(table);
+          return (
+            <article className={styles.kpi} key={table}>
+              <div className={styles.kpiLabel}>
+                {table.replaceAll("_", " ")}
+              </div>
+              <div className={styles.kpiValue}>
+                {row?.total ?? "Unavailable"}
+              </div>
+              {row && row.published !== null && (
+                <small>
+                  {row.published} published · {row.total - row.published} drafts
+                </small>
+              )}
+            </article>
+          );
+        })}
       </div>
       <p className={css.notice}>
         {notificationConfig()
@@ -123,10 +106,10 @@ export default async function Dashboard() {
       </p>
       <p className={css.help}>
         Launch checks:{" "}
-        {published[0].count
+        {byTable.get("products")?.published
           ? "Published products available."
           : "No products are published yet."}{" "}
-        {published[4].count
+        {byTable.get("resources")?.published
           ? "Published resources available; verify their files before launch."
           : "Upload and publish approved PDFs."}{" "}
         {contact.data?.value?.email || contact.data?.value?.phone
