@@ -1,5 +1,6 @@
 "use client";
 
+import CatalogueImage from "@/components/products/CatalogueImage";
 import { useState } from "react";
 import Link from "next/link";
 import styles from "./Brands.module.css";
@@ -142,14 +143,20 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
                 {brand.featuredProducts.map((product) => (
                   <article key={product.id} className={styles.bdProductItem}>
                     <div className={styles.bdProductMedia}>
-                      <div className={styles.pipetteIconGraphic}>
-                        <div className={styles.pipetteIconTop} />
-                        <div className={styles.pipetteIconBody}>
-                          {brand.name.slice(0, 4)}
-                        </div>
-                        <div className={styles.pipetteIconShaft} />
-                        <div className={styles.pipetteIconTip} />
-                      </div>
+                      {product.imageUrl && (
+                        <CatalogueImage
+                          src={product.imageUrl}
+                          alt={product.title}
+                          width={320}
+                          height={185}
+                          sizes="(max-width: 640px) 90vw, 320px"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "contain",
+                          }}
+                        />
+                      )}
                       <span>{product.typeLabel}</span>
                     </div>
                     <div className={styles.bdProductBody}>

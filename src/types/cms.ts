@@ -64,6 +64,43 @@ export interface Product {
   categories?: Category;
 }
 
+export type RelatedCatalogueProduct = Pick<
+  Product,
+  | "id"
+  | "slug"
+  | "title"
+  | "category_id"
+  | "images"
+  | "short_description"
+  | "mechanism"
+  | "brands"
+  | "categories"
+>;
+
+export type CatalogueProduct = Pick<
+  Product,
+  | "id"
+  | "slug"
+  | "title"
+  | "model_number"
+  | "brand_id"
+  | "category_id"
+  | "description"
+  | "short_description"
+  | "volume_min"
+  | "volume_max"
+  | "volume_unit"
+  | "channels"
+  | "is_autoclavable"
+  | "autoclave_type"
+  | "mechanism"
+  | "specifications"
+  | "images"
+  | "is_featured"
+  | "brands"
+  | "categories"
+>;
+
 // ─── Blog Article ─────────────────────────────────────────────────────────────
 
 export interface BlogArticle {

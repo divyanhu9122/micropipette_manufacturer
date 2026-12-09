@@ -38,6 +38,11 @@
   --transition-hero: 0.7s ease;
   --transition-dot: 0.25s ease;
 
+  --layer-sticky: 40;
+  --layer-header: 50;
+  --layer-backdrop: 70;
+  --layer-drawer: 80;
+  --layer-dialog: 100;
   --topbar-height: 40px;
   --navbar-height: 86px;
 }

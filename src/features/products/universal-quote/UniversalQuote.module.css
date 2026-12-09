@@ -730,7 +730,7 @@
 
 @media (max-width: 980px) {
   .uqLayout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .uqContext {
     position: static;
@@ -742,7 +742,7 @@
   .uqGrid,
   .uqChoiceGrid,
   .productCheckList {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .uqSpan2 {
     grid-column: auto;
@@ -760,4 +760,16 @@
   .uqSummaryToggle h2 {
     font-size: 18px;
   }
+}
+
+.uqLayout > *, .uqGrid > *, .productCheckItem, .uqQtyRow > * {
+  min-width: 0;
+}
+.productCheckItem span, .uqQtyRow span, .uqSummaryProductRow, .submittedCard strong {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .uqGrid input:not([type="checkbox"]), .uqGrid select, .uqGrid textarea { font-size: 16px; max-width: 100%; min-width: 0; }
+  .uqQtyHead, .uqQtyRow { grid-template-columns: minmax(0, 1fr) 4.5rem 2rem; gap: 4px; padding-inline: 6px; }
+  .uqQtyRow input { width: 100%; }
 }

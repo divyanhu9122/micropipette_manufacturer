@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import CatalogueImage from "@/components/products/CatalogueImage";
+import ProductListingApp from "@/features/products/product-listing/ProductListingApp";
 import UniversalQuoteApp from "@/features/products/universal-quote/UniversalQuoteApp";
 import ContactPageApp from "@/features/contact/ContactPageApp";
 import AboutPageApp from "@/features/about/AboutPageApp";
@@ -139,4 +141,45 @@ test("custom specification labels keep valid input IDs and associated labels", (
   assert.match(html, /for="specifications-entry-0"/);
   assert.match(html, /id="specifications-entry-0"/);
   assert.doesNotMatch(html, /id="[^"]*\s[^"]*"/);
+});
+
+test("the first catalogue HTML contains the requested model and its product link", () => {
+  const products = ["A", "B"].map((model) => ({
+    id: model,
+    slug: "product-" + model.toLowerCase(),
+    title: "Catalogue model " + model,
+    modelNumber: "MODEL-" + model,
+    brandLabel: "Fixture",
+    typeLabel: "Balance",
+    description: "Summary",
+    specs: [],
+    family: "Balances",
+  }));
+  const html = renderToStaticMarkup(
+    <ProductListingApp products={products} initialQuery="q=MODEL-B" />,
+  );
+  assert.match(html, /<article[^>]*>[\s\S]*Catalogue model B/);
+  assert.match(html, /href="\/products\/product-b"/);
+  assert.doesNotMatch(html, /Catalogue model A|Loading products/);
+});
+
+test("only public catalogue image routes get a responsive rendition set", () => {
+  const props = {
+    alt: "Product photo",
+    width: 160,
+    height: 100,
+    sizes: "160px",
+  };
+  const publicImage = renderToStaticMarkup(
+    <CatalogueImage {...props} src="/api/media/images/example/photo.jpg" />,
+  );
+  assert.match(publicImage, /width=160 160w/);
+  assert.match(publicImage, /width=1200 1200w/);
+  const staffImage = renderToStaticMarkup(
+    <CatalogueImage
+      {...props}
+      src="/api/admin/media?bucket=images&path=example"
+    />,
+  );
+  assert.doesNotMatch(staffImage, /srcSet|[?&]width=/i);
 });

@@ -76,6 +76,7 @@
 }
 
 .largeInput {
+  min-width: 0;
   flex: 1;
   border: none;
   font-size: 15px;
@@ -159,7 +160,7 @@
 /* Results Grid */
 .resultsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 20px;
 }
 

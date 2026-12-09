@@ -131,7 +131,7 @@ textarea {
   top: 0;
   border-bottom: 1px solid rgba(251, 253, 255, 0.1);
   box-shadow: 0 8px 20px rgba(5, 31, 68, 0.18);
-  z-index: 50;
+  z-index: var(--layer-header);
   transform: translateY(0);
   transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
@@ -2140,6 +2140,16 @@ footer a:hover {
   .nav-shell {
     display: none;
   }
+  .header .logo {
+    min-width: 0;
+    flex: 0 1 255px;
+  }
+  .header .logo-image {
+    width: 100%;
+  }
+  .header .menu-toggle {
+    flex-shrink: 0;
+  }
   .mobile-header-actions {
     display: flex;
   }
@@ -2269,16 +2279,6 @@ footer a:hover {
     flex-basis: 280px;
     min-width: 280px;
   }
-  .header .logo {
-    min-width: 0;
-    flex: 0 1 255px;
-  }
-  .header .logo-image {
-    width: 100%;
-  }
-  .header .menu-toggle {
-    flex-shrink: 0;
-  }
   .topbar {
     display: none;
   }
@@ -2354,4 +2354,16 @@ footer a:hover {
   .hero-full-slide {
     transition: none !important;
   }
+}
+
+:where(main, article, section, form) {
+  min-inline-size: 0;
+}
+:where(main) :is(h1, h2, h3, td, dd) {
+  overflow-wrap: anywhere;
+}
+:where(main) :is(input, textarea, select, [id]) {
+  scroll-margin-block-start: calc(
+    var(--topbar-height) + var(--navbar-height) + 12px
+  );
 }

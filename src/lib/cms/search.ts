@@ -1,7 +1,10 @@
 import type { PublicContent } from "./public";
 import type { SearchItem } from "@/features/search/search.data";
 export function searchPublishedContent(
-  data: PublicContent,
+  data: Pick<
+    PublicContent,
+    "products" | "brands" | "categories" | "articles" | "pages"
+  >,
   query: string,
 ): SearchItem[] {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);

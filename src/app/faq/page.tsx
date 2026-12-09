@@ -1,4 +1,4 @@
-import { getPublicContent } from "@/lib/cms/public";
+import { getPages } from "@/lib/cms/public";
 import ManagedPage from "@/components/layout/ManagedPage";
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
@@ -17,9 +17,7 @@ const defaultMetadata: Metadata = {
 
 export const revalidate = 60;
 export async function generateMetadata() {
-  const managed = (await getPublicContent()).pages.find(
-    (page) => page.slug === "faq",
-  );
+  const managed = (await getPages()).find((page) => page.slug === "faq");
   return {
     ...defaultMetadata,
     title:
@@ -36,8 +34,8 @@ export async function generateMetadata() {
   };
 }
 export default async function FaqPage() {
-  const content = await getPublicContent();
-  const managed = content.pages.find((page) => page.slug === "faq");
+  const pages = await getPages();
+  const managed = pages.find((page) => page.slug === "faq");
   if (managed) return <ManagedPage page={managed} />;
   const jsonLd = {
     "@context": "https://schema.org",

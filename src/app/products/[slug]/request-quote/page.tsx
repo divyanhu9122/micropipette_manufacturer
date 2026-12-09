@@ -1,18 +1,20 @@
 import PublicFrame from "@/components/layout/PublicFrame";
-import { getPublicContent } from "@/lib/cms/public";
+import {
+  getCategories,
+  getProductLinks,
+  getPublishedProduct,
+} from "@/lib/cms/public";
 import { notFound } from "next/navigation";
 import ProductEnquiry from "@/components/products/ProductEnquiry";
 import { productDetail } from "@/lib/cms/presentation";
 export const revalidate = 60;
 type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
-  return (await getPublicContent()).products.map(({ slug }) => ({ slug }));
+  return (await getProductLinks()).map(({ slug }) => ({ slug }));
 }
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const product = (await getPublicContent()).products.find(
-    (p) => p.slug === slug,
-  );
+  const product = await getPublishedProduct(slug);
   if (!product) notFound();
   return {
     title: `Request quote — ${product.title}`,
@@ -22,13 +24,13 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function QuotePage({ params }: Props) {
   const { slug } = await params;
-  const product = (await getPublicContent()).products.find(
-    (p) => p.slug === slug,
-  );
+  const product = await getPublishedProduct(slug);
   if (!product) notFound();
   return (
     <PublicFrame>
-      <ProductEnquiry product={productDetail(product)} />
+      <ProductEnquiry
+        product={productDetail(product, [], await getCategories())}
+      />
     </PublicFrame>
   );
 }

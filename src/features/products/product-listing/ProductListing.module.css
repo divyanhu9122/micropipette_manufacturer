@@ -12,7 +12,11 @@
 
 /* ===== Hero (compact variant, as used on this page) ===== */
 .hero {
-  background: linear-gradient(180deg, var(--pale-sky-blue) 0%, var(--ice-blue) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--pale-sky-blue) 0%,
+    var(--ice-blue) 100%
+  );
   border-bottom: 1px solid rgba(24, 51, 79, 0.08);
   padding: 22px 0 10px;
 }
@@ -33,7 +37,8 @@
   opacity: 0.55;
 }
 .title {
-  font-family: var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
   font-size: clamp(28px, 3.2vw, 40px);
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -62,7 +67,8 @@
 .sectionTitle {
   position: relative;
   text-align: center;
-  font-family: var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
   font-size: clamp(26px, 3vw, 34px);
   font-weight: 800;
   line-height: 1.15;
@@ -86,6 +92,7 @@
 
 /* ===== Toolbar: search, mobile filter toggle, sort ===== */
 .toolbar {
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 12px;
@@ -262,7 +269,11 @@
   outline: none;
 }
 .sortOptionSelected {
-  background: linear-gradient(180deg, rgba(220, 236, 255, 0.88), rgba(237, 245, 255, 0.96));
+  background: linear-gradient(
+    180deg,
+    rgba(220, 236, 255, 0.88),
+    rgba(237, 245, 255, 0.96)
+  );
   border-color: rgba(13, 65, 138, 0.26);
   color: var(--deep-navy-blue);
   box-shadow: inset 3px 0 0 var(--vermilion);
@@ -308,7 +319,8 @@
   background: var(--corporate-blue);
 }
 .filter h2 {
-  font-family: var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
   font-size: 19px;
   margin: 0 0 8px;
   color: var(--midnight-navy);
@@ -321,7 +333,8 @@
   border-top: 0;
 }
 .filterGroup h3 {
-  font-family: var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
   font-size: 14px;
   margin: 0 0 10px;
   color: var(--midnight-navy);
@@ -360,16 +373,17 @@
 
 /* ===== Results ===== */
 .resultsBlock {
-  background: var(--cool-white);
-  border: 1px solid #c7d9ed;
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-card);
-  padding: 22px 14px 14px 22px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-  z-index: 1;
+  min-width: 0;
+}
+.resultsHead h2 {
+  scroll-margin-top: calc(var(--navbar-height) + var(--topbar-height) + 12px);
+}
+.productCard,
+.emptyResults {
+  overflow-wrap: anywhere;
+}
+.emptyResults {
+  padding-block: 28px;
 }
 .resultsHead {
   display: flex;
@@ -398,38 +412,6 @@
   font-size: 12px;
   line-height: 1.55;
 }
-.resultsScroll {
-  flex: 0 0 auto;
-  height: var(--pl-product-scroll-height, 680px);
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  scrollbar-width: auto;
-  scrollbar-color: #7893b2 rgba(188, 211, 238, 0.24);
-  padding: 4px 26px 12px 2px;
-  margin: 4px 2px 0 0;
-  scroll-padding-top: 12px;
-  scroll-padding-bottom: 24px;
-}
-.resultsScroll::-webkit-scrollbar {
-  width: 12px;
-}
-.resultsScroll::-webkit-scrollbar-track {
-  background: rgba(188, 211, 238, 0.24);
-  border-radius: var(--radius-pill);
-  border: 3px solid var(--cool-white);
-}
-.resultsScroll::-webkit-scrollbar-thumb {
-  background: #7893b2;
-  border-radius: var(--radius-pill);
-  border: 3px solid var(--cool-white);
-}
-.resultsScroll::-webkit-scrollbar-thumb:hover {
-  background: var(--corporate-blue);
-}
-
 /* ===== Product grid & card ===== */
 .grid {
   display: grid;
@@ -501,7 +483,8 @@
   border: 1px solid rgba(240, 74, 42, 0.18);
 }
 .productCard h3 {
-  font-family: var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
   margin: 0;
   font-size: 19px;
   color: var(--midnight-navy);
@@ -636,7 +619,8 @@
   border: 0;
   background: transparent;
   color: var(--deep-navy-blue);
-  font-family: var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
   font-size: 32px;
   line-height: 1;
   font-weight: 800;
@@ -693,13 +677,6 @@
     height: auto;
     min-height: 0;
     overflow: visible;
-  }
-  .resultsScroll {
-    height: auto !important;
-    min-height: 0;
-    overflow: visible;
-    padding-right: 0;
-    margin-right: 0;
   }
   .pagination {
     position: static;

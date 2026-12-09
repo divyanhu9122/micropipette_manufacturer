@@ -1,3 +1,4 @@
+import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
 import Image from "next/image";
 import Carousel from "@/components/ui/carousel/Carousel";
@@ -104,8 +105,8 @@ export function CmsFeaturedProducts({
               >
                 <div className={`${shared.media} ${featured.media}`}>
                   {product.imageUrl ? (
-                    <Image
-                      unoptimized
+                    <CatalogueImage
+                      sizes="(max-width: 640px) 90vw, 320px"
                       src={product.imageUrl}
                       alt={product.title}
                       width={360}

@@ -1,15 +1,29 @@
+import { productFamily } from "@/lib/cms/product-fields";
+import {
+  catalogueQueryString,
+  type CatalogueQuery,
+} from "@/features/products/product-listing/query";
 import PublicFrame from "@/components/layout/PublicFrame";
-import { getPublicContent } from "@/lib/cms/public";
+import { getCatalogueProducts, getCategories } from "@/lib/cms/public";
 import ProductListing from "@/components/products/ProductListing";
 import { productListItem } from "@/lib/cms/presentation";
 export const revalidate = 60;
 export const metadata = { title: "Variable volume micropipettes" };
-export default async function CataloguePage() {
-  const { products, categories } = await getPublicContent();
+export default async function CataloguePage({
+  searchParams,
+}: {
+  searchParams: Promise<CatalogueQuery>;
+}) {
+  const [products, categories] = await Promise.all([
+    getCatalogueProducts(),
+    getCategories(),
+  ]);
   const categoryIds = new Set(
     categories
       .filter(
-        (c) => c.slug.includes("micropipette") || c.slug === "variable-volume",
+        (c) =>
+          productFamily(c, categories) === "pipette" ||
+          c.slug === "variable-volume",
       )
       .map((c) => c.id),
   );
@@ -22,8 +36,9 @@ export default async function CataloguePage() {
   return (
     <PublicFrame>
       <ProductListing
+        initialQuery={catalogueQueryString(await searchParams)}
         title="Variable volume micropipettes"
-        products={records.map(productListItem)}
+        products={records.map((p) => productListItem(p, categories))}
       />
     </PublicFrame>
   );

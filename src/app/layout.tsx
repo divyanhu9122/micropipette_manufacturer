@@ -1,4 +1,4 @@
-import { getPublicContent } from "@/lib/cms/public";
+import { getSettings, getNavigation } from "@/lib/cms/public";
 import { getSiteOrigin } from "@/lib/config/site";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Metadata } from "next";
@@ -46,10 +46,8 @@ const baseMetadata: Metadata = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getPublicContent();
-  const settings = Object.fromEntries(
-    content.settings.map((row) => [row.key, row.value]),
-  );
+  const rows = await getSettings();
+  const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]));
   const name = settings.site?.name || "Micropipette Manufacturer";
   return {
     ...baseMetadata,
@@ -78,27 +76,15 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const content = await getPublicContent();
-  const settings = Object.fromEntries(
-    content.settings.map((row) => [row.key, row.value]),
-  );
+  const [rows, navigation] = await Promise.all([
+    getSettings(),
+    getNavigation(),
+  ]);
+  const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]));
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <body>
-        <SiteSettingsProvider
-          value={settings}
-          navigation={{
-            products: content.products.map(({ slug, title }) => ({
-              slug,
-              title,
-            })),
-            brands: content.brands.map(({ slug, name }) => ({ slug, name })),
-            categories: content.categories.map(({ slug, name }) => ({
-              slug,
-              name,
-            })),
-          }}
-        >
+        <SiteSettingsProvider value={settings} navigation={navigation}>
           {children}
         </SiteSettingsProvider>
       </body>

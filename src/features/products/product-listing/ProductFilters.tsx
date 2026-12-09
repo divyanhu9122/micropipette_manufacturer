@@ -24,6 +24,7 @@ interface ProductFiltersProps {
   familyCounts: Record<ProductFamily, number>;
   brandCounts: Record<ProductBrand, number>;
   volumeOptions: string[];
+  hasChannels: boolean;
 }
 
 const CHANNEL_OPTIONS = ["Single Channel", "Multichannel"] as const;
@@ -44,6 +45,7 @@ export default function ProductFilters({
   familyCounts,
   brandCounts,
   volumeOptions,
+  hasChannels,
 }: ProductFiltersProps) {
   const productFamilies = Object.keys(familyCounts);
   const productBrands = Object.keys(brandCounts);
@@ -138,43 +140,45 @@ export default function ProductFilters({
         })}
       </div>
 
-      {/* 3. Channel Type */}
-      <div className={styles.filterGroup}>
-        <h3>Channel Count</h3>
-        {CHANNEL_OPTIONS.map((channel) => {
-          const isChecked = selectedChannels.includes(channel);
-          return (
-            <label className={styles.check} key={channel}>
-              <input
-                type="checkbox"
-                checked={isChecked}
-                onChange={() => onToggleChannel(channel)}
-                aria-label={`Filter by ${channel}`}
-              />{" "}
-              {channel}
-            </label>
-          );
-        })}
-      </div>
+      {hasChannels && (
+        <div className={styles.filterGroup}>
+          <h3>Channel Count</h3>
+          {CHANNEL_OPTIONS.map((channel) => {
+            const isChecked = selectedChannels.includes(channel);
+            return (
+              <label className={styles.check} key={channel}>
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => onToggleChannel(channel)}
+                  aria-label={`Filter by ${channel}`}
+                />{" "}
+                {channel}
+              </label>
+            );
+          })}
+        </div>
+      )}
 
-      {/* 4. Volume Range */}
-      <div className={styles.filterGroup}>
-        <h3>Volume Range</h3>
-        {volumeOptions.map((vr) => {
-          const isChecked = selectedVolumeRanges.includes(vr);
-          return (
-            <label className={styles.check} key={vr}>
-              <input
-                type="checkbox"
-                checked={isChecked}
-                onChange={() => onToggleVolumeRange(vr)}
-                aria-label={`Filter by ${vr}`}
-              />{" "}
-              {vr}
-            </label>
-          );
-        })}
-      </div>
+      {volumeOptions.length > 0 && (
+        <div className={styles.filterGroup}>
+          <h3>Volume Range</h3>
+          {volumeOptions.map((vr) => {
+            const isChecked = selectedVolumeRanges.includes(vr);
+            return (
+              <label className={styles.check} key={vr}>
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => onToggleVolumeRange(vr)}
+                  aria-label={`Filter by ${vr}`}
+                />{" "}
+                {vr}
+              </label>
+            );
+          })}
+        </div>
+      )}
     </aside>
   );
 }

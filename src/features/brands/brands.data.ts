@@ -9,6 +9,7 @@ export interface BrandFact {
 }
 
 export interface BrandFeaturedProduct {
+  imageUrl?: string;
   id: string;
   slug: string;
   title: string;

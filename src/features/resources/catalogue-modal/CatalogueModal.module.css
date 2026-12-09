@@ -10,7 +10,7 @@
   background: rgba(3, 20, 45, 0.65);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  z-index: 9999;
+  z-index: var(--layer-dialog);
   animation: fadeIn 180ms ease forwards;
 }
 
@@ -28,7 +28,7 @@
   max-height: 88vh;
   overflow-y: auto;
   border-radius: 28px;
-  background: var(--cool-white, #FBFDFF);
+  background: var(--cool-white, #fbfdff);
   border: 1px solid rgba(188, 211, 238, 0.9);
   box-shadow: 0 28px 70px rgba(5, 31, 68, 0.34);
   animation: slideUp 200ms ease forwards;
@@ -60,13 +60,13 @@
   font-family: "Manrope", "Inter", Arial, sans-serif;
   font-size: 28px;
   font-weight: 800;
-  color: var(--midnight-navy, #051F44);
+  color: var(--midnight-navy, #051f44);
 }
 
 .catalogModalHead p {
   margin: 0;
   max-width: 560px;
-  color: var(--slate-blue-gray, #62758D);
+  color: var(--slate-blue-gray, #62758d);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -80,7 +80,7 @@
   border: 1px solid rgba(13, 65, 138, 0.13);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.74);
-  color: var(--deep-navy-blue, #082F68);
+  color: var(--deep-navy-blue, #082f68);
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
@@ -89,7 +89,7 @@
 
 .catalogClose:hover {
   background: rgba(240, 74, 42, 0.1);
-  color: var(--vermilion, #F04A2A);
+  color: var(--vermilion, #f04a2a);
   border-color: rgba(240, 74, 42, 0.2);
 }
 
@@ -100,7 +100,7 @@
   border-radius: 999px;
   background: rgba(240, 74, 42, 0.09);
   border: 1px solid rgba(240, 74, 42, 0.2);
-  color: var(--vermilion, #F04A2A);
+  color: var(--vermilion, #f04a2a);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -130,7 +130,7 @@
   border-radius: 14px;
   background: rgba(240, 74, 42, 0.09);
   border: 1px solid rgba(240, 74, 42, 0.17);
-  color: var(--vermilion, #F04A2A);
+  color: var(--vermilion, #f04a2a);
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.05em;
@@ -138,14 +138,14 @@
 
 .catalogFileSummary strong {
   display: block;
-  color: var(--midnight-navy, #051F44);
+  color: var(--midnight-navy, #051f44);
   font-size: 14px;
 }
 
 .catalogFileSummary span {
   display: block;
   margin-top: 3px;
-  color: var(--slate-blue-gray, #62758D);
+  color: var(--slate-blue-gray, #62758d);
   font-size: 11px;
 }
 
@@ -166,7 +166,7 @@
 .catalogField > span {
   display: block;
   margin-bottom: 7px;
-  color: var(--deep-navy-blue, #082F68);
+  color: var(--deep-navy-blue, #082f68);
   font-size: 12px;
   font-weight: 800;
 }
@@ -179,13 +179,16 @@
   border: 1px solid #d5e1f0;
   border-radius: 14px;
   background: #fff;
-  color: var(--dark-blue-gray, #18334F);
+  color: var(--dark-blue-gray, #18334f);
   font-family: "Inter", Arial, sans-serif;
   font-size: 13px;
   padding: 12px 13px;
   outline: none;
   box-shadow: 0 6px 14px rgba(24, 51, 79, 0.045);
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .catalogField input:focus,
@@ -193,7 +196,9 @@
 .catalogField textarea:focus {
   transform: translateY(-1px);
   border-color: rgba(240, 74, 42, 0.42);
-  box-shadow: 0 0 0 3px rgba(240, 74, 42, 0.07), 0 9px 18px rgba(24, 51, 79, 0.08);
+  box-shadow:
+    0 0 0 3px rgba(240, 74, 42, 0.07),
+    0 9px 18px rgba(24, 51, 79, 0.08);
 }
 
 .catalogField textarea {
@@ -213,7 +218,7 @@
 
 .catalogActions small {
   max-width: 380px;
-  color: var(--slate-blue-gray, #62758D);
+  color: var(--slate-blue-gray, #62758d);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -225,14 +230,17 @@
   padding: 12px 24px;
   border: none;
   border-radius: 16px;
-  background: var(--vermilion, #F04A2A);
+  background: var(--vermilion, #f04a2a);
   color: #fff;
   font-family: "Inter", Arial, sans-serif;
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(240, 74, 42, 0.28);
-  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
   white-space: nowrap;
   text-decoration: none;
 }
@@ -257,7 +265,7 @@
   border-radius: 50%;
   background: rgba(13, 65, 138, 0.08);
   border: 1px solid rgba(13, 65, 138, 0.16);
-  color: var(--corporate-blue, #0D418A);
+  color: var(--corporate-blue, #0d418a);
   font-size: 28px;
   font-weight: 900;
 }
@@ -266,13 +274,13 @@
   margin: 0 0 8px;
   font-family: "Manrope", "Inter", Arial, sans-serif;
   font-size: 26px;
-  color: var(--midnight-navy, #051F44);
+  color: var(--midnight-navy, #051f44);
 }
 
 .catalogSuccess p {
   margin: 0 auto 20px;
   max-width: 480px;
-  color: var(--slate-blue-gray, #62758D);
+  color: var(--slate-blue-gray, #62758d);
   font-size: 13px;
   line-height: 1.55;
 }

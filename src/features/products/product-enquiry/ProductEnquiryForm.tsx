@@ -27,7 +27,7 @@ export default function ProductEnquiryForm({
       "No preference",
     ]),
   ).filter(Boolean);
-  const [submitted, setSubmitted] = useState(false);
+  const [receipt, setReceipt] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
   const [formData, setFormData] = useState<{
@@ -71,7 +71,7 @@ export default function ProductEnquiryForm({
     setSubmitting(true);
     setSubmissionError("");
     try {
-      await submitEnquiry(
+      const reference = await submitEnquiry(
         {
           name: formData.contactPerson,
           company: formData.companyName,
@@ -91,7 +91,7 @@ export default function ProductEnquiryForm({
         },
         referenceFile,
       );
-      setSubmitted(true);
+      setReceipt(reference);
     } catch (cause) {
       setSubmissionError(
         cause instanceof Error
@@ -103,7 +103,7 @@ export default function ProductEnquiryForm({
     }
   };
 
-  if (submitted) {
+  if (receipt) {
     return (
       <section className={styles.rqFormCard}>
         <div className={styles.submittedCard}>
@@ -117,6 +117,9 @@ export default function ProductEnquiryForm({
             commercial sales team will review your specifications and respond
             shortly.
           </p>
+          <p>
+            Enquiry reference <strong>{receipt}</strong>
+          </p>
           <div
             style={{
               display: "flex",
@@ -128,7 +131,7 @@ export default function ProductEnquiryForm({
             <button
               type="button"
               className={styles.btnPrimary}
-              onClick={() => setSubmitted(false)}
+              onClick={() => setReceipt("")}
             >
               Submit Another Request
             </button>

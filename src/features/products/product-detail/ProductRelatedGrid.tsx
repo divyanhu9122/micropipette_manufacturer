@@ -1,12 +1,12 @@
+import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
 import featuredStyles from "@/features/home/featured-products/FeaturedProducts.module.css";
 import productCardStyles from "@/features/home/product-categories/ProductCategories.module.css";
 import styles from "./ProductDetail.module.css";
-import type { ProductDetailItem } from "./product-detail.data";
+import type { RelatedProductItem } from "./product-detail.data";
 
 interface ProductRelatedGridProps {
-  relatedSlugs: string[];
-  products?: ProductDetailItem[];
+  products?: RelatedProductItem[];
 }
 
 export default function ProductRelatedGrid({
@@ -21,8 +21,8 @@ export default function ProductRelatedGrid({
     >
       <div className={styles.pdRelatedHead}>
         <h2 className={styles.sectionTitle}>RELATED PRODUCTS</h2>
-        <Link href="/products/micropipettes" className={styles.viewAllLink}>
-          View All Micropipettes →
+        <Link href="/products" className={styles.viewAllLink}>
+          View all products →
         </Link>
       </div>
 
@@ -35,14 +35,20 @@ export default function ProductRelatedGrid({
             <div
               className={`${productCardStyles.media} ${featuredStyles.media} ${styles.pdRelatedMedia}`}
             >
-              <div className={styles.pdRelatedPipette} aria-hidden="true">
-                <div className={styles.pdRelatedPipetteTop} />
-                <div className={styles.pdRelatedPipetteBody}>
-                  {product.brand.slice(0, 4)}
-                </div>
-                <div className={styles.pdRelatedPipetteShaft} />
-                <div className={styles.pdRelatedPipetteTip} />
-              </div>
+              {product.images?.[0] && (
+                <CatalogueImage
+                  src={product.images?.[0]}
+                  alt={product.title}
+                  width={320}
+                  height={185}
+                  sizes="(max-width: 640px) 90vw, 320px"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
+                />
+              )}
               <span className={featuredStyles.typeTag}>
                 {product.typeLabel}
               </span>

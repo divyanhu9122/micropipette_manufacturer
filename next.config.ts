@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    localPatterns: [
+      { pathname: "/images/**" },
+      { pathname: "/favicon.ico" },
+      { pathname: "/*.svg" },
+      { pathname: "/_next/static/media/**" },
+    ],
     remotePatterns: [
       {
         protocol: "https",

@@ -1,4 +1,12 @@
-import type { Product, Brand, BlogArticle, Resource } from "@/types/cms";
+import { productFamily } from "./product-fields";
+import type {
+  CatalogueProduct,
+  Product,
+  Brand,
+  BlogArticle,
+  Resource,
+  Category,
+} from "@/types/cms";
 import type { ProductDetailItem } from "@/features/products/product-detail/product-detail.data";
 import type { ProductListItem } from "@/features/products/product-listing/product-listing.data";
 import type { BlogPost } from "@/features/blog/blog.data";
@@ -13,10 +21,12 @@ const paragraphs = (value: string | null) =>
     .split(/\n\s*\n/)
     .map((part) => part.trim())
     .filter(Boolean);
-export function volumeRange(product: Product) {
-  if (product.volume_min === null || product.volume_max === null)
-    return "Not specified";
-  return `${product.volume_min} – ${product.volume_max} ${product.volume_unit}`;
+export function volumeRange(product: CatalogueProduct) {
+  const { volume_min: min, volume_max: max, volume_unit: unit } = product;
+  if (min == null && max == null) return "Not specified";
+  if (min == null) return `Up to ${max} ${unit}`;
+  if (max == null) return `From ${min} ${unit}`;
+  return min === max ? `${min} ${unit}` : `${min} – ${max} ${unit}`;
 }
 const channelLabel = (channels: number) =>
   channels > 1
@@ -24,11 +34,74 @@ const channelLabel = (channels: number) =>
     : channels === 1
       ? "Single Channel"
       : "Not specified";
-export function productListItem(product: Product): ProductListItem {
-  const family =
-    product.categories?.slug === "micropipettes"
-      ? "Micropipette"
-      : product.categories?.name || "Laboratory Instruments";
+function specRows(
+  value: unknown,
+  label = "",
+): { label: string; value: string }[] {
+  if (value == null || value === "") return [];
+  if (typeof value !== "object")
+    return [
+      {
+        label,
+        value:
+          typeof value === "boolean" ? (value ? "Yes" : "No") : String(value),
+      },
+    ];
+  return Object.entries(value).flatMap(([key, entry]) => {
+    const name = Array.isArray(value) ? String(Number(key) + 1) : key;
+    return specRows(entry, label ? label + " › " + name : name);
+  });
+}
+function categoryLabel(product: CatalogueProduct) {
+  return product.categories?.slug === "micropipettes"
+    ? "Micropipette"
+    : product.categories?.name || "Laboratory Instruments";
+}
+function technicalFacts(
+  product: CatalogueProduct,
+  categories: readonly Category[],
+) {
+  const pipette = productFamily(product.categories, categories) === "pipette";
+  const incrementValues = [
+    ...new Set(
+      Object.entries(product.specifications || {})
+        .filter(([key]) => key.trim().toLowerCase() === "increment")
+        .map(([, value]) => value)
+        .filter(
+          (value) => typeof value === "number" || typeof value === "string",
+        )
+        .map(String)
+        .filter(Boolean),
+    ),
+  ];
+  const keySpecs = {
+    volumeRange: volumeRange(product),
+    increment:
+      incrementValues.length === 1 ? incrementValues[0] : "Not specified",
+    channel: channelLabel(product.channels),
+    autoclavable:
+      product.autoclave_type ||
+      (product.is_autoclavable ? "Autoclavable" : "Not specified"),
+  };
+  const summarySpecs = pipette
+    ? [
+        { label: "Volume range", value: keySpecs.volumeRange },
+        { label: "Increment", value: keySpecs.increment },
+        { label: "Channels", value: keySpecs.channel },
+        { label: "Autoclavable", value: keySpecs.autoclavable },
+      ].filter((row) => row.value !== "Not specified")
+    : specRows(product.specifications).slice(0, 3);
+  return { pipette, keySpecs, summarySpecs };
+}
+export function productListItem(
+  product: CatalogueProduct,
+  categories: readonly Category[] = [],
+): ProductListItem {
+  const family = categoryLabel(product);
+  const { pipette, keySpecs, summarySpecs } = technicalFacts(
+    product,
+    categories,
+  );
   return {
     id: product.id,
     slug: product.slug,
@@ -36,42 +109,35 @@ export function productListItem(product: Product): ProductListItem {
     typeLabel: product.mechanism || product.categories?.name || "",
     title: product.title,
     description: product.short_description || product.description || "",
-    specs: [
-      volumeRange(product),
-      channelLabel(product.channels),
-      product.autoclave_type || (product.is_autoclavable ? "Autoclavable" : ""),
-    ].filter(Boolean),
+    modelNumber: product.model_number || undefined,
+    specs: summarySpecs
+      .slice(0, 3)
+      .map((row) => (pipette ? row.value : row.label + ": " + row.value)),
     family,
     subtype: product.mechanism || undefined,
     channelType:
-      product.channels > 1
-        ? "Multichannel"
-        : product.channels === 1
-          ? "Single Channel"
-          : undefined,
-    volumeRange: volumeRange(product),
+      pipette && product.channels > 0
+        ? product.channels > 1
+          ? "Multichannel"
+          : "Single Channel"
+        : undefined,
+    volumeRange:
+      pipette && keySpecs.volumeRange !== "Not specified"
+        ? keySpecs.volumeRange
+        : undefined,
     imageUrl: product.images[0],
   };
 }
 export function productDetail(
   product: Product,
-  all: Product[] = [],
+  all: readonly Pick<Product, "id" | "slug" | "category_id">[] = [],
+  categories: readonly Category[] = [],
 ): ProductDetailItem {
-  const specifications = Object.entries(product.specifications)
-    .filter(([, value]) =>
-      ["string", "number", "boolean"].includes(typeof value),
-    )
-    .map(([label, value]) => ({ label, value: String(value) }));
-  for (const [label, value] of Object.entries(
-    product.accuracy_tolerances || {},
-  )) {
-    if (value !== null && value !== undefined)
-      specifications.push({
-        label: `Tolerance — ${label}`,
-        value:
-          typeof value === "object" ? JSON.stringify(value) : String(value),
-      });
-  }
+  const specifications = [
+    ...specRows(product.specifications),
+    ...specRows(product.accuracy_tolerances, "Tolerance"),
+  ];
+  const { keySpecs, summarySpecs } = technicalFacts(product, categories);
   return {
     id: product.id,
     slug: product.slug,
@@ -81,14 +147,9 @@ export function productDetail(
     shortOverview: product.short_description || "",
     productCode: product.model_number || "",
     category: product.categories?.name || "",
-    keySpecs: {
-      volumeRange: volumeRange(product),
-      increment: String(product.specifications.Increment ?? "Not specified"),
-      channel: channelLabel(product.channels),
-      autoclavable:
-        product.autoclave_type ||
-        (product.is_autoclavable ? "Autoclavable" : "Not specified"),
-    },
+    keySpecs,
+    summarySpecs,
+    categoryFilter: categoryLabel(product),
     longOverview: paragraphs(product.description),
     specifications,
     features: (product.features || []).map((title, index) => ({
@@ -148,7 +209,7 @@ export function brandCard(brand: Brand): BrandListingCard {
 }
 export function brandDetail(
   brand: Brand,
-  products: Product[],
+  products: CatalogueProduct[],
   resources: Resource[],
 ): BrandDetailItem {
   return {
@@ -170,6 +231,7 @@ export function brandDetail(
         slug: p.slug,
         title: p.title,
         brandTag: brand.name,
+        imageUrl: p.images[0],
         description: p.short_description || "",
         typeLabel: p.mechanism || "",
       })),

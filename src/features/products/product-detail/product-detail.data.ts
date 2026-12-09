@@ -28,6 +28,8 @@ export interface ProductDetailItem {
   shortOverview: string;
   productCode: string;
   category: string;
+  summarySpecs?: ProductDetailSpec[];
+  categoryFilter?: string;
   keySpecs: {
     volumeRange: string;
     increment: string;
@@ -42,6 +44,11 @@ export interface ProductDetailItem {
   relatedSlugs: string[];
   images?: string[];
 }
+
+export type RelatedProductItem = Pick<
+  ProductDetailItem,
+  "id" | "slug" | "title" | "brand" | "typeLabel" | "shortOverview" | "images"
+>;
 
 export const productCatalog: Record<string, ProductDetailItem> = {
   "ssciences-science-plus-variable-05-10": {

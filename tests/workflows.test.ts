@@ -167,3 +167,29 @@ test("missing technical specifications do not become invented product claims", (
   assert.deepEqual(detail.downloads, []);
   assert.deepEqual(detail.images, []);
 });
+
+test("nested specifications retain units, zero and false, and unrelated categories omit pipette defaults", () => {
+  const product = {
+    id: "sample",
+    slug: "balance",
+    title: "Balance",
+    categories: { id: "balance", name: "Balances", slug: "balances" },
+    images: [],
+    channels: 1,
+    volume_min: null,
+    volume_max: null,
+    specifications: { range: { minimum: 0, calibrated: false }, increment: 0 },
+    accuracy_tolerances: { levels: [{ point: 1, limit: "±0.1" }] },
+    features: [],
+    applications: [],
+  } as unknown as Product;
+  const detail = productDetail(product);
+  assert.equal(detail.keySpecs.increment, "0");
+  assert.deepEqual(
+    detail.specifications.map((row) => row.value),
+    ["0", "No", "0", "1", "±0.1"],
+  );
+  assert.ok(detail.specifications.some((row) => row.label.includes("minimum")));
+  assert.equal(productListItem(product).channelType, undefined);
+  assert.ok(!detail.summarySpecs?.some((row) => row.label === "Channels"));
+});
