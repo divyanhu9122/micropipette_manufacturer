@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialog } from "@/components/ui/use-dialog";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -22,6 +23,7 @@ export default function AdminSidebar({
   role,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const drawer = useDialog<HTMLDivElement>(isOpen, onClose);
 
   const isNavActive = (href: string) => {
     if (href === "/admin") {
@@ -31,7 +33,13 @@ export default function AdminSidebar({
   };
 
   return (
-    <>
+    <div
+      className={styles.navLayer}
+      ref={drawer}
+      role={isOpen ? "dialog" : undefined}
+      aria-modal={isOpen || undefined}
+      aria-label={isOpen ? "Staff navigation" : undefined}
+    >
       {/* Mobile Backdrop */}
       <div
         className={`${styles.modalOverlay} ${isOpen ? styles.modalOverlayOpen : ""}`}
@@ -44,6 +52,15 @@ export default function AdminSidebar({
         className={`${styles.sidebar} ${isOpen ? styles.sidebarOpen : ""}`}
         aria-label="Admin navigation"
       >
+        {isOpen && (
+          <button
+            type="button"
+            className={styles.drawerClose}
+            onClick={onClose}
+          >
+            Close menu
+          </button>
+        )}
         <div className={styles.brand}>
           <div className={styles.brandLogo}>
             <Image
@@ -297,6 +314,6 @@ export default function AdminSidebar({
           <span>Catalogue and enquiries</span>
         </div>
       </aside>
-    </>
+    </div>
   );
 }

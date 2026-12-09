@@ -44,7 +44,7 @@ export async function loadLookup(entity: string, signal: AbortSignal) {
   const records: CmsRecord[] = [];
   for (let page = 1; ; page++) {
     const result = await cmsRequest<ContentPage>(
-      `/api/admin/content/${entity}?page=${page}&pageSize=100`,
+      `/api/admin/content/${entity}?page=${page}&pageSize=100&view=lookup`,
       { signal },
     );
     records.push(...result.items);

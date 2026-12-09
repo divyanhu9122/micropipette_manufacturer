@@ -35,17 +35,12 @@ export default function AdminShell({
       : titles[pathname.split("/")[2]] || "Staff workspace";
   useEffect(() => {
     if (!sidebarOpen) return;
-    document
-      .querySelector<HTMLAnchorElement>("#admin-navigation a[href]")
-      ?.focus();
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setSidebarOpen(false);
-        document.getElementById("admin-menu-toggle")?.focus();
-      }
+    const desktop = window.matchMedia("(min-width: 821px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setSidebarOpen(false);
     };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, [sidebarOpen]);
   return (
     <div className={styles.app}>

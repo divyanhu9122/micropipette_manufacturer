@@ -1,3 +1,4 @@
+import { invalidatePublicContent } from "@/lib/cms/invalidate";
 import type { NextRequest } from "next/server";
 import { staffEndpoint } from "@/lib/auth/request";
 import { readJsonObject } from "@/lib/http/request";
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest) {
         .select()
         .single();
       if (error) databaseError(error, "create brand");
+      if (data.is_active) invalidatePublicContent("brands");
       return data;
     },
     201,

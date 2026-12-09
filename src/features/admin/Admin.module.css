@@ -170,7 +170,7 @@
   height: 76px;
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--layer-sticky);
   background: rgba(251, 253, 255, 0.96);
   border-bottom: 1px solid var(--border-light, #d9e5f2);
   display: flex;
@@ -653,7 +653,7 @@
   position: fixed;
   inset: 0;
   background: rgba(5, 31, 68, 0.48);
-  z-index: 90;
+  z-index: var(--layer-backdrop);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -1465,6 +1465,8 @@
   }
 
   .sidebar {
+    z-index: var(--layer-drawer);
+    height: 100dvh;
     position: fixed;
     left: 0;
     top: 0;
@@ -1554,4 +1556,27 @@
   .profileInfo {
     display: none;
   }
+}
+
+.navLayer {
+  display: contents;
+}
+.drawerClose {
+  align-self: flex-end;
+  background: transparent;
+  color: white;
+  padding: 12px 16px;
+  border: 0;
+  cursor: pointer;
+}
+.workspace {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.field {
+  max-inline-size: 100%;
+  scroll-margin-block: 90px 20px;
+}
+.formGroup {
+  min-inline-size: 0;
 }

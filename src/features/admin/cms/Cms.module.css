@@ -77,3 +77,46 @@
   border: 1px solid #ccd7e4;
   border-radius: 8px;
 }
+
+.fieldSection {
+  border-block-start: 1px solid var(--mist-blue);
+  padding-block: 12px;
+}
+.fieldSection summary,
+.imageGroup summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 8px;
+}
+.imageGroup,
+.objectGroup {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.imageGroup {
+  display: grid;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+.imageGroup ol {
+  list-style: none;
+  padding: 0;
+}
+.imageGroup li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px;
+}
+.imageGroup img {
+  object-fit: contain;
+}
+.imageGroup input {
+  max-width: 100%;
+}
+.fieldSection > div {
+  margin-block: 8px;
+}

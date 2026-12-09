@@ -61,6 +61,21 @@ export async function contentRequest(
       permission,
       async ({ client, staff }) => {
         if (request.method === "GET") {
+          if (rawId) {
+            const { data, error } = await client
+              .from(definition.table)
+              .select("*")
+              .eq("id", parseRecordId(rawId))
+              .maybeSingle();
+            if (error) databaseError(error, "read content");
+            if (!data)
+              throw new HttpError(
+                404,
+                "NOT_FOUND",
+                "The record was not found.",
+              );
+            return data;
+          }
           const page = Number(request.nextUrl.searchParams.get("page") || 1);
           const pageSize = Number(
             request.nextUrl.searchParams.get("pageSize") || 25,
@@ -80,9 +95,20 @@ export async function contentRequest(
               "INVALID_INPUT",
               "Choose a valid page and search query.",
             );
+          const view = request.nextUrl.searchParams.get("view");
+          const lookup =
+            view === "lookup" &&
+            (entity === "brands" || entity === "categories");
+          const fields = lookup
+            ? entity === "categories"
+              ? "id,name,slug,parent_id,is_active"
+              : "id,name,slug,is_active"
+            : view === "summary"
+              ? ["id", definition.nameField, definition.publication].join(",")
+              : "*";
           let query = client
             .from(definition.table)
-            .select("*", { count: "exact" })
+            .select(fields, { count: "exact" })
             .order("created_at", { ascending: false })
             .order("id");
           if (search)
@@ -119,7 +145,7 @@ export async function contentRequest(
           if (error) databaseError(error, "unpublish content");
           if (!data)
             throw new HttpError(404, "NOT_FOUND", "The record was not found.");
-          invalidatePublicContent();
+          invalidatePublicContent(entity);
           return { success: true };
         }
         const creating = request.method === "POST";
@@ -133,19 +159,31 @@ export async function contentRequest(
           input[definition.publication] = false;
         if (entity !== "settings")
           assertCanPublish(staff.role, input[definition.publication]);
+        const draftOnly =
+          !creating &&
+          request.nextUrl.searchParams.get("draft") === "1" &&
+          input[definition.publication] !== true;
         let query;
         if (creating)
           query = client.from(definition.table).insert(input).select().single();
         else {
           let update = client.from(definition.table).update(input).eq("id", id);
           if (
-            entity !== "settings" &&
-            !hasPermission(staff.role, "content:publish")
+            draftOnly ||
+            (entity !== "settings" &&
+              !hasPermission(staff.role, "content:publish"))
           )
             update = update.eq(definition.publication, false);
           query = update.select().maybeSingle();
         }
         const { data, error } = await query;
+        if (error?.code === "23505" && creating && entity === "products")
+          throw new HttpError(
+            409,
+            "CONFLICT",
+            "This product URL already exists.",
+            { slug: "Choose a different URL." },
+          );
         if (error) databaseError(error, "save content");
         if (!data)
           throw new HttpError(
@@ -153,7 +191,8 @@ export async function contentRequest(
             "NOT_FOUND",
             "No editable record was found.",
           );
-        invalidatePublicContent();
+        if (!draftOnly && (!creating || data[definition.publication]))
+          invalidatePublicContent(entity);
         return data;
       },
       request.method === "POST" ? 201 : 200,

@@ -1,3 +1,4 @@
+import { invalidatePublicContent } from "@/lib/cms/invalidate";
 import type { NextRequest } from "next/server";
 import { staffEndpoint } from "@/lib/auth/request";
 import { assertCanPublish } from "@/lib/auth/publishing";
@@ -30,6 +31,7 @@ export async function POST(request: NextRequest) {
         .select()
         .single();
       if (error) databaseError(error, "create product");
+      if (data.is_active) invalidatePublicContent("products");
       return data;
     },
     201,

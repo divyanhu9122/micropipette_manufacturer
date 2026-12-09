@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import ProductImages, { type ProductImageEntry } from "./ProductImages";
+import {
+  productFamily,
+  productSlug,
+  suggestedSpecs,
+} from "@/lib/cms/product-fields";
 import ObjectFields from "./ObjectFields";
 import { HttpError } from "@/lib/http/errors";
 import {
@@ -57,6 +63,11 @@ export default function ContentManager({
   );
   const [pendingFiles, setPendingFiles] = useState<Record<string, File[]>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [images, setImages] = useState<ProductImageEntry[]>([]);
+  const fallbackSlug = useRef("");
+  const [manualSlug, setManualSlug] = useState(false);
+  const [lookupRevision, setLookupRevision] = useState(0);
+  const previousSearch = useRef("");
   const [progress, setProgress] = useState("");
   const [records, setRecords] = useState<CmsRecord[]>([]);
   const [lookups, setLookups] = useState<Record<string, CmsRecord[]>>({});
@@ -76,9 +87,9 @@ export default function ContentManager({
 
   useEffect(() => {
     const controller = new AbortController();
-    const timer = setTimeout(() => {
+    const load = () => {
       cmsRequest<ContentPage>(
-        `/api/admin/content/${entity}?page=${page}&q=${encodeURIComponent(search)}`,
+        `/api/admin/content/${entity}?view=summary&page=${page}&q=${encodeURIComponent(search)}`,
         { signal: controller.signal },
       )
         .then((result) => {
@@ -98,7 +109,11 @@ export default function ContentManager({
             );
           }
         });
-    }, 200);
+    };
+    const typing = previousSearch.current !== search;
+    previousSearch.current = search;
+    const timer = typing ? setTimeout(load, 200) : undefined;
+    if (!typing) load();
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -128,12 +143,13 @@ export default function ContentManager({
           setError("Related records could not load. Refresh before editing.");
       });
     return () => controller.abort();
-  }, [definition, revision]);
+  }, [definition, lookupRevision]);
 
   const dirty =
     editing !== undefined &&
     (JSON.stringify(values) !== JSON.stringify(initialValues) ||
-      Object.keys(pendingFiles).length > 0);
+      Object.keys(pendingFiles).length > 0 ||
+      images.some((image) => typeof image !== "string"));
   useEffect(() => {
     if (!dirty) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
@@ -191,12 +207,21 @@ export default function ContentManager({
   }, [dirty, router]);
   useEffect(() => {
     const key = Object.keys(fieldErrors)[0];
-    if (!busy && key)
-      formRef.current
-        ?.querySelector<HTMLElement>(
-          `[name="${key}"],#field-${key} input,#field-${key} textarea`,
-        )
-        ?.focus();
+    if (busy || !key) return;
+    const wrapper = formRef.current?.querySelector<HTMLElement>(
+      "#field-" + key,
+    );
+    if (!wrapper) return;
+    for (
+      let parent = wrapper.parentElement;
+      parent;
+      parent = parent.parentElement
+    )
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    const control = wrapper.matches("input,select,textarea")
+      ? wrapper
+      : wrapper.querySelector<HTMLElement>("input,textarea,button");
+    control?.focus();
   }, [busy, fieldErrors]);
   async function cleanupUploads() {
     if (!uploaded.current.length) return;
@@ -225,7 +250,26 @@ export default function ContentManager({
   };
   const openEditor = async (record: CmsRecord | null) => {
     if (!(await discard())) return;
+    if (record) {
+      setBusy(true);
+      try {
+        record = await cmsRequest<CmsRecord>(
+          "/api/admin/content/" + entity + "/" + record.id,
+        );
+      } catch (cause) {
+        setError(
+          cause instanceof Error ? cause.message : "Could not open the record.",
+        );
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
     setEditing(record);
+    if (entity === "products" && !record)
+      fallbackSlug.current = "product-" + crypto.randomUUID().slice(0, 8);
+    setManualSlug(Boolean(record));
+    setImages(Array.isArray(record?.images) ? record.images : []);
     setError("");
     setNotice("");
     setFieldErrors({});
@@ -280,6 +324,59 @@ export default function ContentManager({
         settings: parseSettingsInput,
       }[entity];
       parse(input, !editing);
+      if (entity === "products") {
+        if (input.is_active && !editing?.is_active) {
+          if (!values.short_description?.trim())
+            throw new HttpError(
+              400,
+              "INVALID_INPUT",
+              "Add a short overview before publishing.",
+              {
+                short_description:
+                  "A short overview is required for publication.",
+              },
+            );
+          for (const [field, lookup] of [
+            ["brand_id", "brands"],
+            ["category_id", "categories"],
+          ]) {
+            if (
+              !lookups[lookup]?.find((row) => row.id === values[field])
+                ?.is_active
+            )
+              throw new HttpError(
+                400,
+                "INVALID_INPUT",
+                "Choose a published record.",
+                {
+                  [field]:
+                    "Choose a published " +
+                    (field === "brand_id" ? "brand." : "category."),
+                },
+              );
+          }
+        }
+        const urls: string[] = [];
+        for (const image of images) {
+          if (typeof image === "string") urls.push(image);
+          else {
+            setProgress(
+              "Uploading product photo " +
+                (urls.length + 1) +
+                " of " +
+                images.length +
+                "…",
+            );
+            urls.push(
+              await upload(
+                definition.fields.find((field) => field.key === "images")!,
+                image,
+              ),
+            );
+          }
+        }
+        input.images = urls;
+      }
       for (const [key, files] of Object.entries(pendingFiles)) {
         const field = definition.fields.find((item) => item.key === key)!;
         setProgress(`Uploading ${field.label}…`);
@@ -293,10 +390,12 @@ export default function ContentManager({
       }
       setProgress("Saving record…");
       await cmsRequest(
-        `/api/admin/content/${entity}${editing ? `/${editing.id}` : ""}`,
+        `/api/admin/content/${entity}${editing ? `/${editing.id}${!editing[definition.publication] && input[definition.publication] !== true ? "?draft=1" : ""}` : ""}`,
         { method: editing ? "PATCH" : "POST", body: JSON.stringify(input) },
       );
       uploaded.current = [];
+      setImages([]);
+      if (entity === "categories") setLookupRevision((n) => n + 1);
       setPendingFiles({});
       setEditing(undefined);
       setNotice("Saved to the database.");
@@ -306,6 +405,23 @@ export default function ContentManager({
         cause instanceof HttpError || cause instanceof CmsRequestError
           ? cause.fieldErrors || {}
           : {};
+      if (
+        details.slug &&
+        !editing &&
+        !manualSlug &&
+        cause instanceof CmsRequestError &&
+        cause.message === "This product URL already exists."
+      ) {
+        const alternate =
+          (productSlug(values.title) || "product")
+            .slice(0, 145)
+            .replace(/-$/, "") +
+          "-" +
+          crypto.randomUUID().slice(0, 8);
+        setValues((previous) => ({ ...previous, slug: alternate }));
+        details.slug =
+          "A different URL has been generated. Review it and save again.";
+      }
       setFieldErrors(details);
 
       setError(
@@ -398,7 +514,11 @@ export default function ContentManager({
     const path = `${identity.user.id}/${crypto.randomUUID()}.${extensions[file.type]}`;
     const { error } = await client.storage
       .from(field.upload!)
-      .upload(path, file, { upsert: false, contentType: file.type });
+      .upload(path, file, {
+        upsert: false,
+        contentType: file.type,
+        cacheControl: "0",
+      });
     if (error)
       throw new Error(
         "The upload failed. Check your session and file size, then retry.",
@@ -408,6 +528,297 @@ export default function ContentManager({
     return url;
   }
 
+  const categories = (lookups.categories || []).map((row) => ({
+    id: row.id,
+    slug: String(row.slug || ""),
+    name: String(row.name || ""),
+    parent_id: row.parent_id ? String(row.parent_id) : null,
+  }));
+  const kind = productFamily(
+    categories.find((row) => row.id === values.category_id),
+    categories,
+  );
+  const renderField = (field: ContentField) =>
+    field.key === "images" && entity === "products" ? (
+      <ProductImages
+        key={field.key}
+        entries={images}
+        error={fieldErrors.images}
+        onChange={(entries) => {
+          setImages(entries);
+          setValues((previous) => ({
+            ...previous,
+            images: entries
+              .filter((e): e is string => typeof e === "string")
+              .join("\n"),
+          }));
+        }}
+      />
+    ) : (
+      <div
+        key={field.key}
+        className={`${styles.formGroup} ${field.type === "textarea" || field.type === "json" || field.type === "lines" ? css.wide : ""}`}
+      >
+        {field.type !== "json" && (
+          <label htmlFor={`field-${field.key}`} className={styles.formLabel}>
+            {field.label}
+            {field.required ? " (required)" : ""}
+            {["volume_min", "volume_max"].includes(field.key)
+              ? " (" + (values.volume_unit || "µL") + ")"
+              : ""}
+          </label>
+        )}
+        {field.type === "json" ? (
+          <ObjectFields
+            id={`field-${field.key}`}
+            label={field.label}
+            suggestions={
+              entity === "products" && field.key === "specifications"
+                ? suggestedSpecs[kind]
+                : undefined
+            }
+            errorId={fieldErrors[field.key] ? "error-" + field.key : undefined}
+            group={entity === "settings" ? values.key : undefined}
+            value={values[field.key] || "{}"}
+            onChange={(value) => setValues({ ...values, [field.key]: value })}
+          />
+        ) : field.type === "checkbox" ? (
+          <input
+            id={`field-${field.key}`}
+            name={field.key}
+            type="checkbox"
+            checked={values[field.key] === "true"}
+            disabled={field.key === definition.publication && role !== "admin"}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                [field.key]: String(event.target.checked),
+              })
+            }
+          />
+        ) : field.type === "select" ? (
+          <select
+            disabled={
+              entity === "settings" && Boolean(editing) && field.key === "key"
+            }
+            id={`field-${field.key}`}
+            name={field.key}
+            aria-invalid={Boolean(fieldErrors[field.key])}
+            aria-describedby={
+              [
+                field.hint && "hint-" + field.key,
+                fieldErrors[field.key] && "error-" + field.key,
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+            className={styles.field}
+            required={field.required}
+            value={values[field.key] || ""}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                [field.key]: event.target.value,
+                ...(entity === "settings" && field.key === "key"
+                  ? { value: "{}" }
+                  : {}),
+              })
+            }
+          >
+            <option value="">Choose…</option>
+            {field.lookup
+              ? (lookups[field.lookup] ?? [])
+                  .filter(
+                    (row) =>
+                      field.key !== "parent_id" || row.id !== editing?.id,
+                  )
+                  .map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {String(row.name)}
+                      {row.is_active ? "" : " (draft)"}
+                    </option>
+                  ))
+              : field.options?.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+          </select>
+        ) : ["textarea", "json", "lines"].includes(field.type || "") ? (
+          <textarea
+            id={`field-${field.key}`}
+            name={field.key}
+            aria-invalid={Boolean(fieldErrors[field.key])}
+            aria-describedby={
+              [
+                field.hint && "hint-" + field.key,
+                fieldErrors[field.key] && "error-" + field.key,
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+            className={`${styles.field} ${css.textarea}`}
+            required={field.required}
+            rows={5}
+            value={values[field.key] || ""}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                [field.key]: event.target.value,
+              })
+            }
+          />
+        ) : (
+          <input
+            id={`field-${field.key}`}
+            name={field.key}
+            aria-invalid={Boolean(fieldErrors[field.key])}
+            aria-describedby={
+              [
+                field.hint && "hint-" + field.key,
+                fieldErrors[field.key] && "error-" + field.key,
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+            className={styles.field}
+            required={field.required}
+            type={
+              field.type === "number"
+                ? "number"
+                : field.type === "date"
+                  ? "date"
+                  : "text"
+            }
+            step={
+              field.type === "number"
+                ? ["channels", "sort_order"].includes(field.key)
+                  ? 1
+                  : "any"
+                : undefined
+            }
+            min={field.type === "number" ? 0 : undefined}
+            max={
+              field.key === "channels"
+                ? 384
+                : ["sort_order", "volume_min", "volume_max"].includes(field.key)
+                  ? 1000000
+                  : undefined
+            }
+            readOnly={
+              entity === "products" && field.key === "slug" && Boolean(editing)
+            }
+            value={values[field.key] || ""}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (entity === "products" && field.key === "slug")
+                setManualSlug(Boolean(value));
+              setValues((previous) => ({
+                ...previous,
+                [field.key]: value,
+                ...(entity === "products" &&
+                field.key === "title" &&
+                !editing &&
+                !manualSlug
+                  ? {
+                      slug:
+                        productSlug(value) ||
+                        (value.trim() ? fallbackSlug.current : ""),
+                    }
+                  : {}),
+              }));
+            }}
+          />
+        )}
+        {fieldErrors[field.key] && (
+          <p id={`error-${field.key}`} role="alert" className={css.fieldError}>
+            {fieldErrors[field.key]}
+          </p>
+        )}
+        {field.hint && (
+          <small className={css.help} id={"hint-" + field.key}>
+            {field.hint}
+          </small>
+        )}
+        {field.upload && (
+          <input
+            aria-label={`Upload ${field.label}`}
+            type="file"
+            accept={
+              field.upload === "images"
+                ? "image/jpeg,image/png,image/webp"
+                : "application/pdf"
+            }
+            onChange={(event) => {
+              stageFile(field, event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
+        )}
+        {field.upload && (
+          <MediaPreview value={values[field.key] || ""} bucket={field.upload} />
+        )}
+        {pendingFiles[field.key]?.map((file, index) => (
+          <div key={index} className={css.help}>
+            {file.name} — selected for upload{" "}
+            <button
+              type="button"
+              onClick={() =>
+                setPendingFiles((previous) => {
+                  const next = { ...previous };
+                  const remaining = next[field.key].filter(
+                    (_, i) => i !== index,
+                  );
+                  if (remaining.length) next[field.key] = remaining;
+                  else delete next[field.key];
+                  return next;
+                })
+              }
+            >
+              Remove selected file
+            </button>
+          </div>
+        ))}
+      </div>
+    );
+  const fieldsFor = (keys: string[]) =>
+    keys.flatMap((key) => {
+      const field = definition.fields.find((item) => item.key === key);
+      return field ? [renderField(field)] : [];
+    });
+  const groups = [
+    {
+      label: "Technical details",
+      fields: [
+        "mechanism",
+        ...(kind === "pipette"
+          ? [
+              "volume_min",
+              "volume_max",
+              "volume_unit",
+              "channels",
+              "is_autoclavable",
+              "autoclave_type",
+            ]
+          : []),
+        "specifications",
+        "accuracy_tolerances",
+      ],
+    },
+    {
+      label: "Overview, features and applications",
+      fields: ["description", "features", "applications"],
+    },
+    { label: "Datasheet", fields: ["datasheet_url"] },
+    {
+      label: "URL and search appearance",
+      fields: ["slug", "meta_title", "meta_description"],
+    },
+    {
+      label: "Homepage and display order",
+      fields: ["is_featured", "sort_order"],
+    },
+  ];
   const readOnly =
     role !== "admin" && Boolean(editing?.[definition.publication]);
   return (
@@ -422,7 +833,14 @@ export default function ContentManager({
           </p>
         </div>
         <div className={styles.pageActions}>
-          <button className="btn secondary" onClick={refresh} disabled={busy}>
+          <button
+            className="btn secondary"
+            onClick={() => {
+              refresh();
+              setLookupRevision((n) => n + 1);
+            }}
+            disabled={busy}
+          >
             Refresh
           </button>
           <button
@@ -430,7 +848,7 @@ export default function ContentManager({
             onClick={() => openEditor(null)}
             disabled={busy}
           >
-            Add record
+            {entity === "products" ? "Add product" : "Add record"}
           </button>
         </div>
       </div>
@@ -455,10 +873,19 @@ export default function ContentManager({
         <form
           ref={formRef}
           className={`${styles.panel} ${css.editor}`}
+          noValidate={entity === "products"}
           onSubmit={save}
         >
           <div className={css.actions}>
-            <h2>{editing ? "Edit record" : "New record"}</h2>
+            <h2>
+              {entity === "products"
+                ? editing
+                  ? "Edit product"
+                  : "New product"
+                : editing
+                  ? "Edit record"
+                  : "New record"}
+            </h2>
             {editing && entity !== "settings" && (
               <Link
                 href={`/admin/preview/${entity}/${editing.id}`}
@@ -486,203 +913,51 @@ export default function ContentManager({
             </p>
           )}
           <fieldset disabled={busy || readOnly} className={css.fieldset}>
-            <div className={styles.formGrid}>
-              {definition.fields.map((field) => (
-                <div
-                  key={field.key}
-                  className={`${styles.formGroup} ${field.type === "textarea" || field.type === "json" || field.type === "lines" ? css.wide : ""}`}
-                >
-                  <label
-                    htmlFor={`field-${field.key}`}
-                    className={styles.formLabel}
-                  >
-                    {field.label}
-                  </label>
-                  {field.type === "json" ? (
-                    <ObjectFields
-                      id={`field-${field.key}`}
-                      label={field.label}
-                      group={entity === "settings" ? values.key : undefined}
-                      value={values[field.key] || "{}"}
-                      onChange={(value) =>
-                        setValues({ ...values, [field.key]: value })
-                      }
-                    />
-                  ) : field.type === "checkbox" ? (
-                    <input
-                      id={`field-${field.key}`}
-                      name={field.key}
-                      type="checkbox"
-                      checked={values[field.key] === "true"}
-                      disabled={
-                        field.key === definition.publication && role !== "admin"
-                      }
-                      onChange={(event) =>
-                        setValues({
-                          ...values,
-                          [field.key]: String(event.target.checked),
-                        })
-                      }
-                    />
-                  ) : field.type === "select" ? (
-                    <select
-                      disabled={
-                        entity === "settings" &&
-                        Boolean(editing) &&
-                        field.key === "key"
-                      }
-                      id={`field-${field.key}`}
-                      name={field.key}
-                      aria-invalid={Boolean(fieldErrors[field.key])}
-                      aria-describedby={
-                        fieldErrors[field.key]
-                          ? `error-${field.key}`
-                          : undefined
-                      }
-                      className={styles.field}
-                      required={field.required}
-                      value={values[field.key] || ""}
-                      onChange={(event) =>
-                        setValues({
-                          ...values,
-                          [field.key]: event.target.value,
-                          ...(entity === "settings" && field.key === "key"
-                            ? { value: "{}" }
-                            : {}),
-                        })
-                      }
-                    >
-                      <option value="">Choose…</option>
-                      {field.lookup
-                        ? (lookups[field.lookup] ?? [])
-                            .filter(
-                              (row) =>
-                                field.key !== "parent_id" ||
-                                row.id !== editing?.id,
-                            )
-                            .map((row) => (
-                              <option key={row.id} value={row.id}>
-                                {String(row.name)}
-                                {row.is_active ? "" : " (draft)"}
-                              </option>
-                            ))
-                        : field.options?.map((option) => (
-                            <option key={option} value={option}>
-                              {option}
-                            </option>
-                          ))}
-                    </select>
-                  ) : ["textarea", "json", "lines"].includes(
-                      field.type || "",
-                    ) ? (
-                    <textarea
-                      id={`field-${field.key}`}
-                      name={field.key}
-                      aria-invalid={Boolean(fieldErrors[field.key])}
-                      aria-describedby={
-                        fieldErrors[field.key]
-                          ? `error-${field.key}`
-                          : undefined
-                      }
-                      className={`${styles.field} ${css.textarea}`}
-                      required={field.required}
-                      rows={5}
-                      value={values[field.key] || ""}
-                      onChange={(event) =>
-                        setValues({
-                          ...values,
-                          [field.key]: event.target.value,
-                        })
-                      }
-                    />
-                  ) : (
-                    <input
-                      id={`field-${field.key}`}
-                      name={field.key}
-                      aria-invalid={Boolean(fieldErrors[field.key])}
-                      aria-describedby={
-                        fieldErrors[field.key]
-                          ? `error-${field.key}`
-                          : undefined
-                      }
-                      className={styles.field}
-                      required={field.required}
-                      type={
-                        field.type === "number"
-                          ? "number"
-                          : field.type === "date"
-                            ? "date"
-                            : "text"
-                      }
-                      step={field.type === "number" ? "any" : undefined}
-                      value={values[field.key] || ""}
-                      onChange={(event) =>
-                        setValues({
-                          ...values,
-                          [field.key]: event.target.value,
-                        })
-                      }
-                    />
-                  )}
-                  {fieldErrors[field.key] && (
-                    <p
-                      id={`error-${field.key}`}
-                      role="alert"
-                      className={css.fieldError}
-                    >
-                      {fieldErrors[field.key]}
-                    </p>
-                  )}
-                  {field.hint && (
-                    <small className={css.help}>{field.hint}</small>
-                  )}
-                  {field.upload && (
-                    <input
-                      aria-label={`Upload ${field.label}`}
-                      type="file"
-                      accept={
-                        field.upload === "images"
-                          ? "image/jpeg,image/png,image/webp"
-                          : "application/pdf"
-                      }
-                      onChange={(event) => {
-                        stageFile(field, event.target.files?.[0]);
-                        event.target.value = "";
-                      }}
-                    />
-                  )}
-                  {field.upload && (
-                    <MediaPreview
-                      value={values[field.key] || ""}
-                      bucket={field.upload}
-                    />
-                  )}
-                  {pendingFiles[field.key]?.map((file, index) => (
-                    <div key={index} className={css.help}>
-                      {file.name} — selected for upload{" "}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPendingFiles((previous) => {
-                            const next = { ...previous };
-                            const remaining = next[field.key].filter(
-                              (_, i) => i !== index,
-                            );
-                            if (remaining.length) next[field.key] = remaining;
-                            else delete next[field.key];
-                            return next;
-                          })
-                        }
-                      >
-                        Remove selected file
-                      </button>
-                    </div>
-                  ))}
+            {entity === "products" ? (
+              <>
+                <div className={styles.formGrid}>
+                  {fieldsFor([
+                    "title",
+                    "brand_id",
+                    "category_id",
+                    "model_number",
+                    "short_description",
+                    "images",
+                  ])}
                 </div>
-              ))}
-            </div>
+                {groups.map((group) => (
+                  <details className={css.fieldSection} key={group.label}>
+                    <summary>{group.label}</summary>
+                    <div className={styles.formGrid}>
+                      {fieldsFor(group.fields)}
+                    </div>
+                    {group.fields.includes("slug") && (
+                      <small>Product URL: /products/{values.slug}</small>
+                    )}
+                  </details>
+                ))}
+                {fieldsFor(["is_active"])}
+                {!images.length && values.is_active === "true" && (
+                  <small>
+                    A primary photo is recommended for published products.
+                  </small>
+                )}
+              </>
+            ) : (
+              <div className={styles.formGrid}>
+                {definition.fields.map(renderField)}
+              </div>
+            )}
             <button className="btn primary" type="submit">
-              {busy ? progress : "Save record"}
+              {busy
+                ? progress
+                : entity === "products"
+                  ? values.is_active === "true"
+                    ? editing?.is_active
+                      ? "Save published product"
+                      : "Publish product"
+                    : "Save draft"
+                  : "Save record"}
             </button>
           </fieldset>
         </form>
