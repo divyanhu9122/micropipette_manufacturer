@@ -42,14 +42,7 @@ export default function ProductToolbar({
           <button
             type="button"
             onClick={() => onSearchChange("")}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "#8aa0ba",
-              cursor: "pointer",
-              padding: "0 8px",
-              fontSize: "14px",
-            }}
+            className={styles.clearSearch}
             aria-label="Clear filter search"
           >
             ✕

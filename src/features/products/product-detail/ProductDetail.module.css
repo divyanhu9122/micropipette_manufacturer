@@ -2,12 +2,7 @@
 
 .page {
   min-height: 100vh;
-  background: linear-gradient(
-    180deg,
-    var(--ice-blue) 0%,
-    #eaf3ff 40%,
-    #f1f7ff 100%
-  );
+  background: var(--cool-white);
   color: var(--dark-blue-gray);
 }
 
@@ -45,7 +40,7 @@
 }
 
 .breadcrumb a:hover {
-  color: var(--vermilion);
+  color: var(--action-primary);
 }
 
 .chevron {
@@ -73,12 +68,9 @@
 .pdHeroCard {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: 28px;
-  padding: 22px;
-  border-radius: 28px;
-  background: var(--cool-white);
-  border: 1px solid #d5e1f0;
-  box-shadow: 10px 12px 20px rgba(24, 51, 79, 0.12);
+  gap: 24px;
+  padding: 0 0 24px;
+  border-bottom: 1px solid #d5e1f0;
 }
 
 /* Gallery Column */
@@ -231,21 +223,21 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   background: rgba(240, 74, 42, 0.1);
-  color: var(--vermilion);
+  color: var(--action-primary);
   border: 1px solid rgba(240, 74, 42, 0.18);
 }
 
 .pdTitle {
-  margin: 16px 0 10px;
+  margin: 10px 0 8px;
   font-family: var(--font-manrope), sans-serif;
-  font-size: clamp(26px, 3.2vw, 38px);
+  font-size: clamp(24px, 2.8vw, 34px);
   line-height: 1.12;
   color: var(--midnight-navy);
   font-weight: 800;
 }
 
 .pdShortCopy {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   color: var(--slate-blue-gray);
   font-size: 15px;
   line-height: 1.65;
@@ -285,55 +277,14 @@
 /* Actions */
 .pdActions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
-.actionBtnPrimary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 20px;
-  border-radius: 16px;
-  font-size: 14px;
-  font-weight: 800;
-  background: var(--vermilion);
-  color: var(--cool-white);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-  transition: all 200ms ease;
-  text-decoration: none;
-}
-
-.actionBtnPrimary:hover,
-.actionBtnPrimary:focus-visible {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(240, 74, 42, 0.35);
-}
-
+.actionBtnPrimary,
 .actionBtnSecondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 20px;
-  border-radius: 16px;
-  font-size: 14px;
-  font-weight: 800;
-  background: var(--cool-white);
-  color: var(--deep-navy-blue);
-  border: 1px solid var(--corporate-blue);
-  cursor: pointer;
-  transition: all 200ms ease;
-  text-decoration: none;
-}
-
-.actionBtnSecondary:hover,
-.actionBtnSecondary:focus-visible {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(13, 65, 138, 0.18);
-  border-color: var(--deep-navy-blue);
+  flex: 0 1 auto;
 }
 
 /* Meta Strip */
@@ -374,19 +325,18 @@
 .pdSideNav {
   position: sticky;
   top: 132px;
-  padding: 12px;
-  border-radius: 22px;
-  background: var(--cool-white);
-  border: 1px solid #d5e1f0;
-  box-shadow: 10px 12px 20px rgba(24, 51, 79, 0.1);
+  padding: 0;
+  border-inline-start: 2px solid #d5e1f0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
 .navLink {
-  display: block;
-  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
   border-radius: 12px;
   color: var(--deep-navy-blue);
   font-size: 13px;
@@ -397,22 +347,22 @@
 
 .navLink:hover {
   background: rgba(220, 236, 255, 0.72);
-  color: var(--vermilion);
+  color: var(--action-primary);
 }
 
 .navLinkActive {
   background: rgba(220, 236, 255, 0.72);
-  color: var(--vermilion);
+  color: var(--action-primary);
 }
 
 /* Content Area */
 .pdContent {
   display: grid;
-  gap: 20px;
+  gap: 8px;
 }
 
 .pdPanel {
-  padding: 22px;
+  padding: 16px 0;
   border-radius: 24px;
   background: var(--cool-white);
   border: 1px solid #d5e1f0;
@@ -515,7 +465,7 @@
   height: 32px;
   border-radius: 50%;
   background: rgba(240, 74, 42, 0.1);
-  color: var(--vermilion);
+  color: var(--action-primary);
   font-weight: 900;
   font-size: 12px;
 }
@@ -607,7 +557,7 @@
 
 .downloadBtn:hover {
   border-color: var(--vermilion);
-  color: var(--vermilion);
+  color: var(--action-primary);
   transform: translateY(-1px);
 }
 
@@ -617,8 +567,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 26px 28px;
-  border-radius: 26px;
+  padding: 20px;
+  border-radius: 14px;
   color: #fff;
   background: linear-gradient(
     135deg,
@@ -626,7 +576,13 @@
     var(--dark-corporate-navy) 64%,
     var(--deep-navy-blue)
   );
-  box-shadow: 0 16px 34px rgba(5, 31, 68, 0.22);
+  box-shadow: none;
+}
+
+.pdEnquiry .typeTag {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .pdEnquiry h2 {
@@ -646,6 +602,11 @@
 /* Related Products */
 .pdRelated {
   margin-top: 24px;
+  padding: 24px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .pdRelatedHead {
@@ -670,7 +631,7 @@
 }
 
 .viewAllLink:hover {
-  color: var(--vermilion);
+  color: var(--action-primary);
   text-decoration: underline;
 }
 
@@ -680,23 +641,56 @@
   gap: 18px;
 }
 
-.pdRelatedGrid .pdRelatedCard {
-  flex: 1 1 auto;
-  min-width: 0;
-  text-align: left;
-}
-
-.pdRelatedCard .pdRelatedMedia {
-  min-height: 0;
-  margin-bottom: 0;
+.pdRelatedCard {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #d6e3f2;
+  border-radius: 16px;
+  background: white;
+}
+.pdRelatedCard:hover {
+  border-color: #9db7d6;
+}
+.pdRelatedMedia {
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
-  color: #748aa6;
-  gap: 8px;
+  height: 180px;
+  padding: 12px;
+  background: #f4f7fb;
+  border-radius: 10px;
 }
-
+.pdRelatedMedia .typeTag {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: white;
+}
+.pdRelatedBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.pdRelatedBody h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.pdRelatedBody p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--slate-blue-gray);
+}
+.pdRelatedAction {
+  width: 100%;
+  margin-top: auto;
+}
 .pdRelatedPipette {
   width: 38px;
   height: 100px;
@@ -742,39 +736,6 @@
   border-top: none;
 }
 
-.pdRelatedBody {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex: 1 1 auto;
-}
-
-.pdRelatedBody > :first-child {
-  align-self: flex-start;
-}
-
-.pdRelatedBody h3 {
-  margin: 0;
-  font-family:
-    var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #051f44;
-}
-
-.pdRelatedBody p {
-  margin: 0;
-  color: #62758d;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.pdRelatedAction {
-  margin-top: auto;
-  width: 100%;
-}
-
 /* Responsive Media Queries */
 @media (max-width: 980px) {
   .pdHeroCard {
@@ -815,9 +776,11 @@
 }
 
 @media (max-width: 640px) {
-  .pdHeroCard,
+  .pdHeroCard {
+    padding: 0 0 20px;
+  }
   .pdPanel {
-    padding: 14px;
+    padding: 16px 0;
   }
 
   .pdMainImage {
@@ -831,12 +794,12 @@
   }
 
   .pdActions {
-    flex-direction: column;
+    flex-direction: row;
   }
 
   .pdActions button,
   .pdActions a {
-    width: 100%;
+    flex: 1 1 150px;
     text-align: center;
   }
 
@@ -926,8 +889,8 @@
   flex-wrap: wrap;
 }
 .pdHeroCard {
-  align-items: center;
-  margin-block: 10px 24px;
+  align-items: start;
+  margin-block: 8px 20px;
 }
 .pdSummary,
 .pdGallery,
@@ -939,6 +902,9 @@
 }
 .pdContent {
   grid-column: -2 / -1;
+}
+.pdContent:only-child {
+  grid-column: 1 / -1;
 }
 .pdPanel {
   box-shadow: none;
@@ -955,16 +921,22 @@
 .pdMainImage {
   min-height: 0;
   aspect-ratio: 4 / 3;
+  max-height: 320px;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #f4f7fb;
 }
 .pdThumbs {
   display: flex;
   gap: 8px;
+  scrollbar-width: auto;
   overflow-x: auto;
   padding: 4px;
 }
 .pdThumb {
-  width: 72px;
-  height: 64px;
+  width: 64px;
+  height: 56px;
   min-height: 0;
   flex: 0 0 auto;
 }
@@ -989,9 +961,11 @@
     gap: 16px;
   }
   .pdMainImage {
-    max-height: 45dvh;
+    max-height: 280px;
   }
   .pdSideNav {
     flex-wrap: wrap;
+    gap: 8px;
+    border: 0;
   }
 }

@@ -20,7 +20,7 @@ export default function ProductDownloads({
               </a>
               {doc.url.startsWith("/api/media/documents/") && (
                 <a
-                  className={styles.downloadBtn}
+                  className={`btn secondary ${styles.downloadBtn}`}
                   href={
                     doc.url + "?download=" + encodeURIComponent(slug + ".pdf")
                   }

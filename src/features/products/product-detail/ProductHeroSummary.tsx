@@ -19,7 +19,9 @@ export default function ProductHeroSummary({
         )}
       </div>
       <h1 className={styles.pdTitle}>{product.title}</h1>
-      {product.productCode && <p className={styles.pdModel}>Model {product.productCode}</p>}
+      {product.productCode && (
+        <p className={styles.pdModel}>Model {product.productCode}</p>
+      )}
       {product.shortOverview && (
         <p className={styles.pdShortCopy}>{product.shortOverview}</p>
       )}
@@ -36,12 +38,15 @@ export default function ProductHeroSummary({
       <div className={styles.pdActions}>
         <Link
           href={`/products/${product.slug}/request-quote`}
-          className={styles.actionBtnPrimary}
+          className={`btn primary ${styles.actionBtnPrimary}`}
         >
           Request Quote →
         </Link>
         {product.downloads.some((doc) => doc.url) && (
-          <a href="#downloads" className={styles.actionBtnSecondary}>
+          <a
+            href="#downloads"
+            className={`btn secondary ${styles.actionBtnSecondary}`}
+          >
             Product datasheet
           </a>
         )}

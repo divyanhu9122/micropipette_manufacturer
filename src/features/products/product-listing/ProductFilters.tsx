@@ -55,28 +55,13 @@ export default function ProductFilters({
       id={id}
       aria-label="Product filter options"
     >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Filter Products</h2>
+      <div className={styles.filterHead}>
+        <h2>Filter Products</h2>
         {activeFilterCount > 0 && (
           <button
             type="button"
             onClick={onClearAll}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--vermilion, #f04a2a)",
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: "pointer",
-              padding: "4px 8px",
-            }}
+            className={styles.clearFilters}
             aria-label="Clear all active filters"
           >
             Clear All ({activeFilterCount})

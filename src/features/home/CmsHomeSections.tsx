@@ -22,12 +22,16 @@ export function CmsCategories({ categories }: { categories: Category[] }) {
             }}
           >
             {categories.map((category) => (
-              <article className={shared.card} key={category.id}>
+              <article
+                className={`${shared.card} linked-card`}
+                key={category.id}
+              >
                 <h3>{category.name}</h3>
                 {category.description && <p>{category.description}</p>}
                 <Link
                   href={`/products?category=${encodeURIComponent(category.slug === "micropipettes" ? "Micropipette" : category.name)}`}
-                  className="btn secondary"
+                  className="btn secondary card-link"
+                  aria-label={`Explore ${category.name} products`}
                 >
                   Explore products →
                 </Link>
@@ -55,7 +59,7 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
             {brands.map((brand) => (
               <article
                 key={brand.id}
-                className={`brand-card ${brandStyles.card}`}
+                className={`brand-card ${brandStyles.card} linked-card`}
               >
                 <div className="brand-tagline">{brand.tagline}</div>
                 {brand.logo_url && (
@@ -70,7 +74,11 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
                 )}
                 <h3>{brand.name}</h3>
                 <p>{brand.description}</p>
-                <Link className="btn secondary" href={`/brands/${brand.slug}`}>
+                <Link
+                  className="btn secondary card-link"
+                  aria-label={`Explore brand ${brand.name}`}
+                  href={`/brands/${brand.slug}`}
+                >
                   Explore brand →
                 </Link>
               </article>
@@ -101,7 +109,7 @@ export function CmsFeaturedProducts({
             {products.map((product) => (
               <article
                 key={product.id}
-                className={`${shared.card} ${featured.card}`}
+                className={`${shared.card} ${featured.card} linked-card`}
               >
                 <div className={`${shared.media} ${featured.media}`}>
                   {product.imageUrl ? (
@@ -137,7 +145,8 @@ export function CmsFeaturedProducts({
                   ))}
                 </div>
                 <Link
-                  className="btn secondary"
+                  className="btn secondary card-link"
+                  aria-label={`View details for ${product.title}`}
                   href={`/products/${product.slug}`}
                 >
                   View details →

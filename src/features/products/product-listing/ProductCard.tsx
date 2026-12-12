@@ -7,7 +7,7 @@ import type { ProductListItem } from "./product-listing.data";
 
 export default function ProductCard({ product }: { product: ProductListItem }) {
   return (
-    <article className={styles.productCard}>
+    <article className={`${styles.productCard} linked-card`}>
       <div className={styles.media} aria-hidden="true">
         {product.imageUrl ? (
           <CatalogueImage
@@ -39,11 +39,16 @@ export default function ProductCard({ product }: { product: ProductListItem }) {
         ))}
       </div>
       <div className={styles.actions}>
-        <Link className="btn secondary" href={`/products/${product.slug}`}>
+        <Link
+          className="btn secondary card-link"
+          aria-label={`View details for ${product.title}`}
+          href={`/products/${product.slug}`}
+        >
           View Details →
         </Link>
         <Link
-          className="btn primary"
+          className="btn primary card-action"
+          aria-label={`Get quote for ${product.title}`}
           href={`/products/${product.slug}/request-quote`}
         >
           Get Quote

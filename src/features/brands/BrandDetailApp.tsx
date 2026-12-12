@@ -141,7 +141,10 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
             {brand.featuredProducts.length > 0 ? (
               <div className={styles.bdProductGrid}>
                 {brand.featuredProducts.map((product) => (
-                  <article key={product.id} className={styles.bdProductItem}>
+                  <article
+                    key={product.id}
+                    className={`${styles.bdProductItem} linked-card`}
+                  >
                     <div className={styles.bdProductMedia}>
                       {product.imageUrl && (
                         <CatalogueImage
@@ -166,8 +169,9 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
                       <h3>{product.title}</h3>
                       <p>{product.description}</p>
                       <Link
+                        aria-label={`View details for ${product.title}`}
                         href={`/products/${product.slug}`}
-                        className={`btn secondary ${styles.ctaBtn}`}
+                        className={`btn secondary card-link ${styles.ctaBtn}`}
                       >
                         View Details →
                       </Link>

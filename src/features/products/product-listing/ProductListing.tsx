@@ -26,9 +26,7 @@ export default function ProductListing({
           </nav>
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.intro}>
-            Explore precision laboratory instruments and consumables from LABXE,
-            SSCIENCES and DANWER. Browse by category and brand to find the right
-            solution for your laboratory.
+            Find an instrument or consumable by name, model or brand.
           </p>
         </div>
       </section>

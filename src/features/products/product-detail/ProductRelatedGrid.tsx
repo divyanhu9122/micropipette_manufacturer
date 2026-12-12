@@ -1,7 +1,5 @@
 import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
-import featuredStyles from "@/features/home/featured-products/FeaturedProducts.module.css";
-import productCardStyles from "@/features/home/product-categories/ProductCategories.module.css";
 import styles from "./ProductDetail.module.css";
 import type { RelatedProductItem } from "./product-detail.data";
 
@@ -16,9 +14,7 @@ export default function ProductRelatedGrid({
   if (!relatedProducts.length) return null;
 
   return (
-    <section
-      className={`${productCardStyles.panel} ${featuredStyles.section} ${styles.pdRelated}`}
-    >
+    <section className={styles.pdRelated}>
       <div className={styles.pdRelatedHead}>
         <h2 className={styles.sectionTitle}>RELATED PRODUCTS</h2>
         <Link href="/products" className={styles.viewAllLink}>
@@ -30,11 +26,9 @@ export default function ProductRelatedGrid({
         {relatedProducts.map((product) => (
           <article
             key={product.id}
-            className={`${productCardStyles.card} ${featuredStyles.card} ${styles.pdRelatedCard}`}
+            className={`${styles.pdRelatedCard} linked-card`}
           >
-            <div
-              className={`${productCardStyles.media} ${featuredStyles.media} ${styles.pdRelatedMedia}`}
-            >
+            <div className={styles.pdRelatedMedia}>
               {product.images?.[0] && (
                 <CatalogueImage
                   src={product.images?.[0]}
@@ -49,17 +43,16 @@ export default function ProductRelatedGrid({
                   }}
                 />
               )}
-              <span className={featuredStyles.typeTag}>
-                {product.typeLabel}
-              </span>
+              <span className={styles.typeTag}>{product.typeLabel}</span>
             </div>
             <div className={styles.pdRelatedBody}>
-              <span className={featuredStyles.brandTag}>{product.brand}</span>
+              <span className={styles.brandTag}>{product.brand}</span>
               <h3>{product.title}</h3>
               <p>{product.shortOverview}</p>
               <Link
+                aria-label={`View details for ${product.title}`}
                 href={`/products/${product.slug}`}
-                className={`btn secondary ${featuredStyles.details} ${styles.pdRelatedAction}`}
+                className={`btn secondary card-link ${styles.pdRelatedAction}`}
               >
                 View Details →
               </Link>
