@@ -7,7 +7,7 @@ import PublicFrame from "@/components/layout/PublicFrame";
 import { getCatalogueProducts, getCategories } from "@/lib/cms/public";
 import ProductListing from "@/components/products/ProductListing";
 import { productListItem } from "@/lib/cms/presentation";
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata = { title: "Micropipettes" };
 export default async function CataloguePage({
   searchParams,

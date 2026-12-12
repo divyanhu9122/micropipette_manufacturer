@@ -7,7 +7,7 @@ import {
 import { notFound } from "next/navigation";
 import ProductEnquiry from "@/components/products/ProductEnquiry";
 import { productDetail } from "@/lib/cms/presentation";
-export const revalidate = 60;
+export const revalidate = 300;
 type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
   return (await getProductLinks()).map(({ slug }) => ({ slug }));

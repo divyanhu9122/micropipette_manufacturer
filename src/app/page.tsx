@@ -1,8 +1,8 @@
 import {
-  getCatalogueProducts,
+  getFeaturedCatalogue,
   getCategories,
   getBrands,
-  getPages,
+  getPublishedPage,
 } from "@/lib/cms/public";
 import ManagedPage from "@/components/layout/ManagedPage";
 import { productListItem } from "@/lib/cms/presentation";
@@ -19,9 +19,9 @@ const defaultMetadata: Metadata = {
   },
 };
 
-export const revalidate = 60;
+export const revalidate = 300;
 export async function generateMetadata() {
-  const managed = (await getPages()).find((page) => page.slug === "home");
+  const managed = await getPublishedPage("home");
   return {
     ...defaultMetadata,
     title:
@@ -38,21 +38,18 @@ export async function generateMetadata() {
   };
 }
 export default async function Home() {
-  const [pages, categories, brands, products] = await Promise.all([
-    getPages(),
+  const managed = await getPublishedPage("home");
+  if (managed) return <ManagedPage page={managed} />;
+  const [categories, brands, products] = await Promise.all([
     getCategories(),
     getBrands(),
-    getCatalogueProducts(),
+    getFeaturedCatalogue(),
   ]);
-  const managed = pages.find((page) => page.slug === "home");
-  if (managed) return <ManagedPage page={managed} />;
   return (
     <HomePageApp
       categories={categories}
       brands={brands}
-      products={products
-        .filter((product) => product.is_featured)
-        .map((p) => productListItem(p, categories))}
+      products={products.map((p) => productListItem(p, categories))}
     />
   );
 }

@@ -7,7 +7,7 @@ import { getCatalogueProducts, getCategories } from "@/lib/cms/public";
 import { notFound } from "next/navigation";
 import ProductListing from "@/components/products/ProductListing";
 import { productListItem } from "@/lib/cms/presentation";
-export const revalidate = 60;
+export const revalidate = 300;
 type Props = {
   searchParams: Promise<CatalogueQuery>;
   params: Promise<{ subcategory: string }>;

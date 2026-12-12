@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
         .select()
         .single();
       if (error) databaseError(error, "create product");
-      if (data.is_active) invalidatePublicContent("products");
+      if (data.is_active) invalidatePublicContent("products", [data]);
       return data;
     },
     201,

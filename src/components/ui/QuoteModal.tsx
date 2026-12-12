@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDialog } from "./use-dialog";
 import { useSiteNavigation } from "@/features/site/SiteSettings";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
@@ -21,9 +21,33 @@ export default function QuoteModal(props: QuoteModalProps) {
 function QuoteModalContent({ onClose, defaultProduct = "" }: QuoteModalProps) {
   const dialogRef = useDialog<HTMLDivElement>(true, onClose);
   const navigation = useSiteNavigation();
+  const [titles, setTitles] = useState<string[] | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadProducts() {
+      try {
+        const response = await fetch("/api/quote-products", {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error();
+        const items: unknown = await response.json();
+        if (
+          !Array.isArray(items) ||
+          !items.every((item) => typeof item === "string")
+        )
+          throw new Error();
+        if (!controller.signal.aborted) setTitles(items);
+      } catch {
+        if (!controller.signal.aborted) setUnavailable(true);
+      }
+    }
+    void loadProducts();
+    return () => controller.abort();
+  }, []);
   const productOptions = Array.from(
     new Set([
-      ...navigation.products.map((product) => product.title),
+      ...(titles ?? []),
       ...navigation.categories.map((category) => category.name),
       defaultProduct,
     ]),
@@ -332,6 +356,13 @@ function QuoteModalContent({ onClose, defaultProduct = "" }: QuoteModalProps) {
                       </option>
                     ))}
                   </select>
+                  {!titles && (
+                    <small role="status">
+                      {unavailable
+                        ? "Product names are unavailable. Choose a category or describe your product below."
+                        : "Loading product names…"}
+                    </small>
+                  )}
                 </div>
                 <div>
                   <label

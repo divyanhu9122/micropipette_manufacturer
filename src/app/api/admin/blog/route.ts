@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
         .select()
         .single();
       if (error) databaseError(error, "create article");
-      if (data.is_published) invalidatePublicContent("blog");
+      if (data.is_published) invalidatePublicContent("blog", [data]);
       return data;
     },
     201,

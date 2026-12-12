@@ -1,4 +1,4 @@
-import { getBrands, getPages } from "@/lib/cms/public";
+import { getBrands, getPublishedPage } from "@/lib/cms/public";
 import ManagedPage from "@/components/layout/ManagedPage";
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
@@ -14,9 +14,9 @@ const defaultMetadata: Metadata = {
   },
 };
 
-export const revalidate = 60;
+export const revalidate = 300;
 export async function generateMetadata() {
-  const managed = (await getPages()).find((page) => page.slug === "about");
+  const managed = await getPublishedPage("about");
   return {
     ...defaultMetadata,
     title:
@@ -33,9 +33,9 @@ export async function generateMetadata() {
   };
 }
 export default async function AboutPage() {
-  const [pages, brands] = await Promise.all([getPages(), getBrands()]);
-  const managed = pages.find((page) => page.slug === "about");
+  const managed = await getPublishedPage("about");
   if (managed) return <ManagedPage page={managed} />;
+  const brands = await getBrands();
   return (
     <main>
       <Header />

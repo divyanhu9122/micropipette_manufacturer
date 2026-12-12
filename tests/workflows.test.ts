@@ -12,6 +12,12 @@ import {
 import { persistEnquiry } from "@/lib/enquiries/persistence";
 import { deliverEnquiryNotifications } from "@/lib/enquiries/notifications";
 import { productDetail, productListItem } from "@/lib/cms/presentation";
+import {
+  detailTag,
+  relatedTag,
+  publicChangeTags,
+} from "@/lib/cms/public-cache";
+import { searchPublishedContent } from "@/lib/cms/search";
 import { HttpError } from "@/lib/http/errors";
 import type { Product } from "@/types/cms";
 
@@ -192,4 +198,67 @@ test("nested specifications retain units, zero and false, and unrelated categori
   assert.ok(detail.specifications.some((row) => row.label.includes("minimum")));
   assert.equal(productListItem(product).channelType, undefined);
   assert.ok(!detail.summarySpecs?.some((row) => row.label === "Channels"));
+});
+
+test("product edits expire both sides of a rename and category move only", () => {
+  const tags = publicChangeTags("products", [
+    { slug: "old", category_id: "a" },
+    { slug: "new", category_id: "b" },
+  ]);
+  assert.deepEqual(
+    new Set(tags),
+    new Set([
+      "cms-products",
+      detailTag("products", "old"),
+      detailTag("products", "new"),
+      relatedTag("a"),
+      relatedTag("b"),
+    ]),
+  );
+  assert.deepEqual(publicChangeTags("pages", [{ slug: "about" }]), [
+    "cms-pages",
+    detailTag("pages", "about"),
+  ]);
+  assert.deepEqual(publicChangeTags("blog", [{ slug: "guide" }]), [
+    "cms-blog_articles",
+    detailTag("blog_articles", "guide"),
+  ]);
+});
+
+test("cache refresh covers joined fields, related products and writes without a slug", () => {
+  for (const entity of ["brands", "categories", "products"]) {
+    const tags = publicChangeTags(entity);
+    for (const tag of ["cms-products", detailTag("products"), relatedTag()])
+      assert.ok(tags.includes(tag));
+    assert.equal(tags.includes("cms-resources"), entity === "brands");
+    assert.ok(!tags.includes("public-cms"));
+  }
+  assert.ok(publicChangeTags("blog").includes(detailTag("blog_articles")));
+});
+
+test("compact search records support multiword model, brand and category queries", () => {
+  const data = {
+    products: [
+      {
+        id: "p",
+        title: "Pipette",
+        slug: "example",
+        description: null,
+        short_description: "Calibrated",
+        model_number: "QAM-7",
+        brands: { name: "Lab" },
+        categories: { name: "Liquid handling" },
+      },
+    ],
+    brands: [],
+    articles: [],
+    categories: [],
+    pages: [],
+  };
+  assert.equal(
+    searchPublishedContent(data, " qam-7 LAB liquid ")[0]?.href,
+    "/products/example",
+  );
+  assert.deepEqual(searchPublishedContent(data, "missing"), []);
+  assert.deepEqual(searchPublishedContent(data, "  "), []);
 });

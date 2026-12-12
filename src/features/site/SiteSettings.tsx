@@ -3,12 +3,10 @@ import { createContext, useContext, type ReactNode } from "react";
 export type PublicSettings = Record<string, Record<string, string | null>>;
 const SettingsContext = createContext<PublicSettings>({});
 export type SiteNavigation = {
-  products: { slug: string; title: string }[];
   brands: { slug: string; name: string }[];
   categories: { slug: string; name: string }[];
 };
 const NavigationContext = createContext<SiteNavigation>({
-  products: [],
   brands: [],
   categories: [],
 });
@@ -23,7 +21,7 @@ export function SiteSettingsProvider({
 }) {
   return (
     <NavigationContext.Provider
-      value={navigation || { products: [], brands: [], categories: [] }}
+      value={navigation || { brands: [], categories: [] }}
     >
       <SettingsContext.Provider value={value}>
         {children}

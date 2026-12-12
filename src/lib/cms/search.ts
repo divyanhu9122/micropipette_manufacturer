@@ -1,13 +1,15 @@
-import type { PublicContent } from "./public";
+import type { PublicContent, SearchProduct, CmsPage } from "./public";
 import type { SearchItem } from "@/features/search/search.data";
 export function searchPublishedContent(
-  data: Pick<
-    PublicContent,
-    "products" | "brands" | "categories" | "articles" | "pages"
-  >,
+  data: Pick<PublicContent, "brands" | "categories"> & {
+    products: SearchProduct[];
+    articles: Omit<PublicContent["articles"][number], "content">[];
+    pages: Pick<CmsPage, "id" | "title" | "slug" | "description">[];
+  },
   query: string,
 ): SearchItem[] {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const term = query.trim().toLowerCase();
+  const words = term.split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const index: SearchItem[] = [
     ...data.products.map((product) => ({
@@ -65,17 +67,15 @@ export function searchPublishedContent(
     })),
   ];
   return index
-    .filter((item) =>
-      words.every((word) =>
-        `${item.title} ${item.description} ${item.keywords.join(" ")}`
-          .toLowerCase()
-          .includes(word),
-      ),
-    )
+    .filter((item) => {
+      const text =
+        `${item.title} ${item.description} ${item.keywords.join(" ")}`.toLowerCase();
+      return words.every((word) => text.includes(word));
+    })
     .sort(
       (a, b) =>
-        Number(b.title.toLowerCase().includes(query.toLowerCase())) -
-          Number(a.title.toLowerCase().includes(query.toLowerCase())) ||
+        Number(b.title.toLowerCase().includes(term)) -
+          Number(a.title.toLowerCase().includes(term)) ||
         a.title.localeCompare(b.title),
     );
 }

@@ -4,7 +4,8 @@ import {
   getPublishedProduct,
   getBrands,
   getCategories,
-  getArticles,
+  getArticleSummaries,
+  getPublishedArticle,
   getResources,
   getSettings,
   getProductLinks,
@@ -57,25 +58,19 @@ export async function getAllCategories(): Promise<Category[]> {
 export async function getAllBlogArticles(): Promise<
   Omit<BlogArticle, "content">[]
 > {
-  return (await getArticles())
-    .map((article) => {
-      const { content, ...summary } = article;
-      void content;
-      return summary;
-    })
-    .sort(
-      (a, b) =>
-        Date.parse(b.published_at || b.created_at) -
-        Date.parse(a.published_at || a.created_at),
-    );
+  return (await getArticleSummaries()).sort(
+    (a, b) =>
+      Date.parse(b.published_at || b.created_at) -
+      Date.parse(a.published_at || a.created_at),
+  );
 }
 export async function getBlogArticleBySlug(
   slug: string,
 ): Promise<BlogArticle | null> {
-  return (await getArticles()).find((article) => article.slug === slug) ?? null;
+  return getPublishedArticle(slug);
 }
 export async function getAllBlogSlugs(): Promise<string[]> {
-  return (await getArticles()).map((article) => article.slug);
+  return (await getArticleSummaries()).map((article) => article.slug);
 }
 export async function getAllResources(): Promise<Resource[]> {
   return getResources();

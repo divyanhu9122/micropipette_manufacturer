@@ -113,8 +113,12 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
                 <h2>{featuredPost.title}</h2>
                 <div className={styles.featuredMeta}>
                   <span>{formatDate(featuredPost.publishedDate)}</span>
-                  <span className={styles.featuredMetaDot} />
-                  <span>{featuredPost.readingTime}</span>
+                  {featuredPost.readingTime && (
+                    <>
+                      <span className={styles.featuredMetaDot} />
+                      <span>{featuredPost.readingTime}</span>
+                    </>
+                  )}
                   <span className={styles.featuredMetaDot} />
                   <span>{featuredPost.author.name}</span>
                 </div>
@@ -149,8 +153,12 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
                   <div className={styles.blogCardBody}>
                     <div className={styles.blogCardMeta}>
                       <span>{formatDate(post.publishedDate)}</span>
-                      <span className={styles.blogCardMetaDot} />
-                      <span>{post.readingTime}</span>
+                      {post.readingTime && (
+                        <>
+                          <span className={styles.blogCardMetaDot} />
+                          <span>{post.readingTime}</span>
+                        </>
+                      )}
                     </div>
 
                     <h3>{post.title}</h3>

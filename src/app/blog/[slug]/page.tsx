@@ -1,16 +1,16 @@
 import PublicFrame from "@/components/layout/PublicFrame";
-import { getArticles } from "@/lib/cms/public";
+import { getPublishedArticle, getArticleSummaries } from "@/lib/cms/public";
 import { notFound } from "next/navigation";
 import BlogDetailApp from "@/features/blog/BlogDetailApp";
 import { blogPost } from "@/lib/cms/presentation";
-export const revalidate = 60;
+export const revalidate = 300;
 type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
-  return (await getArticles()).map(({ slug }) => ({ slug }));
+  return (await getArticleSummaries()).map(({ slug }) => ({ slug }));
 }
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const post = (await getArticles()).find((p) => p.slug === slug);
+  const post = await getPublishedArticle(slug);
   if (!post) notFound();
   return {
     title: post.meta_title || post.title,
@@ -20,8 +20,10 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const articles = await getArticles();
-  const post = articles.find((p) => p.slug === slug);
+  const [post, articles] = await Promise.all([
+    getPublishedArticle(slug),
+    getArticleSummaries(),
+  ]);
   if (!post) notFound();
   return (
     <PublicFrame>

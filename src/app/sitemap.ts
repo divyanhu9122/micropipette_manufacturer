@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import {
   getProductLinks,
   getBrands,
-  getPages,
-  getArticles,
+  getPageSummaries,
+  getArticleSummaries,
 } from "@/lib/cms/public";
 import { getSiteOrigin } from "@/lib/config/site";
 // Avoid a second route cache hiding freshly invalidated CMS entries.
@@ -13,8 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, brands, pages, articles] = await Promise.all([
     getProductLinks(),
     getBrands(),
-    getPages(),
-    getArticles(),
+    getPageSummaries(),
+    getArticleSummaries(),
   ]);
   const paths = [
     "",

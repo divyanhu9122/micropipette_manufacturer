@@ -44,8 +44,12 @@ export default function BlogDetailApp({
             <span className={styles.blogTag}>{post.category}</span>
             <span className={styles.heroMetaDot} />
             <span>{formatDate(post.publishedDate)}</span>
-            <span className={styles.heroMetaDot} />
-            <span>{post.readingTime}</span>
+            {post.readingTime && (
+              <>
+                <span className={styles.heroMetaDot} />
+                <span>{post.readingTime}</span>
+              </>
+            )}
             <span className={styles.heroMetaDot} />
             <span>{post.author.name}</span>
           </div>
@@ -101,7 +105,8 @@ export default function BlogDetailApp({
                       >
                         <strong>{related.title}</strong>
                         <span>
-                          {related.category} · {related.readingTime}
+                          {related.category}
+                          {related.readingTime && <> · {related.readingTime}</>}
                         </span>
                       </Link>
                     ))}

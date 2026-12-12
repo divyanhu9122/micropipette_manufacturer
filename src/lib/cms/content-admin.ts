@@ -10,6 +10,7 @@ import {
   CONTENT_DEFINITIONS,
   isContentEntity,
 } from "@/features/admin/cms/content-config";
+import type { CacheIdentity } from "./public-cache";
 import { invalidatePublicContent } from "./invalidate";
 import {
   parseProductInput,
@@ -133,6 +134,12 @@ export async function contentRequest(
           };
         }
         const id = rawId ? parseRecordId(rawId) : null;
+        const identityFields =
+          entity === "products"
+            ? "slug,category_id"
+            : entity === "pages" || entity === "blog"
+              ? "slug"
+              : "id";
         if (request.method === "DELETE") {
           if (!id)
             throw new HttpError(400, "INVALID_INPUT", "Choose a record.");
@@ -140,12 +147,12 @@ export async function contentRequest(
             .from(definition.table)
             .update({ [definition.publication]: false })
             .eq("id", id)
-            .select("id")
+            .select(identityFields)
             .maybeSingle();
           if (error) databaseError(error, "unpublish content");
           if (!data)
             throw new HttpError(404, "NOT_FOUND", "The record was not found.");
-          invalidatePublicContent(entity);
+          invalidatePublicContent(entity, [data as CacheIdentity]);
           return { success: true };
         }
         const creating = request.method === "POST";
@@ -163,17 +170,41 @@ export async function contentRequest(
           !creating &&
           request.nextUrl.searchParams.get("draft") === "1" &&
           input[definition.publication] !== true;
+        let previous: CacheIdentity | null = null;
+        const restrictToDraft =
+          draftOnly ||
+          (entity !== "settings" &&
+            !hasPermission(staff.role, "content:publish"));
         let query;
         if (creating)
           query = client.from(definition.table).insert(input).select().single();
         else {
           let update = client.from(definition.table).update(input).eq("id", id);
-          if (
-            draftOnly ||
-            (entity !== "settings" &&
-              !hasPermission(staff.role, "content:publish"))
-          )
+          if (restrictToDraft)
             update = update.eq(definition.publication, false);
+          else if (
+            identityFields !== "id" &&
+            (input.slug !== undefined || input.category_id !== undefined)
+          ) {
+            // A rename or category move needs both keys. Match the old keys
+            // on the write as well so concurrent moves cannot skip a refresh.
+            const before = await client
+              .from(definition.table)
+              .select(identityFields)
+              .eq("id", id)
+              .maybeSingle();
+            if (before.error) databaseError(before.error, "read content URL");
+            if (!before.data)
+              throw new HttpError(
+                404,
+                "NOT_FOUND",
+                "The record was not found.",
+              );
+            previous = before.data as CacheIdentity;
+            if (previous.slug) update = update.eq("slug", previous.slug);
+            if (previous.category_id)
+              update = update.eq("category_id", previous.category_id);
+          }
           query = update.select().maybeSingle();
         }
         const { data, error } = await query;
@@ -191,8 +222,8 @@ export async function contentRequest(
             "NOT_FOUND",
             "No editable record was found.",
           );
-        if (!draftOnly && (!creating || data[definition.publication]))
-          invalidatePublicContent(entity);
+        if (creating ? data[definition.publication] : !restrictToDraft)
+          invalidatePublicContent(entity, previous ? [previous, data] : [data]);
         return data;
       },
       request.method === "POST" ? 201 : 200,

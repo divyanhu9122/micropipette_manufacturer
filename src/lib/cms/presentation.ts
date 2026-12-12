@@ -178,18 +178,24 @@ export function productDetail(
     images: product.images,
   };
 }
-export function blogPost(article: BlogArticle): BlogPost {
+export function blogPost(
+  article: BlogArticle | Omit<BlogArticle, "content">,
+): BlogPost {
+  const content = "content" in article ? article.content : null;
+  const minutes =
+    article.read_time_minutes ||
+    (content && Math.max(1, Math.ceil(content.split(/\s+/).length / 200)));
   return {
     id: article.id,
     slug: article.slug,
     title: article.title,
     excerpt: article.excerpt || "",
-    body: paragraphs(article.content),
+    body: paragraphs(content),
     category: article.category || "Articles",
     tags: article.tags,
     author: { name: article.author, role: "Editorial team" },
     publishedDate: article.published_at || article.created_at,
-    readingTime: `${article.read_time_minutes || Math.max(1, Math.ceil((article.content || "").split(/\s+/).length / 200))} min read`,
+    readingTime: minutes ? `${minutes} min read` : "",
     featured: false,
   };
 }

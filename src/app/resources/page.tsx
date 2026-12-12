@@ -2,7 +2,7 @@ import PublicFrame from "@/components/layout/PublicFrame";
 import { getResources } from "@/lib/cms/public";
 import ResourcesApp from "@/features/resources/ResourcesApp";
 import { resourceItem } from "@/lib/cms/presentation";
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata = {
   title: "Resources & downloads",
   alternates: { canonical: "/resources" },
