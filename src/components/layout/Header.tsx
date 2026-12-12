@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import { usePathname, useRouter } from "next/navigation";
 import { useSiteSettings } from "@/features/site/SiteSettings";
 import UniversalSearchBar from "@/features/search/UniversalSearchBar";
@@ -176,16 +176,17 @@ export default function Header({ onOpenQuote }: HeaderProps) {
       >
         <div className="wrap">
           <Link href="/" className="logo">
-            <Image
+            <CatalogueImage
               className="logo-image"
-              unoptimized
+              sizes="(max-width: 640px) 160px, 240px"
               src={
                 site.logo || "/images/brand/micropipette-manufacturer-logo.png"
               }
               alt={site.name || "Micropipette Manufacturer logo"}
               width={866}
               height={288}
-              priority
+              loading="eager"
+              fetchPriority="high"
             />
           </Link>
 

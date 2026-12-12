@@ -12,6 +12,7 @@ export interface BlogPost {
   title: string;
   excerpt: string;
   body: string[];
+  coverImage?: string;
   category: string;
   tags: string[];
   author: BlogAuthor;

@@ -8,43 +8,69 @@ A draft can have an incomplete description and no media. Publication requires a 
 
 ### What each field controls
 
-| Editor field | Stored field | Validation | Where the customer sees it |
-| --- | --- | --- | --- |
-| Product name | `title` | Required, up to 255 characters | Listing, detail heading, search, quote selection and applicable homepage, brand and related cards |
-| Brand | `brand_id` | Existing brand ID, published when publishing the product | Brand label, filter, brand showcase and quote selection |
-| Category | `category_id` | Existing category ID, published when publishing the product | Category listing and filter, breadcrumb, related products and quote selection. It also determines which technical fields the editor offers. |
-| Short overview | `short_description` | Up to 1,000 characters, required to publish | Product hero, product quote, catalogue cards, related cards and search summary |
-| Primary and additional photos | `images` | Up to 20 URLs. New uploads accept JPEG, PNG or WebP up to 5 MiB each. Local asset paths and credential-free HTTPS links are supported. | The first image represents the product on cards and its quote page. The detail gallery includes all images in the saved order. |
-| Model number | `model_number` | Optional, up to 100 characters | Catalogue card, product heading area and product quote. Catalogue, site search and the universal quote selector support model searches. |
-| Product type | `mechanism` | Optional, up to 100 characters | Type label on cards and product detail. The variable-volume listing also uses this value. |
-| Minimum volume | `volume_min` | Optional, 0–1,000,000 | Pipette volume range in detail, cards and catalogue filter |
-| Maximum volume | `volume_max` | Same range, at least the minimum when both are present | Same range display. A single bound reads “From” or “Up to”. |
-| Volume unit | `volume_unit` | µL, uL or mL | Next to the pipette volume values |
-| Channels | `channels` | Integer 0–384. The editor uses 0 for unknown on new drafts. | Confirmed count on pipette detail and applicable card facts. A positive count enables the single- or multi-channel filter. |
-| Confirmed autoclavable | `is_autoclavable` | Boolean | The pipette facts show a confirmed positive claim. The default unchecked value carries no claim. |
-| Autoclave details | `autoclave_type` | Optional, up to 100 characters | More specific pipette autoclaving text, including partial compatibility or an explicit exclusion |
-| Specifications | `specifications` | JSON object with named values | Technical specifications table. Increment keys are matched without regard to case. Balances and plasticware use their own named facts in summaries. |
-| Accuracy tolerances | `accuracy_tolerances` | JSON object | Technical specifications table under “Tolerance”. Nested keys and array entries appear as labelled rows. Zero and false are retained. |
-| Full overview | `description` | Optional, up to 20,000 characters | Overview on the detail page. Legacy catalogue and search summaries can fall back to this text. |
-| Features | `features` | Up to 50 entries of 500 characters, one per line | Features section on the detail page |
-| Applications | `applications` | Up to 50 entries of 200 characters, one per line | Applications section on the detail page |
-| Datasheet | `datasheet_url` | Optional URL. PDF uploads up to 16 MiB. | Product downloads section and hero link. Managed PDFs provide separate view and download actions. Add a Resources record referencing the same file only if it should also appear in the resource library. |
-| Product URL | `slug` | Unique, up to 160 lowercase ASCII letters, numbers and separating hyphens. Catalogue route names are reserved. | Product and product quote URLs, canonical link and sitemap |
-| SEO title | `meta_title` | Optional, up to 255 characters | Document title and search metadata, with the product name as fallback |
-| SEO description | `meta_description` | Optional, up to 500 characters | Page description metadata, with the short overview as fallback. Search engines choose the snippet they display. |
-| Featured on the homepage | `is_featured` | Boolean | Homepage featured products when the catalogue-based homepage is active |
-| Display order | `sort_order` | Integer 0–1,000,000 | Catalogue order and relevant curated product groups. Lower values appear first. |
-| Published on the website | `is_active` | Administrator permission, verified session and publication checks | Controls public discovery, the product and quote pages, and whether this product makes a stored asset publicly readable |
+| Editor field                  | Stored field          | Validation                                                                                                                             | Where the customer sees it                                                                                                                                                                                |
+| ----------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product name                  | `title`               | Required, up to 255 characters                                                                                                         | Listing, detail heading, search, quote selection and applicable homepage, brand and related cards                                                                                                         |
+| Brand                         | `brand_id`            | Existing brand ID, published when publishing the product                                                                               | Brand label, filter, brand showcase and quote selection                                                                                                                                                   |
+| Category                      | `category_id`         | Existing category ID, published when publishing the product                                                                            | Category listing and filter, breadcrumb, related products and quote selection. It also determines which technical fields the editor offers.                                                               |
+| Short overview                | `short_description`   | Up to 1,000 characters, required to publish                                                                                            | Product hero, product quote, catalogue cards, related cards and search summary                                                                                                                            |
+| Primary and additional photos | `images`              | Up to 20 URLs. New uploads accept JPEG, PNG or WebP up to 5 MiB each. Local asset paths and credential-free HTTPS links are supported. | The first image represents the product on cards and its quote page. The detail gallery includes all images in the saved order.                                                                            |
+| Model number                  | `model_number`        | Optional, up to 100 characters                                                                                                         | Catalogue card, product heading area and product quote. Catalogue, site search and the universal quote selector support model searches.                                                                   |
+| Product type                  | `mechanism`           | Optional, up to 100 characters                                                                                                         | Type label on cards and product detail. The variable-volume listing also uses this value.                                                                                                                 |
+| Minimum volume                | `volume_min`          | Optional, 0–1,000,000                                                                                                                  | Pipette volume range in detail, cards and catalogue filter                                                                                                                                                |
+| Maximum volume                | `volume_max`          | Same range, at least the minimum when both are present                                                                                 | Same range display. A single bound reads “From” or “Up to”.                                                                                                                                               |
+| Volume unit                   | `volume_unit`         | µL, uL or mL                                                                                                                           | Next to the pipette volume values                                                                                                                                                                         |
+| Channels                      | `channels`            | Integer 0–384. The editor uses 0 for unknown on new drafts.                                                                            | Confirmed count on pipette detail and applicable card facts. A positive count enables the single- or multi-channel filter.                                                                                |
+| Confirmed autoclavable        | `is_autoclavable`     | Boolean                                                                                                                                | The pipette facts show a confirmed positive claim. The default unchecked value carries no claim.                                                                                                          |
+| Autoclave details             | `autoclave_type`      | Optional, up to 100 characters                                                                                                         | More specific pipette autoclaving text, including partial compatibility or an explicit exclusion                                                                                                          |
+| Specifications                | `specifications`      | JSON object with named values                                                                                                          | Technical specifications table. Increment keys are matched without regard to case. Balances and plasticware use their own named facts in summaries.                                                       |
+| Accuracy tolerances           | `accuracy_tolerances` | JSON object                                                                                                                            | Technical specifications table under “Tolerance”. Nested keys and array entries appear as labelled rows. Zero and false are retained.                                                                     |
+| Full overview                 | `description`         | Optional, up to 20,000 characters                                                                                                      | Overview on the detail page. Legacy catalogue and search summaries can fall back to this text.                                                                                                            |
+| Features                      | `features`            | Up to 50 entries of 500 characters, one per line                                                                                       | Features section on the detail page                                                                                                                                                                       |
+| Applications                  | `applications`        | Up to 50 entries of 200 characters, one per line                                                                                       | Applications section on the detail page                                                                                                                                                                   |
+| Datasheet                     | `datasheet_url`       | Optional URL. PDF uploads up to 16 MiB.                                                                                                | Product downloads section and hero link. Managed PDFs provide separate view and download actions. Add a Resources record referencing the same file only if it should also appear in the resource library. |
+| Product URL                   | `slug`                | Unique, up to 160 lowercase ASCII letters, numbers and separating hyphens. Catalogue route names are reserved.                         | Product and product quote URLs, canonical link and sitemap                                                                                                                                                |
+| SEO title                     | `meta_title`          | Optional, up to 255 characters                                                                                                         | Document title and search metadata, with the product name as fallback                                                                                                                                     |
+| SEO description               | `meta_description`    | Optional, up to 500 characters                                                                                                         | Page description metadata, with the short overview as fallback. Search engines choose the snippet they display.                                                                                           |
+| Featured on the homepage      | `is_featured`         | Boolean                                                                                                                                | Homepage featured products when the catalogue-based homepage is active                                                                                                                                    |
+| Display order                 | `sort_order`          | Integer 0–1,000,000                                                                                                                    | Catalogue order and relevant curated product groups. Lower values appear first.                                                                                                                           |
+| Published on the website      | `is_active`           | Administrator permission, verified session and publication checks                                                                      | Controls public discovery, the product and quote pages, and whether this product makes a stored asset publicly readable                                                                                   |
 
 The database creates the record ID and timestamps. Manufacturer-approved information belongs in customer copy. Existing optional fields survive category changes and edits to the compact form.
 
 ## Delivery and caching
 
-Vercel serves the application. Supabase holds catalogue rows and the original files. Catalogue image requests offer six WebP widths from 96 to 1,200 pixels. A fresh server request checks the anonymous Storage policy before resizing with Sharp. New staff uploads use unique object paths and a zero-second original-file browser cache. Media with an unsupported decoder can fall back to the original signed file.
+### Page and data caches
 
-Public image responses and document redirects allow a 30-second browser and edge cache. Original-file redirects carry a 60-second signed URL. Unpublishing removes the product's reference from subsequent policy checks. A second published record can keep the same file accessible. Cached bytes, already-issued links and files a visitor saved have separate lifetimes. Existing files retain their earlier Storage cache metadata. Staff preview responses use private, no-store caching. Enquiry attachments use their own authorized route.
+The catalogue uses the Next.js data cache for anonymous, published reads. The five-minute revalidation interval is a fallback. A timed refresh can serve the previous result while fetching an update. Publishing through the admin panel expires the matching list and detail tags immediately for the next server request. A rename refreshes the old and new slugs. A category move refreshes both groups of related products. Brand and category changes also invalidate product data that includes joined names. Changes to global settings and navigation can still affect the entire site. Legacy endpoints without a previous slug conservatively refresh the relevant detail group.
 
-The implementation uses the current Supabase plan, existing private buckets and Vercel functions. The hosted preview should measure image processing, egress and edge hits with actual product photos. [Supabase Storage CDN](https://supabase.com/docs/guides/storage/cdn/fundamentals) · [Signed URL caching](https://supabase.com/docs/guides/storage/cdn/smart-cdn)
+When importing directly into Supabase, call the authenticated revalidation endpoint with the public-cms tag after the batch. Direct database edits bypass the admin refresh mechanism. An open browser tab may need a reload to fetch a new page. Staff data, search result responses, quote choices and customer submissions stay out of shared HTTP caches. Search and quote choices reuse the tagged public data on the server.
+
+The root layout sends brand and category links. Quote modals fetch product titles when opened and keep general enquiries available if that request fails. The standard homepage requests featured rows. Blog lists and search omit article bodies. Managed pages and articles fetch their own content by slug.
+
+### Images and documents
+
+Use unique object paths in the private Supabase images and documents buckets. The public media handler reads through the anonymous Storage policy. It never forwards staff cookies. Keep private staff previews and enquiry attachments on their existing authenticated routes. Links to third-party hosts remain under those hosts' cache policies.
+
+Managed photos, logos, article covers and page images use six responsive WebP sizes from 96 to 1,200 pixels. An unsupported decoder can fall back to the validated original. Concurrent requests for the same image size share work within a single running function instance. There is no persistent process cache.
+
+Public PDFs stream from Storage through a stable site URL. Viewing returns an inline document and product downloads set a safe PDF filename. Partial reads bypass the shared cache. A valid conditional request can return 304 after the origin checks access. Browsers must revalidate stored responses. Eligible full responses request 30 seconds of caching on Vercel. After the final published reference is removed, a fresh origin read is denied. An existing edge copy may remain available for that short window. A customer can keep a file already saved. Use the authenticated route for confidential files.
+
+[Vercel cache rules](https://vercel.com/docs/caching/cdn-cache) cap cacheable responses at 10 MB. Larger PDFs can stream through the function but need bandwidth planning. The [Vercel-specific cache header](https://vercel.com/docs/caching/cache-control-headers) is consumed at the edge. The [Storage CDN](https://supabase.com/docs/guides/storage/cdn/fundamentals) can also affect origin delivery. Check egress and transformation time using the final photos and documents.
+
+### Preview verification
+
+1. On an isolated preview, publish a test product with a unique image and PDF. Repeat an anonymous GET for the same image width and for the same PDF URL from one location. Inspect the Vercel cache status, response age, MIME type, download filename and bytes. Repeat with a range request and a file over 10 MB.
+2. Rename the product, change its category and unpublish it. Check both product URLs, the quote page, search, sitemap and related products. Refresh the media URLs after the 30-second window. Confirm that the files have no other published references.
+3. Verify that private previews, errors, enquiry attachments and staff endpoints never get a shared cache hit. Compare function calls, Storage egress and browser timings before promoting the build.
+
+### Local cache and media checks on 12 December 2026
+
+In a production build with nine synthetic products, a product title edit followed by visits to About and a detail page in another category caused three product reads before these changes and zero afterward. Five parallel rounds over seven warm routes caused zero new upstream reads. A product rename, a previously missing URL, unpublishing, blog and managed-page edits, the sitemap, quote options and search all reflected the expected changes.
+
+Twelve concurrent requests for one 768 px rendition used one Storage read in a single local process. The six sizes decoded at the requested widths. The original photo measured 755,862 bytes and the 160 px WebP measured 3,008 bytes. A repeated request with a matching ETag returned 304. Each PDF action returned the file directly. Browser checks covered 127 page and viewport combinations and 45 smoke checks. These results describe local origin behavior with a simulated backend. They do not measure hosted cache hits, production latency or peak traffic capacity.
+
+The 76 backend, database and workflow tests and 12 UI tests passed. A separate run against local Supabase services passed all 13 integration groups. That run verified an unlinked image and PDF were inaccessible, a published reference enabled a byte-for-byte download, a PDF range returned 206 with the requested bytes and the last reference removal restored a 404 at the origin. The runner removed the temporary accounts, records and files. No production traffic or credentials were used.
 
 ## UI verification on 12 December 2026
 
@@ -62,22 +88,22 @@ All 80 automated tests passed (69 backend, database and workflow checks and 11 r
 
 The comparison uses the original main commit `89029f6` and the staging code at `bdfee77` on the same Windows machine. Both ran as production builds with a nine-product synthetic catalogue and the same source images. Mobile transfer and rendering measurements used a fresh Chromium profile at 390 × 844 pixels. A route's first HTTP request is one observation. Warm public timings use the next 15 requests, and staff timings use five. Operating-system and framework caches, background work and loopback networking all affect timings.
 
-| Measured on the same input | Original | Staging |
-| --- | ---: | ---: |
-| Product cards in the listing HTML before JavaScript | 0 | 6 |
-| Product detail title / quote button distance from the top at 390 px | 1,646 / 2,077 px | 216 / 476 px |
-| Listing image bytes transferred | 847,447 | 158,288 |
-| Product detail image bytes transferred | 3,115,990 | 162,504 |
-| Listing / product detail script bytes transferred | 169,071 / 176,311 | 169,149 / 174,766 |
-| Listing / detail HTML bytes | 23,949 / 27,516 | 30,807 / 31,395 |
-| Listing / detail browser requests | 21 / 28 | 21 / 31 |
-| Listing / detail largest contentful paint, one local sample | 400 / 408 ms | 412 / 296 ms |
-| Listing / detail cumulative layout shift, one local sample | 0.238 / 0.027 | 0 / 0 |
-| Listing first response / warm median / warm p95 | 261 / 7 / 144 ms | 334 / 19 / 35 ms |
-| Product detail first response / warm median / warm p95 | 61 / 6 / 9 ms | 17 / 8 / 14 ms |
-| Staff dashboard business-data requests per load | 13 | 3 |
-| Staff dashboard warm median | 60 ms | 25 ms |
-| Staff product-list JSON response | 6,911 bytes | 1,043 bytes |
+| Measured on the same input                                          |          Original |           Staging |
+| ------------------------------------------------------------------- | ----------------: | ----------------: |
+| Product cards in the listing HTML before JavaScript                 |                 0 |                 6 |
+| Product detail title / quote button distance from the top at 390 px |  1,646 / 2,077 px |      216 / 476 px |
+| Listing image bytes transferred                                     |           847,447 |           158,288 |
+| Product detail image bytes transferred                              |         3,115,990 |           162,504 |
+| Listing / product detail script bytes transferred                   | 169,071 / 176,311 | 169,149 / 174,766 |
+| Listing / detail HTML bytes                                         |   23,949 / 27,516 |   30,807 / 31,395 |
+| Listing / detail browser requests                                   |           21 / 28 |           21 / 31 |
+| Listing / detail largest contentful paint, one local sample         |      400 / 408 ms |      412 / 296 ms |
+| Listing / detail cumulative layout shift, one local sample          |     0.238 / 0.027 |             0 / 0 |
+| Listing first response / warm median / warm p95                     |  261 / 7 / 144 ms |  334 / 19 / 35 ms |
+| Product detail first response / warm median / warm p95              |     61 / 6 / 9 ms |    17 / 8 / 14 ms |
+| Staff dashboard business-data requests per load                     |                13 |                 3 |
+| Staff dashboard warm median                                         |             60 ms |             25 ms |
+| Staff product-list JSON response                                    |       6,911 bytes |       1,043 bytes |
 
 Rendering product cards on the server adds initial HTML. The first listing request and warm medians were slower in this sample. The listing warm p95 and the detail page’s largest contentful paint improved. On the detail page, several small gallery thumbnails replace full-size downloads. A separate 160 px thumbnail check returned 3,008 bytes from a 755,862-byte original. A single automated catalogue page change took 98 ms. Measure field INP, mobile p75 LCP/CLS, regional response times, image processing costs and actual Vercel/Supabase cache hits on the hosted site.
 

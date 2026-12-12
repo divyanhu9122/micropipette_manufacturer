@@ -10,6 +10,7 @@ type Props = {
   style?: CSSProperties;
   className?: string;
   loading?: "lazy" | "eager";
+  fetchPriority?: "high" | "auto" | "low";
 };
 
 export default function CatalogueImage({

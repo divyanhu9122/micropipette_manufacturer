@@ -191,6 +191,7 @@ export function blogPost(
     title: article.title,
     excerpt: article.excerpt || "",
     body: paragraphs(content),
+    coverImage: article.cover_image || undefined,
     category: article.category || "Articles",
     tags: article.tags,
     author: { name: article.author, role: "Editorial team" },

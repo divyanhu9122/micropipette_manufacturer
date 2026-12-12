@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import { useSiteSettings } from "@/features/site/SiteSettings";
 
 interface FooterProps {
@@ -17,9 +17,9 @@ export default function Footer({ onOpenCatalogue }: FooterProps) {
         <div className="footer-grid">
           <div className="footer-brand">
             <Link href="/" className="logo footer-brand-logo">
-              <Image
+              <CatalogueImage
                 className="footer-brand-logo-image"
-                unoptimized
+                sizes="240px"
                 src={
                   site.logo ||
                   "/images/brand/micropipette-manufacturer-logo.png"

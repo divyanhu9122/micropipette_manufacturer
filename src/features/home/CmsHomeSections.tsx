@@ -1,6 +1,5 @@
 import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
-import Image from "next/image";
 import Carousel from "@/components/ui/carousel/Carousel";
 import type { Category, Brand } from "@/types/cms";
 import type { ProductListItem } from "@/features/products/product-listing/product-listing.data";
@@ -63,8 +62,8 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
               >
                 <div className="brand-tagline">{brand.tagline}</div>
                 {brand.logo_url && (
-                  <Image
-                    unoptimized
+                  <CatalogueImage
+                    sizes="240px"
                     src={brand.logo_url}
                     width={240}
                     height={100}

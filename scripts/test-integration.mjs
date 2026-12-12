@@ -134,6 +134,7 @@ async function run() {
       `${method} ${path.split("?")[0]} returned ${response.status}; expected ${expected}`,
     );
     if (expected >= 300 && expected < 400) return response;
+    if (response.ok && path.startsWith("/api/media/")) return response;
     const text = await response.text();
     ensure(
       !text.includes(secret),
@@ -519,8 +520,57 @@ async function run() {
       method: "PATCH",
       body: { logo_url: media },
     });
-    await api(media, { auth: false, expected: 307 });
+    const publishedImage = await api(media, { auth: false });
+    ensure(
+      publishedImage.headers.get("content-type") === "image/png" &&
+        image.equals(Buffer.from(await publishedImage.arrayBuffer())),
+      "Published media did not return the expected PNG",
+    );
+    await api("/api/admin/content/brands/" + brand.id, {
+      method: "PATCH",
+      body: { logo_url: null },
+    });
+    await api(media, { auth: false, expected: 404 });
     pass("Private media becomes public only when linked by published content");
+    const documentPath = registry.userIds[0] + "/" + runId + ".pdf";
+    registry.storage.push({ bucket: "documents", path: documentPath });
+    const document = Buffer.from("%PDF-1.4\n%Synthetic QA file\n%%EOF\n");
+    const upload = await user.storage
+      .from("documents")
+      .upload(documentPath, document, {
+        contentType: "application/pdf",
+        cacheControl: "0",
+      });
+    ensure(!upload.error, "User-scoped PDF upload failed");
+    const file = "/api/media/documents/" + documentPath;
+    await api(file, { auth: false, expected: 404 });
+    const productApi = "/api/admin/content/products/" + product.id;
+    await api(productApi, { method: "PATCH", body: { datasheet_url: file } });
+    const pdfDownload = await api(file + "?download=instrument.pdf", {
+      auth: false,
+    });
+    ensure(
+      pdfDownload.headers.get("content-type") === "application/pdf" &&
+        pdfDownload.headers.get("content-disposition") ===
+          'attachment; filename="instrument.pdf"' &&
+        document.equals(Buffer.from(await pdfDownload.arrayBuffer())),
+      "Published document or download filename did not match",
+    );
+    const partial = await api(file, {
+      auth: false,
+      expected: 206,
+      headers: { Range: "bytes=0-3" },
+    });
+    ensure(
+      (await partial.text()) === "%PDF" &&
+        partial.headers.get("cache-control")?.includes("no-store"),
+      "Partial document returned wrong bytes or was cacheable",
+    );
+    await api(productApi, { method: "PATCH", body: { datasheet_url: null } });
+    await api(file, { auth: false, expected: 404 });
+    pass(
+      "Published PDF, named download, byte range and removal respect storage visibility",
+    );
     const publicLeads = await anon.from("enquiries").select("id");
     ensure(
       Boolean(publicLeads.error) || !publicLeads.data?.length,

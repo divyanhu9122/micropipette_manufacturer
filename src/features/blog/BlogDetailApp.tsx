@@ -1,3 +1,4 @@
+import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
 import styles from "./Blog.module.css";
 import type { BlogPost } from "./blog.data";
@@ -62,6 +63,17 @@ export default function BlogDetailApp({
           <div className={styles.detailLayout}>
             {/* Article Body */}
             <article className={styles.articlePanel}>
+              {post.coverImage && (
+                <CatalogueImage
+                  src={post.coverImage}
+                  alt=""
+                  width={900}
+                  height={450}
+                  loading="eager"
+                  sizes="(max-width: 960px) 94vw, 800px"
+                  className={styles.articleCover}
+                />
+              )}
               {post.body.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
