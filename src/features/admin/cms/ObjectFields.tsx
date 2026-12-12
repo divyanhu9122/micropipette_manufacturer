@@ -102,7 +102,12 @@ export default function ObjectFields({
                   ),
               )
               .map((key) => (
-                <button type="button" key={key} onClick={() => change(key, "")}>
+                <button
+                  className="btn secondary"
+                  type="button"
+                  key={key}
+                  onClick={() => change(key, "")}
+                >
                   Add {key}
                 </button>
               ))}
@@ -119,6 +124,7 @@ export default function ObjectFields({
               />
               {!settingsMode && (
                 <button
+                  className="btn secondary"
                   type="button"
                   onClick={() => {
                     const next = { ...object };
@@ -141,6 +147,7 @@ export default function ObjectFields({
                 onChange={(event) => setNewKey(event.target.value)}
               />
               <button
+                className="btn secondary"
                 type="button"
                 disabled={
                   !newKey.trim() || Object.hasOwn(object, newKey.trim())

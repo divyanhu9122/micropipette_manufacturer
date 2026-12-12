@@ -46,7 +46,17 @@ Public image responses and document redirects allow a 30-second browser and edge
 
 The implementation uses the current Supabase plan, existing private buckets and Vercel functions. The hosted preview should measure image processing, egress and edge hits with actual product photos. [Supabase Storage CDN](https://supabase.com/docs/guides/storage/cdn/fundamentals) · [Signed URL caching](https://supabase.com/docs/guides/storage/cdn/smart-cdn)
 
-## Verification
+## UI verification on 12 December 2026
+
+The public catalogue uses the page scroll and a single filter area. Product cards link to details across the card, with a separate quote link. Homepage category and brand cards also link across their surfaces. Keyboard navigation, opening a link in a new tab, touch filters, wheel scrolling, high-contrast scrollbars and browser Back were checked locally. On phones, product titles, key facts and quote actions appear before the gallery.
+
+Staff navigation now presents links for each role. Dashboard counts open the corresponding record lists. A missing notification provider appears as a warning. Editors can distinguish drafts from published records, and the editor moves keyboard focus to the heading on open and the first invalid field after validation.
+
+The production build, lint, type checking, 69 backend/database/workflow tests, 12 UI tests and 45 smoke checks passed. Local browser checks covered 127 page and viewport combinations in the production flow suite with no document overflow or uncaught browser errors. Separate checks covered 10 admin routes at five widths and verified product-list action text and spacing at 13 widths from 320 to 1,440 px. Both quote forms produced receipts. Staff tested an upload failure, retry, draft, private preview, publish and unpublish.
+
+These browser checks used local fixture data and a simulated API. Live delivery, actual customer data and hosted capacity were outside this pass.
+
+## Earlier performance baseline
 
 All 80 automated tests passed (69 backend, database and workflow checks and 11 rendering checks). Lint, TypeScript and the production build passed. The dependency audit reported zero known advisories after the lockfile update.
 

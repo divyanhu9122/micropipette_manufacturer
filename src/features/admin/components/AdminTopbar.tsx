@@ -47,7 +47,7 @@ export default function AdminTopbar({
           aria-controls="admin-navigation"
           aria-label="Toggle navigation menu"
         >
-          <svg viewBox="0 0 24 24">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
             <line x1="3" y1="12" x2="21" y2="12" />
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="18" x2="21" y2="18" />
@@ -61,18 +61,16 @@ export default function AdminTopbar({
       </div>
 
       <div className={styles.topbarRight}>
-        <span className={styles.chip}>{staff.role}</span>
-
         <div className={styles.profile}>
-          <div className={styles.avatar}>
+          <div className={styles.avatar} title={staff.email}>
             {staff.email.slice(0, 2).toUpperCase()}
           </div>
           <div className={styles.profileInfo}>
-            <strong>{staff.email}</strong>
+            <strong title={staff.email}>{staff.email}</strong>
             <span>{staff.role}</span>
           </div>
         </div>
-        <button type="button" onClick={signOut}>
+        <button className="btn secondary" type="button" onClick={signOut}>
           Sign out
         </button>
         {signOutError && <span role="alert">{signOutError}</span>}

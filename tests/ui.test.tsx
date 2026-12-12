@@ -8,6 +8,7 @@ import ProductEnquiryForm from "@/features/products/product-enquiry/ProductEnqui
 import { productCatalog } from "@/features/products/product-detail/product-detail.data";
 import ContactPageApp from "@/features/contact/ContactPageApp";
 import AboutPageApp from "@/features/about/AboutPageApp";
+import AdminSidebar from "@/features/admin/components/AdminSidebar";
 import ObjectFields from "@/features/admin/cms/ObjectFields";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Brand } from "@/types/cms";
@@ -162,6 +163,9 @@ test("the first catalogue HTML contains the requested model and its product link
   );
   assert.match(html, /<article[^>]*>[\s\S]*Catalogue model B/);
   assert.match(html, /href="\/products\/product-b"/);
+  assert.match(html, /aria-label="View details for Catalogue model B"/);
+  assert.match(html, /aria-label="Get quote for Catalogue model B"/);
+  assert.match(html, /href="\/products\/product-b\/request-quote"/);
   assert.doesNotMatch(html, /Catalogue model A|Loading products/);
 });
 
@@ -190,9 +194,50 @@ test("product quotes show the saved model and omit the label when it is missing"
   const example = Object.values(productCatalog)[0];
   for (const model of ["M-17", ""]) {
     const html = renderToStaticMarkup(
-      <ProductEnquiryForm product={{ ...example, title: "Precision balance", productCode: model }} />,
+      <ProductEnquiryForm
+        product={{ ...example, title: "Precision balance", productCode: model }}
+      />,
     );
-    assert.ok(html.includes(model ? 'value="Precision balance (Model M-17)"' : 'value="Precision balance"'));
+    assert.ok(
+      html.includes(
+        model
+          ? 'value="Precision balance (Model M-17)"'
+          : 'value="Precision balance"',
+      ),
+    );
     assert.doesNotMatch(html, /SKU:/);
   }
+});
+
+test("staff menus only offer destinations for the signed-in role", () => {
+  function destinations(role: "admin" | "editor" | "sales") {
+    const html = renderToStaticMarkup(
+      <AdminSidebar role={role} isOpen={false} onClose={() => {}} />,
+    );
+    return Array.from(
+      html.matchAll(/<a [^>]*href="([^"]+)"/g),
+      (m) => m[1],
+    ).sort();
+  }
+  const editorial = [
+    "/admin/products",
+    "/admin/brands",
+    "/admin/categories",
+    "/admin/blog",
+    "/admin/pages",
+    "/admin/resources",
+  ];
+  assert.deepEqual(destinations("sales"), ["/", "/admin/enquiries"]);
+  assert.deepEqual(destinations("editor"), ["/", ...editorial].sort());
+  assert.deepEqual(
+    destinations("admin"),
+    [
+      "/",
+      "/admin",
+      "/admin/enquiries",
+      "/admin/settings",
+      "/admin/staff",
+      ...editorial,
+    ].sort(),
+  );
 });

@@ -141,7 +141,12 @@ export default function StaffManager({
           </label>
         )}
       </form>
-      <div className={`${styles.panel} ${styles.tableWrap}`}>
+      <div
+        role="region"
+        aria-label="Staff members"
+        tabIndex={0}
+        className={`${styles.panel} ${styles.tableWrap} ${css.activity}`}
+      >
         <table className={styles.dataTable}>
           <thead>
             <tr>
@@ -158,6 +163,7 @@ export default function StaffManager({
                 <td>
                   <select
                     className={styles.field}
+                    aria-label={`Role for ${member.email || "staff"}`}
                     disabled={
                       busy ||
                       member.email?.toLowerCase() === currentEmail.toLowerCase()

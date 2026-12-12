@@ -57,6 +57,7 @@ export default function ContentManager({
   const definition = CONTENT_DEFINITIONS[entity];
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+  const editorHeading = useRef<HTMLHeadingElement>(null);
   const uploaded = useRef<string[]>([]);
   const [initialValues, setInitialValues] = useState<Record<string, string>>(
     {},
@@ -205,6 +206,10 @@ export default function ContentManager({
       document.removeEventListener("click", navigate, true);
     };
   }, [dirty, router]);
+  useEffect(() => {
+    if (editing !== undefined) editorHeading.current?.focus();
+  }, [editing]);
+
   useEffect(() => {
     const key = Object.keys(fieldErrors)[0];
     if (busy || !key) return;
@@ -557,7 +562,7 @@ export default function ContentManager({
     ) : (
       <div
         key={field.key}
-        className={`${styles.formGroup} ${field.type === "textarea" || field.type === "json" || field.type === "lines" ? css.wide : ""}`}
+        className={`${styles.formGroup} ${field.type === "checkbox" ? css.checkboxField : ""} ${field.type === "textarea" || field.type === "json" || field.type === "lines" ? css.wide : ""}`}
       >
         {field.type !== "json" && (
           <label htmlFor={`field-${field.key}`} className={styles.formLabel}>
@@ -763,6 +768,7 @@ export default function ContentManager({
             {file.name} — selected for upload{" "}
             <button
               type="button"
+              className="btn secondary"
               onClick={() =>
                 setPendingFiles((previous) => {
                   const next = { ...previous };
@@ -828,29 +834,32 @@ export default function ContentManager({
           <div className={styles.eyebrow}>Content management</div>
           <h1>{definition.title}</h1>
           <p className={styles.pageDesc}>
-            Manage website content. Changes are confirmed after database
-            storage.
+            {role === "admin"
+              ? "Save drafts for review or publish changes to the website."
+              : "Prepare and edit drafts for administrator review."}
           </p>
         </div>
-        <div className={styles.pageActions}>
-          <button
-            className="btn secondary"
-            onClick={() => {
-              refresh();
-              setLookupRevision((n) => n + 1);
-            }}
-            disabled={busy}
-          >
-            Refresh
-          </button>
-          <button
-            className="btn primary"
-            onClick={() => openEditor(null)}
-            disabled={busy}
-          >
-            {entity === "products" ? "Add product" : "Add record"}
-          </button>
-        </div>
+        {editing === undefined && (
+          <div className={styles.pageActions}>
+            <button
+              className="btn secondary"
+              onClick={() => {
+                refresh();
+                setLookupRevision((n) => n + 1);
+              }}
+              disabled={busy}
+            >
+              Refresh
+            </button>
+            <button
+              className="btn primary"
+              onClick={() => openEditor(null)}
+              disabled={busy}
+            >
+              {entity === "products" ? "Add product" : "Add record"}
+            </button>
+          </div>
+        )}
       </div>
       {error && (
         <p role="alert" className={css.error}>
@@ -862,7 +871,7 @@ export default function ContentManager({
           {notice}
         </p>
       )}
-      {entity === "products" && (
+      {entity === "products" && editing === undefined && (
         <p className={css.help}>
           Create <Link href="/admin/brands">brands</Link> and{" "}
           <Link href="/admin/categories">categories</Link> before adding
@@ -876,8 +885,8 @@ export default function ContentManager({
           noValidate={entity === "products"}
           onSubmit={save}
         >
-          <div className={css.actions}>
-            <h2>
+          <div className={css.editorHeader}>
+            <h2 tabIndex={-1} ref={editorHeading}>
               {entity === "products"
                 ? editing
                   ? "Edit product"
@@ -948,22 +957,24 @@ export default function ContentManager({
                 {definition.fields.map(renderField)}
               </div>
             )}
-            <button className="btn primary" type="submit">
-              {busy
-                ? progress
-                : entity === "products"
-                  ? values.is_active === "true"
-                    ? editing?.is_active
-                      ? "Save published product"
-                      : "Publish product"
-                    : "Save draft"
-                  : "Save record"}
-            </button>
+            <div className={css.formActions}>
+              <button className="btn primary" type="submit">
+                {busy
+                  ? progress
+                  : entity === "products"
+                    ? values.is_active === "true"
+                      ? editing?.is_active
+                        ? "Save published product"
+                        : "Publish product"
+                      : "Save draft"
+                    : "Save record"}
+              </button>
+            </div>
           </fieldset>
         </form>
       ) : (
         <>
-          <div className={css.actions}>
+          <div className={css.listToolbar}>
             <label>
               Search{" "}
               <input
@@ -977,10 +988,14 @@ export default function ContentManager({
                 }}
               />
             </label>
-            <span>{total} records</span>
+            <span role="status">
+              {loading
+                ? "Loading…"
+                : `${total} ${total === 1 ? "record" : "records"}`}
+            </span>
           </div>
           <div className={`${styles.panel} ${styles.tableWrap}`}>
-            <table className={styles.dataTable}>
+            <table className={`${styles.dataTable} ${css.contentTable}`}>
               <thead>
                 <tr>
                   <th>Name</th>
@@ -995,10 +1010,14 @@ export default function ContentManager({
                       {String(record[definition.nameField] ?? "Untitled")}
                     </td>
                     <td>
-                      {record[definition.publication] ? "Published" : "Draft"}
+                      <span
+                        className={`${styles.status} ${record[definition.publication] ? styles.statusPublished : styles.statusDraft}`}
+                      >
+                        {record[definition.publication] ? "Published" : "Draft"}
+                      </span>
                     </td>
                     <td>
-                      <div className={css.actions}>
+                      <div className={css.rowActions}>
                         <button
                           className="btn secondary small"
                           onClick={() => openEditor(record)}

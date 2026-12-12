@@ -229,7 +229,7 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
         </article>
       ) : (
         <>
-          <div className={css.actions}>
+          <div className={css.listToolbar}>
             <label>
               Customer name
               <input
@@ -261,9 +261,18 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
                 ))}
               </select>
             </label>
-            <span>{total} enquiries</span>
+            <span role="status">
+              {loading
+                ? "Loading…"
+                : `${total} ${total === 1 ? "enquiry" : "enquiries"}`}
+            </span>
           </div>
-          <div className={`${styles.panel} ${styles.tableWrap}`}>
+          <div
+            role="region"
+            aria-label="Customer enquiries"
+            tabIndex={0}
+            className={`${styles.panel} ${styles.tableWrap}`}
+          >
             <table className={styles.dataTable}>
               <thead>
                 <tr>

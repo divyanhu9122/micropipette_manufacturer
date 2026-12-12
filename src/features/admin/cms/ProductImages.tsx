@@ -99,6 +99,7 @@ export default function ProductImages({
               </span>
               {i > 0 && (
                 <button
+                  className="btn secondary"
                   type="button"
                   onClick={() =>
                     onChange([entry, ...entries.filter((_, n) => n !== i)])
@@ -108,6 +109,7 @@ export default function ProductImages({
                 </button>
               )}
               <button
+                className="btn secondary"
                 type="button"
                 aria-label={"Remove photo " + (i + 1)}
                 onClick={() => onChange(entries.filter((_, n) => n !== i))}
@@ -127,6 +129,7 @@ export default function ProductImages({
           onChange={(e) => setUrl(e.target.value)}
         />
         <button
+          className="btn secondary"
           type="button"
           onClick={() => {
             const value = url.trim();
