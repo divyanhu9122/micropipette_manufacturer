@@ -29,7 +29,10 @@ import { parseSettingsInput } from "@/lib/validation/admin";
 import { GET as getSession } from "@/app/api/auth/session/route";
 import { POST as postEnquiry } from "@/app/api/enquiries/route";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
-import { getSupabasePublicConfig } from "@/lib/config/supabase";
+import {
+  getCatalogueConfig,
+  getSupabasePublicConfig,
+} from "@/lib/config/supabase";
 import { HttpError } from "@/lib/http/errors";
 import { getClientIp } from "@/lib/http/client-ip";
 import { assertSameOrigin, readJsonObject } from "@/lib/http/request";
@@ -39,6 +42,9 @@ import { validateEnquiryPayload } from "@/lib/validation/enquiry";
 const userId = "11111111-1111-4111-8111-111111111111";
 const recordId = "22222222-2222-4222-8222-222222222222";
 const environmentNames = [
+  "VERCEL_ENV",
+  "PREVIEW_CATALOGUE_URL",
+  "PREVIEW_CATALOGUE_PUBLISHABLE_KEY",
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "NEXT_PUBLIC_SUPABASE_ANON_KEY",
@@ -961,4 +967,16 @@ test("public media rejects other buckets, invalid sizes and unexpected content t
   assert.equal((await mediaRequest("documents", "qa.pdf")).status, 404);
   assert.equal((await mediaRequest("images", "test.png")).status, 404);
   assert.equal(reads, 2);
+});
+
+test("anonymous preview configuration stays isolated from staff, production and service keys", () => {
+  process.env.PREVIEW_CATALOGUE_URL = "https://preview.example.test";
+  process.env.PREVIEW_CATALOGUE_PUBLISHABLE_KEY = "sb_publishable_preview_data";
+  process.env.VERCEL_ENV = "production";
+  assert.equal(getCatalogueConfig(), null);
+  process.env.VERCEL_ENV = "preview";
+  assert.equal(getCatalogueConfig()?.url, "https://preview.example.test");
+  assert.equal(getSupabasePublicConfig(), null);
+  process.env.PREVIEW_CATALOGUE_PUBLISHABLE_KEY = "sb_secret_forbidden";
+  assert.equal(getCatalogueConfig(), null);
 });

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { detailTag, relatedTag, publicCacheSeconds } from "./public-cache";
 import { unstable_cache } from "next/cache";
 import { createPublicSupabaseClient } from "./client";
-import { getSupabasePublicConfig } from "@/lib/config/supabase";
+import { getCatalogueConfig } from "@/lib/config/supabase";
 import type {
   Brand,
   Category,
@@ -64,7 +64,7 @@ async function publishedRows<T>(
   return rows;
 }
 
-const publicKey = process.env.NEXT_PUBLIC_SUPABASE_URL || "unconfigured";
+const publicKey = getCatalogueConfig()?.url || "unconfigured";
 function collection<T>(
   table: string,
   flag: string,
@@ -73,7 +73,7 @@ function collection<T>(
 ) {
   return unstable_cache(
     async (): Promise<T[]> =>
-      getSupabasePublicConfig()
+      getCatalogueConfig()
         ? publishedRows<T>(table, flag, selection, featured)
         : [],
     [
@@ -170,8 +170,7 @@ export async function getNavigation() {
 // Next persists the anonymous result, including misses, until a matching edit.
 function publishedDetail<T>(table: string, flag: string, selection = "*") {
   return cache(async (slug: string): Promise<T | null> => {
-    if (!getSupabasePublicConfig() || !/^[a-z0-9-]{1,160}$/.test(slug))
-      return null;
+    if (!getCatalogueConfig() || !/^[a-z0-9-]{1,160}$/.test(slug)) return null;
     return unstable_cache(
       async () => {
         const { data, error } = await createPublicSupabaseClient()
