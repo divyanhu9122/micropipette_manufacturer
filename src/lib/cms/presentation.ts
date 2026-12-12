@@ -190,7 +190,7 @@ export function blogPost(
     slug: article.slug,
     title: article.title,
     excerpt: article.excerpt || "",
-    body: paragraphs(content),
+    body: content ? content.split("\n\n") : [],
     coverImage: article.cover_image || undefined,
     category: article.category || "Articles",
     tags: article.tags,

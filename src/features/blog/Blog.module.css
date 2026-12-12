@@ -514,24 +514,6 @@
   box-shadow: 10px 12px 20px rgba(24, 51, 79, 0.1);
 }
 
-.articlePanel p {
-  margin: 0 0 18px;
-  color: var(--dark-blue-gray);
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-.articlePanel p:last-child {
-  margin-bottom: 0;
-}
-
-.articlePanel p:first-child {
-  font-size: 16px;
-  color: var(--midnight-navy);
-  font-weight: 500;
-  line-height: 1.75;
-}
-
 /* Sidebar */
 .sidebar {
   display: flex;

@@ -1,3 +1,4 @@
+import ArticleBody from "./ArticleBody";
 import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
 import styles from "./Blog.module.css";
@@ -74,9 +75,7 @@ export default function BlogDetailApp({
                   className={styles.articleCover}
                 />
               )}
-              {post.body.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
+              <ArticleBody source={post.body.join("\n\n")} />
             </article>
 
             {/* Sidebar */}

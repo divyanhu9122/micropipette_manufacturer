@@ -9,6 +9,7 @@ import {
   suggestedSpecs,
 } from "@/lib/cms/product-fields";
 import ObjectFields from "./ObjectFields";
+import ArticleEditor from "./ArticleEditor";
 import { HttpError } from "@/lib/http/errors";
 import {
   parseProductInput,
@@ -649,6 +650,14 @@ export default function ContentManager({
                   </option>
                 ))}
           </select>
+        ) : entity === "blog" && field.key === "content" ? (
+          <ArticleEditor
+            value={values.content || ""}
+            invalid={Boolean(fieldErrors.content)}
+            onChange={(content) =>
+              setValues((previous) => ({ ...previous, content }))
+            }
+          />
         ) : ["textarea", "json", "lines"].includes(field.type || "") ? (
           <textarea
             id={`field-${field.key}`}
@@ -856,7 +865,11 @@ export default function ContentManager({
               onClick={() => openEditor(null)}
               disabled={busy}
             >
-              {entity === "products" ? "Add product" : "Add record"}
+              {entity === "products"
+                ? "Add product"
+                : entity === "blog"
+                  ? "Add article"
+                  : "Add record"}
             </button>
           </div>
         )}
@@ -891,9 +904,13 @@ export default function ContentManager({
                 ? editing
                   ? "Edit product"
                   : "New product"
-                : editing
-                  ? "Edit record"
-                  : "New record"}
+                : entity === "blog"
+                  ? editing
+                    ? "Edit article"
+                    : "New article"
+                  : editing
+                    ? "Edit record"
+                    : "New record"}
             </h2>
             {editing && entity !== "settings" && (
               <Link
@@ -967,7 +984,13 @@ export default function ContentManager({
                         ? "Save published product"
                         : "Publish product"
                       : "Save draft"
-                    : "Save record"}
+                    : entity === "blog"
+                      ? values.is_published === "true"
+                        ? editing?.is_published
+                          ? "Save published article"
+                          : "Publish article"
+                        : "Save draft"
+                      : "Save record"}
               </button>
             </div>
           </fieldset>

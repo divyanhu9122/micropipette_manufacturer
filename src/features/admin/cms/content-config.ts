@@ -242,7 +242,7 @@ export const CONTENT_DEFINITIONS: Record<ContentEntity, ContentDefinition> = {
       { key: "excerpt", label: "Summary", type: "textarea", nullable: true },
       {
         key: "content",
-        label: "Article — separate paragraphs with a blank line",
+        label: "Article body",
         type: "textarea",
         nullable: true,
       },

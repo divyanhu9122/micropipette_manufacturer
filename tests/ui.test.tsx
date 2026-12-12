@@ -1,3 +1,4 @@
+import ArticleBody from "@/features/blog/ArticleBody";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -240,4 +241,59 @@ test("staff menus only offer destinations for the signed-in role", () => {
       ...editorial,
     ].sort(),
   );
+});
+
+test("articles share Markdown and approved MDX formatting between preview and publication", () => {
+  const source =
+    "## Overview\n\n**Model** and *range*\n\n- One\n- Two\n\n[Browse](/products)\n\n<Note>\nUse **clean** equipment.\n</Note>\n\n<Tip>\nRead the notes.\n</Tip>\n\nModel | Range\n--- | ---\nQA | 10";
+  const html = renderToStaticMarkup(<ArticleBody source={source} />);
+  assert.equal(
+    html,
+    renderToStaticMarkup(<ArticleBody source={source} preview />),
+  );
+  for (const part of [
+    "<h2>Overview</h2>",
+    "<strong>Model</strong>",
+    "<em>range</em>",
+    "<ul>",
+    "<li>",
+    'href="/products"',
+    "<aside",
+    "<strong>Note</strong>",
+    "<strong>Tip</strong>",
+    "<table>",
+    "<td>QA</td>",
+  ])
+    assert.ok(html.includes(part), part);
+});
+test("article input cannot render arbitrary JSX, executable links, event handlers or third-party images", () => {
+  for (const source of [
+    "<script>alert(1)</script>",
+    '<img src="https://example.test/t" onerror="alert(1)" />',
+    "<Tip onClick={test}>Unsafe</Tip>",
+    "[bad](javascript:alert%281%29)",
+    "[bad](//untrusted.example)",
+    "[bad](data:text/html,Example)",
+    "![remote](https://example.test/pixel)",
+    '<iframe src="/admin" />',
+    "<Unknown />",
+    "{alert(1)}",
+  ]) {
+    const html = renderToStaticMarkup(<ArticleBody source={source} />);
+    assert.doesNotMatch(
+      html,
+      /<(?:script|img|iframe|aside|Unknown|Tip)\b|<a\s|<[^>]*\son(?:error|click)=/i,
+    );
+  }
+});
+test("old paragraphs and unfinished formatting remain readable", () => {
+  const legacy = renderToStaticMarkup(
+    <ArticleBody source={"First paragraph\n\nSecond paragraph"} />,
+  );
+  assert.match(legacy, /<p>First paragraph<\/p><p>Second paragraph<\/p>/);
+  const partial = renderToStaticMarkup(
+    <ArticleBody preview source={"<Note>\nDraft body"} />,
+  );
+  assert.match(partial, /Draft body/);
+  assert.match(partial, /role="status"/);
 });
