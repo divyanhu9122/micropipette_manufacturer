@@ -1,3 +1,4 @@
+import ProductHeroSummary from "@/features/products/product-detail/ProductHeroSummary";
 import HeroSlider from "@/components/home/HeroSlider";
 import { CmsFeaturedProducts } from "@/features/home/CmsHomeSections";
 import ArticleBody from "@/features/blog/ArticleBody";
@@ -48,6 +49,21 @@ test("a featured product has one link containing the lazy image and title", () =
   assert.match(link, /<h3>Sample model<\/h3>/);
   assert.match(link, /View details/);
   assert.doesNotMatch(html, /aria-label="Next products"/);
+});
+
+test("long product summaries keep their full text in an expandable section", () => {
+  const product = Object.values(productCatalog)[0];
+  const intro =
+    "A precision instrument with an adjustable range for daily laboratory use.";
+  const extra = " Additional product information.".repeat(8);
+  const render = (shortOverview: string) =>
+    renderToStaticMarkup(
+      <ProductHeroSummary product={{ ...product, shortOverview }} />,
+    );
+  assert.doesNotMatch(render(intro), /<details/);
+  const long = render(intro + extra);
+  assert.match(long, /<details[^>]*><summary>/);
+  assert.equal(long.match(/Additional product information/g)?.length, 8);
 });
 
 test("long quote catalogues start with a limited set and a non-submit control", () => {

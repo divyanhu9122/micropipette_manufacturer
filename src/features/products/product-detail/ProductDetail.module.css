@@ -254,6 +254,24 @@
   line-height: 1.65;
 }
 
+.moreCopy summary {
+  width: fit-content;
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--corporate-blue);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.moreCopy summary:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.moreCopy[open] summary span:first-child,
+.moreCopy:not([open]) summary span:last-child {
+  display: none;
+}
+
 /* At-a-glance facts share one list and wrap to fit each column. */
 .pdKeySpecs {
   display: grid;

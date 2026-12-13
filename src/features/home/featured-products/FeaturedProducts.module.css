@@ -93,6 +93,11 @@
   margin: 0;
 }
 .section .card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   font-size: 13px;
   line-height: 1.55;
