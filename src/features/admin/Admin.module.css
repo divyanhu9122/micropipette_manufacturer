@@ -770,12 +770,6 @@ textarea.field {
 .sidebar :focus-visible {
   outline-color: #fff;
 }
-.tableWrap {
-  scrollbar-width: auto;
-}
-.tableWrap::-webkit-scrollbar {
-  height: 8px;
-}
 .dataTable a:not(:global(.btn)) {
   text-decoration: underline;
   text-underline-offset: 3px;

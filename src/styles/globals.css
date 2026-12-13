@@ -4,33 +4,15 @@
   box-sizing: border-box;
 }
 
-/* Hide vertical tracks without disabling wheel, touch or keyboard scrolling.
-   High-contrast users retain the system scrollbar affordance. */
-html,
-body,
-aside,
-nav,
-[role="dialog"],
-[role="listbox"],
-[role="menu"] {
+/* Hide both scrollbar tracks while preserving native scrolling. */
+* {
   scrollbar-width: none;
 }
+
 *::-webkit-scrollbar {
+  display: none;
   width: 0;
-}
-@media (forced-colors: active) {
-  html,
-  body,
-  aside,
-  nav,
-  [role="dialog"],
-  [role="listbox"],
-  [role="menu"] {
-    scrollbar-width: auto;
-  }
-  *::-webkit-scrollbar {
-    width: auto;
-  }
+  height: 0;
 }
 
 html {
