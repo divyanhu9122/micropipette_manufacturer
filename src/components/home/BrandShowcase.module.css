@@ -155,7 +155,7 @@
     right: calc(50% - 46px);
   }
 
-  .carouselSection[data-scrollable="true"] {
+  .carouselSection:has(.track > :nth-child(2)) {
     padding-bottom: 48px;
   }
 }

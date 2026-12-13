@@ -138,6 +138,35 @@
   font-size: 12px;
   font-weight: 700;
 }
+.section[id] {
+  /* The page already reserves the sticky header height in scroll-padding. */
+  scroll-margin-block-start: 8px;
+}
+
+@media (min-width: 900px) {
+  .section .card:only-child:has(.productLink) {
+    flex-basis: min(820px, 100%);
+  }
+  .card:only-child .productLink {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    column-gap: 24px;
+    text-align: left;
+    align-items: center;
+    padding: 22px;
+  }
+  .card:only-child .productLink .media {
+    grid-row: 1 / 6;
+    aspect-ratio: 1;
+  }
+  .card:only-child .productLink .tagRow {
+    justify-content: flex-start;
+  }
+  .card:only-child .productLink :global(.btn) {
+    justify-self: start;
+  }
+}
+
 @media (max-width: 640px) {
   .footer {
     flex-wrap: wrap;
