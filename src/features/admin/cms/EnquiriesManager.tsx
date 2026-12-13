@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { cmsRequest, type CmsRecord, type ContentPage } from "./api";
 import type { StaffRole } from "@/lib/auth/permissions";
+import ActionIcon from "../components/ActionIcon";
 import styles from "../Admin.module.css";
 import css from "./Cms.module.css";
 
@@ -129,20 +130,30 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
             date.
           </p>
         </div>
-        <div className={styles.pageActions}>
-          <button className="btn secondary" onClick={refresh} disabled={busy}>
-            Refresh
-          </button>
-          {role === "admin" && (
+        {!active && (
+          <div className={styles.pageActions}>
             <button
               className="btn secondary"
-              onClick={exportPage}
-              disabled={!records.length}
+              onClick={() => {
+                setError("");
+                refresh();
+              }}
+              disabled={busy || loading}
+              aria-busy={loading}
             >
-              Export this page
+              <ActionIcon name="refresh" /> Refresh
             </button>
-          )}
-        </div>
+            {role === "admin" && (
+              <button
+                className="btn secondary"
+                onClick={exportPage}
+                disabled={loading || !records.length}
+              >
+                <ActionIcon name="export" /> Export this page
+              </button>
+            )}
+          </div>
+        )}
       </div>
       {error && (
         <p role="alert" className={css.error}>
@@ -156,7 +167,7 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
       )}
       {active ? (
         <article className={`${styles.panel} ${css.editor}`}>
-          <div className={css.actions}>
+          <div className={css.editorHeader}>
             <h2>{text(active, "enquiry_id")}</h2>
             <button
               className="btn secondary"
@@ -222,7 +233,8 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
                 onChange={(event) => setNotes(event.target.value)}
               />
             </label>
-            <button className="btn primary" disabled={busy}>
+            <button className="btn primary" disabled={busy} aria-busy={busy}>
+              {!busy && <ActionIcon name="save" />}
               {busy ? "Saving…" : "Save changes"}
             </button>
           </form>
@@ -273,7 +285,7 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
             tabIndex={0}
             className={`${styles.panel} ${styles.tableWrap}`}
           >
-            <table className={styles.dataTable}>
+            <table className={styles.dataTable + " " + css.enquiryTable}>
               <thead>
                 <tr>
                   <th>Customer</th>
@@ -292,25 +304,38 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
                       <br />
                       {text(row, "email")}
                     </td>
-                    <td>{text(row, "company")}</td>
                     <td>
+                      <span className={css.mobileLabel} aria-hidden="true">
+                        Company
+                      </span>
+                      {text(row, "company") || "—"}
+                    </td>
+                    <td>
+                      <span className={css.mobileLabel} aria-hidden="true">
+                        Request
+                      </span>
                       {text(row, "product_title") || text(row, "enquiry_type")}
                     </td>
                     <td>{text(row, "status")}</td>
                     <td>
+                      <span className={css.mobileLabel} aria-hidden="true">
+                        Received
+                      </span>
                       {new Date(text(row, "created_at")).toLocaleDateString()}
                     </td>
                     <td>
                       <button
                         className="btn secondary small"
+                        disabled={loading}
                         onClick={() => {
+                          setNotice("");
                           setActive(row);
                           setNotes(text(row, "internal_notes"));
                           setEditStatus(text(row, "status"));
                           setError("");
                         }}
                       >
-                        Review
+                        Review <ActionIcon name="next" />
                       </button>
                     </td>
                   </tr>
@@ -325,7 +350,7 @@ export default function EnquiriesManager({ role }: { role: StaffRole }) {
               </tbody>
             </table>
           </div>
-          <div className={css.actions}>
+          <div className={css.pagination}>
             <button
               className="btn secondary"
               disabled={page <= 1 || loading}

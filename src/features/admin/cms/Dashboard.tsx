@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/page";
 import { notificationConfig } from "@/lib/enquiries/notifications";
+import ActionIcon from "../components/ActionIcon";
 import styles from "../Admin.module.css";
 import css from "./Cms.module.css";
 export default async function Dashboard() {
@@ -74,7 +75,7 @@ export default async function Dashboard() {
           </p>
         </div>
         <Link className="btn primary" href="/admin/enquiries">
-          Review enquiries
+          Review enquiries <ActionIcon name="next" />
         </Link>
       </div>
       {failed && (

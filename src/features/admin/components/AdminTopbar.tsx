@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { StaffIdentity } from "@/lib/auth/authorize";
 import { createBrowserSupabaseClient } from "@/lib/cms/browser";
+import ActionIcon from "./ActionIcon";
 import styles from "../Admin.module.css";
 
 interface AdminTopbarProps {
@@ -23,7 +24,10 @@ export default function AdminTopbar({
 }: AdminTopbarProps) {
   const router = useRouter();
   const [signOutError, setSignOutError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
   async function signOut() {
+    setSigningOut(true);
+    setSignOutError("");
     try {
       const { error } = await createBrowserSupabaseClient().auth.signOut({
         scope: "local",
@@ -32,6 +36,7 @@ export default function AdminTopbar({
       router.replace("/staff/login");
       router.refresh();
     } catch {
+      setSigningOut(false);
       setSignOutError("Sign-out failed. Please try again.");
     }
   }
@@ -70,11 +75,22 @@ export default function AdminTopbar({
             <span>{staff.role}</span>
           </div>
         </div>
-        <button className="btn secondary" type="button" onClick={signOut}>
-          Sign out
+        <button
+          className="btn secondary"
+          type="button"
+          onClick={signOut}
+          disabled={signingOut}
+          aria-busy={signingOut}
+        >
+          <ActionIcon name="signOut" />
+          {signingOut ? "Signing out…" : "Sign out"}
         </button>
-        {signOutError && <span role="alert">{signOutError}</span>}
       </div>
+      {signOutError && (
+        <span className={styles.signOutError} role="alert">
+          {signOutError}
+        </span>
+      )}
     </header>
   );
 }
