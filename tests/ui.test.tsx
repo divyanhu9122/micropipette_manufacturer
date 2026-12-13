@@ -1,3 +1,5 @@
+import HeroSlider from "@/components/home/HeroSlider";
+import { CmsFeaturedProducts } from "@/features/home/CmsHomeSections";
 import ArticleBody from "@/features/blog/ArticleBody";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -13,6 +15,55 @@ import AdminSidebar from "@/features/admin/components/AdminSidebar";
 import ObjectFields from "@/features/admin/cms/ObjectFields";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Brand } from "@/types/cms";
+
+test("the initial banner loads only the visible slide image", () => {
+  const html = renderToStaticMarkup(<HeroSlider />);
+  assert.equal(html.match(/<img\b/g)?.length, 1);
+  assert.match(html, /loading="eager"/);
+  assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
+});
+
+test("a featured product has one link containing the lazy image and title", () => {
+  const html = renderToStaticMarkup(
+    <CmsFeaturedProducts
+      products={[
+        {
+          id: "sample",
+          slug: "sample-model",
+          title: "Sample model",
+          brandLabel: "Fixture",
+          typeLabel: "Balance",
+          family: "Balances",
+          description: "Lab balance",
+          imageUrl: "/api/media/images/fixture/sample.jpg",
+          specs: [],
+        },
+      ]}
+    />,
+  );
+  assert.equal(html.match(/<a\b/g)?.length, 1);
+  assert.match(html, /href="\/products\/sample-model"/);
+  const link = html.match(/<a\b[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? "";
+  assert.match(link, /<img\b[^>]*loading="lazy"/);
+  assert.match(link, /<h3>Sample model<\/h3>/);
+  assert.match(link, /View details/);
+  assert.doesNotMatch(html, /aria-label="Next products"/);
+});
+
+test("long quote catalogues start with a limited set and a non-submit control", () => {
+  const products = Array.from({ length: 9 }, (_, index) => ({
+    id: String(index),
+    name: "Example model " + (index + 1),
+    category: "Balances",
+    brand: "Fixture",
+  }));
+  const html = renderToStaticMarkup(
+    <UniversalQuoteApp products={products} categories={[]} brands={[]} />,
+  );
+  assert.match(html, /Example model 6/);
+  assert.doesNotMatch(html, /Example model 7/);
+  assert.match(html, /<button type="button"[^>]*>Show more products<\/button>/);
+});
 
 test("an empty published catalogue offers a general quote without phantom selections", () => {
   const html = renderToStaticMarkup(

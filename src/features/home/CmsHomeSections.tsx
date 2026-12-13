@@ -13,13 +13,7 @@ export function CmsCategories({ categories }: { categories: Category[] }) {
       <div className={shared.wrap}>
         <div className={shared.panel}>
           <h2 className={shared.title}>Product categories</h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))",
-              gap: 20,
-            }}
-          >
+          <div className={shared.categoryGrid}>
             {categories.map((category) => (
               <article
                 className={`${shared.card} linked-card`}
@@ -108,47 +102,49 @@ export function CmsFeaturedProducts({
             {products.map((product) => (
               <article
                 key={product.id}
-                className={`${shared.card} ${featured.card} linked-card`}
+                className={`${shared.card} ${featured.card}`}
               >
-                <div className={`${shared.media} ${featured.media}`}>
-                  {product.imageUrl ? (
-                    <CatalogueImage
-                      sizes="(max-width: 640px) 90vw, 320px"
-                      src={product.imageUrl}
-                      alt={product.title}
-                      width={360}
-                      height={260}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                      }}
-                    />
-                  ) : (
-                    <span>{product.brandLabel}</span>
-                  )}
-                </div>
-                <div className={featured.tagRow}>
-                  <span className={featured.brandTag}>
-                    {product.brandLabel}
-                  </span>
-                  <span className={featured.typeTag}>{product.typeLabel}</span>
-                </div>
-                <h3>{product.title}</h3>
-                <p>{product.description}</p>
-                <div className={featured.specs}>
-                  {product.specs.map((spec) => (
-                    <span className={featured.spec} key={spec}>
-                      {spec}
-                    </span>
-                  ))}
-                </div>
                 <Link
-                  className="btn secondary card-link"
+                  className={featured.productLink}
                   aria-label={`View details for ${product.title}`}
                   href={`/products/${product.slug}`}
                 >
-                  View details →
+                  <div className={`${shared.media} ${featured.media}`}>
+                    {product.imageUrl ? (
+                      <CatalogueImage
+                        sizes="(max-width: 640px) 90vw, 320px"
+                        src={product.imageUrl}
+                        alt={product.title}
+                        width={360}
+                        height={260}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                        }}
+                      />
+                    ) : (
+                      <span>{product.brandLabel}</span>
+                    )}
+                  </div>
+                  <div className={featured.tagRow}>
+                    <span className={featured.brandTag}>
+                      {product.brandLabel}
+                    </span>
+                    <span className={featured.typeTag}>
+                      {product.typeLabel}
+                    </span>
+                  </div>
+                  <h3>{product.title}</h3>
+                  <p>{product.description}</p>
+                  <div className={featured.specs}>
+                    {product.specs.map((spec) => (
+                      <span className={featured.spec} key={spec}>
+                        {spec}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="btn secondary">View details →</span>
                 </Link>
               </article>
             ))}

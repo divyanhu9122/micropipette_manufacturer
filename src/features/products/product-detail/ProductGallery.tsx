@@ -23,6 +23,7 @@ export default function ProductGallery({
             src={images[Math.min(activeThumb, images.length - 1)]}
             alt={title}
             loading="eager"
+            fetchPriority="high"
             sizes="(max-width: 980px) 90vw, 520px"
             width={700}
             height={700}

@@ -226,7 +226,7 @@
   min-width: 0;
 }
 .resultsHead h2 {
-  scroll-margin-top: calc(var(--navbar-height) + var(--topbar-height) + 12px);
+  scroll-margin-block-start: 10px;
 }
 .productCard,
 .emptyResults {
@@ -278,13 +278,20 @@
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease;
+  transition: transform 150ms ease-out;
 }
-.productCard:hover {
-  border-color: #9db7d6;
-  box-shadow: 0 4px 14px rgba(24, 51, 79, 0.08);
+.productCard:focus-within {
+  border-color: var(--corporate-blue);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .productCard:hover {
+    transform: translateY(-2px);
+    border-color: #9db7d6;
+    box-shadow: 0 4px 14px rgba(24, 51, 79, 0.08);
+  }
+  .productCard:active {
+    transform: translateY(0);
+  }
 }
 .media {
   width: 100%;
@@ -366,35 +373,9 @@
 }
 .actions :global(.btn) {
   flex: 1 1 120px;
+  min-height: 44px;
   padding: 11px 10px;
   font-size: 13px;
-}
-
-/* ===== Reveal-on-scroll (restrained; matches confirmed prototype) ===== */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 500ms cubic-bezier(0, 0, 0.2, 1),
-    transform 500ms cubic-bezier(0, 0, 0.2, 1);
-}
-.reveal.revealVisible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.productCard.reveal {
-  transition:
-    opacity 500ms cubic-bezier(0, 0, 0.2, 1),
-    transform 500ms cubic-bezier(0, 0, 0.2, 1),
-    box-shadow 150ms cubic-bezier(0, 0, 0.2, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .productCard.reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 /* ===== Pagination ===== */

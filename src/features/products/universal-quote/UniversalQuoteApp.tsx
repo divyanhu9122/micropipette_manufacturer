@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
 import Link from "next/link";
 import styles from "./UniversalQuote.module.css";
@@ -9,6 +9,8 @@ import {
   BUYER_TYPES,
   QUOTE_TYPES,
 } from "../product-enquiry/product-enquiry.data";
+
+const PRODUCT_BATCH = 6;
 
 export interface ProductOption {
   model?: string;
@@ -46,6 +48,8 @@ export default function UniversalQuoteApp({
 
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [preferredBrand, setPreferredBrand] = useState("");
+  const choices = useRef<HTMLDivElement>(null);
+  const [visibleCount, setVisibleCount] = useState(PRODUCT_BATCH);
   const [productSearch, setProductSearch] = useState("");
   const [selectedProducts, setSelectedProducts] = useState<
     Record<string, number>
@@ -59,6 +63,7 @@ export default function UniversalQuoteApp({
 
   // Category toggle
   const toggleCategory = (cat: string) => {
+    setVisibleCount(PRODUCT_BATCH);
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
     );
@@ -506,9 +511,16 @@ export default function UniversalQuoteApp({
                             placeholder="Search product or model..."
                             aria-label="Search published products or models"
                             value={productSearch}
-                            onChange={(e) => setProductSearch(e.target.value)}
+                            onChange={(e) => {
+                              setProductSearch(e.target.value);
+                              setVisibleCount(PRODUCT_BATCH);
+                            }}
                           />
-                          <div className={styles.productCheckList}>
+                          <div
+                            className={styles.productCheckList}
+                            ref={choices}
+                            id="quote-product-choices"
+                          >
                             {filteredProducts.length === 0 && (
                               <p role="status">
                                 {products.length === 0
@@ -516,24 +528,57 @@ export default function UniversalQuoteApp({
                                   : "No products match this search. Change the search or category filter."}
                               </p>
                             )}
-                            {filteredProducts.map((p) => {
-                              const isSelected =
-                                selectedProducts[p.id] !== undefined;
-                              return (
-                                <label
-                                  key={p.id}
-                                  className={styles.productCheckItem}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={isSelected}
-                                    onChange={() => toggleProduct(p.id)}
-                                  />
-                                  <span>{p.name}</span>
-                                </label>
-                              );
-                            })}
+                            {filteredProducts
+                              .slice(0, visibleCount)
+                              .map((p) => {
+                                const isSelected =
+                                  selectedProducts[p.id] !== undefined;
+                                return (
+                                  <label
+                                    key={p.id}
+                                    className={styles.productCheckItem}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={isSelected}
+                                      onChange={() => toggleProduct(p.id)}
+                                    />
+                                    <span>{p.name}</span>
+                                  </label>
+                                );
+                              })}
                           </div>
+                          {filteredProducts.length > PRODUCT_BATCH && (
+                            <div className={styles.choiceFooter}>
+                              <small role="status">
+                                Showing{" "}
+                                {Math.min(
+                                  visibleCount,
+                                  filteredProducts.length,
+                                )}{" "}
+                                of {filteredProducts.length} products
+                              </small>
+                              {visibleCount < filteredProducts.length && (
+                                <button
+                                  type="button"
+                                  className="btn secondary"
+                                  aria-controls="quote-product-choices"
+                                  onClick={() => {
+                                    setVisibleCount(
+                                      visibleCount + PRODUCT_BATCH,
+                                    );
+                                    requestAnimationFrame(() => {
+                                      choices.current
+                                        ?.querySelectorAll("input")
+                                        [visibleCount]?.focus();
+                                    });
+                                  }}
+                                >
+                                  Show more products
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                         <small>
                           Check items to include them in the quotation table
