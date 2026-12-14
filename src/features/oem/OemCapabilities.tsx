@@ -10,20 +10,27 @@ export default function OemCapabilities() {
     >
       <div className={styles.wrap}>
         <div className={styles.sectionHeader}>
-          <div className={styles.sectionEyebrow}>Manufacturing Capabilities</div>
+          <div className={styles.sectionEyebrow}>
+            Manufacturing Capabilities
+          </div>
           <h2 id="capabilities-title" className={styles.sectionTitle}>
             Custom Engineering &amp; Brand Integration
           </h2>
           <p className={styles.sectionDesc}>
-            From high-durability laser marking to bespoke tip cone dimensions and
-            full private-label packaging, our manufacturing infrastructure adapts
-            to your brand’s commercial requirements.
+            From high-durability laser marking to bespoke tip cone dimensions
+            and full private-label packaging, our manufacturing infrastructure
+            adapts to your brand’s commercial requirements.
           </p>
         </div>
 
         <div className={styles.capabilitiesGrid}>
           {oemCapabilities.map((item) => (
-            <article key={item.id} className={styles.capabilityCard}>
+            <a
+              key={item.id}
+              className={`card-surface ${styles.capabilityCard}`}
+              href="#inquiry"
+              aria-label={`Ask about ${item.title}`}
+            >
               <div className={styles.capabilityIcon} aria-hidden="true">
                 {item.icon}
               </div>
@@ -37,7 +44,7 @@ export default function OemCapabilities() {
                   </li>
                 ))}
               </ul>
-            </article>
+            </a>
           ))}
         </div>
       </div>

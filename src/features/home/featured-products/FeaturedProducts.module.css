@@ -74,7 +74,6 @@
   margin-top: auto;
   min-height: 44px;
   transition: transform 140ms ease-out;
-  pointer-events: none;
 }
 .productLink:is(:hover, :focus-visible) :global(.btn) {
   background: #edf5ff;

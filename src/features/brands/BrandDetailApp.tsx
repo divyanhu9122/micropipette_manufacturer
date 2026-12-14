@@ -7,6 +7,10 @@ import styles from "./Brands.module.css";
 import type { BrandDetailItem } from "./brands.data";
 import QuoteModal from "@/components/ui/QuoteModal";
 import CatalogueModal from "@/components/ui/CatalogueModal";
+import {
+  catalogueHref,
+  useCatalogueDialog,
+} from "@/components/ui/use-catalogue-dialog";
 
 interface BrandDetailAppProps {
   brand: BrandDetailItem;
@@ -15,16 +19,11 @@ interface BrandDetailAppProps {
 export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteProduct, setQuoteProduct] = useState("");
-  const [catalogueModalOpen, setCatalogueModalOpen] = useState(false);
-  const [downloadUrl, setDownloadUrl] = useState<string | undefined>();
+  const catalogue = useCatalogueDialog(brand.resources);
 
   const handleOpenQuote = (productName = "") => {
     setQuoteProduct(productName || `${brand.name} Product Range`);
     setQuoteModalOpen(true);
-  };
-
-  const handleOpenCatalogue = () => {
-    setCatalogueModalOpen(true);
   };
 
   return (
@@ -196,11 +195,16 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
 
             <div className={styles.bdCapabilityGrid}>
               {brand.capabilities.map((cap) => (
-                <article key={cap.num} className={styles.bdCapabilityCard}>
+                <Link
+                  key={cap.num}
+                  className={`card-surface ${styles.bdCapabilityCard}`}
+                  href="/contact"
+                  aria-label={`Contact us about ${cap.title}`}
+                >
                   <span className={styles.bdCapabilityNum}>{cap.num}</span>
                   <h3>{cap.title}</h3>
                   <p>{cap.desc}</p>
-                </article>
+                </Link>
               ))}
             </div>
           </section>
@@ -214,7 +218,13 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
             {brand.resources.length > 0 ? (
               <div className={styles.bdResourceList}>
                 {brand.resources.map((res) => (
-                  <article key={res.id} className={styles.bdResourceCard}>
+                  <a
+                    key={res.id}
+                    href={catalogueHref(res.id)}
+                    className={`card-surface ${styles.bdResourceCard}`}
+                    aria-label={`${res.url ? "Download" : "Request document"} ${res.title}`}
+                    aria-haspopup="dialog"
+                  >
                     <div className={styles.bdResourceInfo}>
                       <strong>{res.title}</strong>
                       <span>
@@ -222,17 +232,10 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
                         Edition
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      onClick={() => {
-                        setDownloadUrl(res.url);
-                        handleOpenCatalogue();
-                      }}
-                    >
+                    <span className="btn secondary">
                       {res.url ? "Download" : "Request document"}
-                    </button>
-                  </article>
+                    </span>
+                  </a>
                 ))}
               </div>
             ) : (
@@ -289,9 +292,12 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
         defaultProduct={quoteProduct}
       />
       <CatalogueModal
-        downloadUrl={downloadUrl}
-        isOpen={catalogueModalOpen}
-        onClose={() => setCatalogueModalOpen(false)}
+        downloadUrl={catalogue.resource?.url}
+        catalogueTitle={catalogue.resource?.title}
+        fileSize={catalogue.resource?.size}
+        categoryOrBrand={brand.name}
+        isOpen={Boolean(catalogue.resource)}
+        onClose={catalogue.close}
       />
     </div>
   );

@@ -14,13 +14,18 @@ export default function ProductDownloads({
       {downloads.map(
         (doc) =>
           doc.url && (
-            <div className={styles.downloadItem} key={doc.url}>
-              <a href={doc.url} target="_blank" rel="noopener noreferrer">
+            <div className={`linked-card ${styles.downloadItem}`} key={doc.url}>
+              <a
+                className="card-link"
+                href={doc.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 View {doc.title.toLowerCase()} (PDF)
               </a>
               {doc.url.startsWith("/api/media/documents/") && (
                 <a
-                  className={`btn secondary ${styles.downloadBtn}`}
+                  className={`btn secondary card-action ${styles.downloadBtn}`}
                   href={
                     doc.url + "?download=" + encodeURIComponent(slug + ".pdf")
                   }

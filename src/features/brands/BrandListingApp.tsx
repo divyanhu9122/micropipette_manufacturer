@@ -36,7 +36,10 @@ export default function BrandListingApp({
 
           <div className={styles.brandGrid}>
             {brands.map((item) => (
-              <article key={item.id} className={styles.brandMasterCard}>
+              <article
+                key={item.id}
+                className={`${styles.brandMasterCard}${item.slug ? " linked-card" : ""}`}
+              >
                 <div className={styles.brandLogoArea}>
                   <span className={styles.brandBadge}>{item.badge}</span>
                   {item.logoUrl ? (
@@ -90,7 +93,8 @@ export default function BrandListingApp({
                   <div className={styles.brandActions}>
                     {item.slug ? (
                       <Link
-                        className="btn primary"
+                        className="btn primary card-link"
+                        aria-label={`Explore brand ${item.name}`}
                         href={`/brands/${item.slug}`}
                         id={`explore-brand-${item.slug}`}
                       >
@@ -113,7 +117,11 @@ export default function BrandListingApp({
           </div>
 
           {/* Find the Right Brand for Your Requirement Banner */}
-          <section className={styles.brandFuture}>
+          <Link
+            href="/contact"
+            className={`card-surface ${styles.brandFuture}`}
+            aria-label="Contact our team for help choosing a brand"
+          >
             <div>
               <span className={styles.typeTag} style={{ color: "#ff8469" }}>
                 PRODUCT AND BRAND SUPPORT
@@ -125,7 +133,7 @@ export default function BrandListingApp({
                 request the documentation you need.
               </p>
             </div>
-          </section>
+          </Link>
         </div>
       </section>
     </div>

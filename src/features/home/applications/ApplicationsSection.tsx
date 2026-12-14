@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Carousel from "@/components/ui/carousel/Carousel";
 // Reuse the approved panel, title, card, media, and carousel styles unchanged.
 import shared from "../product-categories/ProductCategories.module.css";
@@ -23,13 +24,18 @@ export default function ApplicationsSection() {
             nextLabel="Next applications"
           >
             {applications.map((application) => (
-              <article key={application.id} className={shared.card}>
+              <Link
+                key={application.id}
+                href={application.href}
+                className={`card-surface ${shared.card}`}
+                aria-label={`Explore ${application.title} applications`}
+              >
                 <div className={shared.media} aria-hidden="true">
                   <div className={styles.icon}>{application.icon}</div>
                 </div>
                 <h3>{application.title}</h3>
                 <p>{application.description}</p>
-              </article>
+              </Link>
             ))}
           </Carousel>
         </div>

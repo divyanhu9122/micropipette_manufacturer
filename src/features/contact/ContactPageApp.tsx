@@ -10,6 +10,10 @@ import {
 import InnerPageHero from "@/components/layout/InnerPageHero";
 import styles from "./Contact.module.css";
 import CatalogueModal from "@/components/ui/CatalogueModal";
+import {
+  catalogueHref,
+  useCatalogueDialog,
+} from "@/components/ui/use-catalogue-dialog";
 
 interface FormState {
   contactPerson: string;
@@ -54,7 +58,23 @@ export default function ContactPageApp() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isCatalogueOpen, setIsCatalogueOpen] = useState(false);
+  const catalogue = useCatalogueDialog([]);
+
+  function chooseTopic(
+    event: React.MouseEvent<HTMLAnchorElement>,
+    topic: string,
+  ) {
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    )
+      return;
+    setFormData((previous) => ({ ...previous, enquiryType: topic }));
+    setErrors((previous) => ({ ...previous, enquiryType: undefined }));
+  }
 
   const validate = (): boolean => {
     const errs: FormErrors = {};
@@ -183,7 +203,12 @@ export default function ContactPageApp() {
             </p>
 
             <div className={styles.contactInfoList}>
-              <article className={styles.contactInfoItem}>
+              <a
+                href="#contact-form"
+                aria-label="Product Enquiry"
+                className={`card-surface ${styles.contactInfoItem}`}
+                onClick={(event) => chooseTopic(event, "Product Enquiry")}
+              >
                 <span>01</span>
                 <div>
                   <strong>Product Enquiry</strong>
@@ -192,8 +217,13 @@ export default function ContactPageApp() {
                     balances or other scientific products.
                   </p>
                 </div>
-              </article>
-              <article className={styles.contactInfoItem}>
+              </a>
+              <a
+                href="#contact-form"
+                aria-label="OEM / Private Label"
+                className={`card-surface ${styles.contactInfoItem}`}
+                onClick={(event) => chooseTopic(event, "OEM / Private Label")}
+              >
                 <span>02</span>
                 <div>
                   <strong>OEM & Private Label</strong>
@@ -202,8 +232,15 @@ export default function ContactPageApp() {
                     manufacturing discussions.
                   </p>
                 </div>
-              </article>
-              <article className={styles.contactInfoItem}>
+              </a>
+              <a
+                href="#contact-form"
+                aria-label="Distributor / Dealer Enquiry"
+                className={`card-surface ${styles.contactInfoItem}`}
+                onClick={(event) =>
+                  chooseTopic(event, "Distributor / Dealer Enquiry")
+                }
+              >
                 <span>03</span>
                 <div>
                   <strong>Distributor / Business Enquiry</strong>
@@ -212,8 +249,13 @@ export default function ContactPageApp() {
                     requirements.
                   </p>
                 </div>
-              </article>
-              <article className={styles.contactInfoItem}>
+              </a>
+              <a
+                href="#contact-form"
+                aria-label="Technical Assistance"
+                className={`card-surface ${styles.contactInfoItem}`}
+                onClick={(event) => chooseTopic(event, "Technical Assistance")}
+              >
                 <span>04</span>
                 <div>
                   <strong>Technical Assistance</strong>
@@ -222,20 +264,25 @@ export default function ContactPageApp() {
                     product questions.
                   </p>
                 </div>
-              </article>
+              </a>
             </div>
 
             <div className={styles.contactDirect}>
               {contact.email && (
-                <div>
+                <div className="linked-card">
                   <span>Email</span>
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  <a className="card-link" href={`mailto:${contact.email}`}>
+                    {contact.email}
+                  </a>
                 </div>
               )}
               {contact.phone && (
-                <div>
+                <div className="linked-card">
                   <span>Phone / WhatsApp</span>
-                  <a href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}>
+                  <a
+                    className="card-link"
+                    href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}
+                  >
                     {contact.phone}
                   </a>
                 </div>
@@ -262,7 +309,11 @@ export default function ContactPageApp() {
           </aside>
 
           {/* Form Panel */}
-          <section className={styles.contactFormPanel}>
+          <section
+            id="contact-form"
+            tabIndex={-1}
+            className={styles.contactFormPanel}
+          >
             <div className={styles.contactFormHead}>
               <span className={styles.contactTag}>SEND AN ENQUIRY</span>
               <h2>Tell Us What You Need</h2>
@@ -596,52 +647,52 @@ export default function ContactPageApp() {
         className={`${styles.contactSection} ${styles.contactBottomSection}`}
       >
         <div className={`wrap ${styles.contactBottomGrid}`}>
-          <article className={styles.contactBottomItem}>
+          <Link
+            href="/products"
+            aria-label="Explore products"
+            className={`card-surface ${styles.contactBottomItem}`}
+          >
             <span className={styles.contactTag}>PRODUCTS</span>
             <h3>Looking for a Product?</h3>
             <p>
               Browse the complete product portfolio before sending your
               requirement.
             </p>
-            <Link className="btn secondary" href="/products">
-              Explore Products →
-            </Link>
-          </article>
+            <span className="btn secondary">Explore Products →</span>
+          </Link>
 
-          <article className={styles.contactBottomItem}>
+          <Link
+            href="/oem"
+            aria-label="OEM & Private Label"
+            className={`card-surface ${styles.contactBottomItem}`}
+          >
             <span className={styles.contactTag}>OEM</span>
             <h3>Need Your Own Brand?</h3>
             <p>
               Use the dedicated OEM/private-label enquiry workflow for custom
               branding requirements.
             </p>
-            <Link className="btn secondary" href="/oem">
-              OEM & Private Label →
-            </Link>
-          </article>
+            <span className="btn secondary">OEM & Private Label →</span>
+          </Link>
 
-          <article className={styles.contactBottomItem}>
+          <a
+            href={catalogueHref()}
+            aria-haspopup="dialog"
+            aria-label="Open download center"
+            className={`card-surface ${styles.contactBottomItem}`}
+          >
             <span className={styles.contactTag}>RESOURCES</span>
             <h3>Need Technical Documents?</h3>
             <p>
               Access catalogues, datasheets, manuals and other available
               resources.
             </p>
-            <button
-              type="button"
-              className="btn secondary"
-              onClick={() => setIsCatalogueOpen(true)}
-            >
-              Open Download Center →
-            </button>
-          </article>
+            <span className="btn secondary">Open Download Center →</span>
+          </a>
         </div>
       </section>
 
-      <CatalogueModal
-        isOpen={isCatalogueOpen}
-        onClose={() => setIsCatalogueOpen(false)}
-      />
+      <CatalogueModal isOpen={catalogue.isOpen} onClose={catalogue.close} />
     </div>
   );
 }

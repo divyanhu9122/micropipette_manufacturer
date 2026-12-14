@@ -514,15 +514,46 @@ textarea {
   box-shadow: none;
 }
 
+/* A single destination uses the anchor itself as the card. */
+:where(a.card-surface) {
+  display: block;
+}
+a.card-surface {
+  min-inline-size: 0;
+  text-decoration: none;
+  scroll-margin-block-start: 10px;
+}
+a.card-surface:focus-visible {
+  outline: 3px solid var(--corporate-blue);
+  outline-offset: 3px;
+}
+a.card-surface:is(:hover, :focus-visible) .btn.secondary {
+  background: #edf5ff;
+}
+a.card-surface .btn {
+  min-height: 44px;
+  transform: none;
+}
+@media (hover: hover) {
+  a.card-surface:hover :is(h2, h3, strong) {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+}
+
 /* One native link covers a card. Separate quote actions sit above it.
    Keep the link unpositioned so its pseudo-element uses the article bounds. */
 .linked-card {
   position: relative;
   isolation: isolate;
 }
-.linked-card .card-link {
+.linked-card .card-link,
+.linked-card .card-link:is(:hover, :focus, :active) {
   position: static;
   transform: none;
+  filter: none;
+  backdrop-filter: none;
 }
 .linked-card .card-link::after {
   content: "";
@@ -1315,14 +1346,14 @@ textarea {
   box-shadow: var(--shadow-card);
 }
 
-.linked-card.brand-card {
+:is(.linked-card, .card-surface).brand-card {
   will-change: auto;
   box-shadow: 0 4px 12px rgba(24, 51, 79, 0.09);
   transform: none;
   transition: transform 150ms ease-out;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .linked-card.brand-card:hover {
+  :is(.linked-card, .card-surface).brand-card:hover {
     transform: translateY(-2px);
     border-color: #90aed4;
   }

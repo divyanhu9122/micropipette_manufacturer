@@ -124,13 +124,8 @@
 .categoryGrid .card h3 {
   margin: 0;
 }
-.categoryGrid .card a {
+.categoryGrid .card > :global(.btn) {
   margin-top: auto;
-}
-.cardInnerLink {
-  text-decoration: none;
-  color: inherit;
-  display: block;
 }
 .media {
   width: 100%;

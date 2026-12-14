@@ -3,7 +3,10 @@ import shared from "@/features/home/product-categories/ProductCategories.module.
 import oem from "@/features/home/oem/OEMSection.module.css";
 import featuredStyles from "@/features/home/featured-products/FeaturedProducts.module.css";
 import styles from "./MicropipetteCategory.module.css";
-import type { CategoryVisual, MicropipetteCategoryItem } from "./micropipette-category.data";
+import type {
+  CategoryVisual,
+  MicropipetteCategoryItem,
+} from "./micropipette-category.data";
 
 function CategoryIllustration({ visual }: { visual: CategoryVisual }) {
   if (visual.kind === "multi-pipette") {
@@ -24,7 +27,9 @@ function CategoryIllustration({ visual }: { visual: CategoryVisual }) {
     return (
       <div
         className={styles.singlePipette}
-        style={{ transform: `rotate(${visual.rotateDeg}deg) scale(${visual.scale})` }}
+        style={{
+          transform: `rotate(${visual.rotateDeg}deg) scale(${visual.scale})`,
+        }}
       >
         <div className={oem.top} />
         <div className={oem.body} />
@@ -42,7 +47,11 @@ export default function MicropipetteCategoryCard({
   item: MicropipetteCategoryItem;
 }) {
   return (
-    <article className={`card ${styles.categoryCard}`}>
+    <Link
+      href={item.href}
+      className={`card card-surface ${styles.categoryCard}`}
+      aria-label={`Explore category ${item.title}`}
+    >
       <div className={styles.categoryMedia} aria-hidden="true">
         <CategoryIllustration visual={item.visual} />
       </div>
@@ -50,10 +59,8 @@ export default function MicropipetteCategoryCard({
         <span className={featuredStyles.typeTag}>{item.tag}</span>
         <h3>{item.title}</h3>
         <p>{item.description}</p>
-        <Link className="btn secondary" href={item.href}>
-          Explore Category →
-        </Link>
+        <span className="btn secondary">Explore Category →</span>
       </div>
-    </article>
+    </Link>
   );
 }

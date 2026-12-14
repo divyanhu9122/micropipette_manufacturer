@@ -49,7 +49,7 @@
   scroll-snap-stop: always;
 }
 
-.card a {
+.card > :global(.btn) {
   margin-top: auto;
 }
 

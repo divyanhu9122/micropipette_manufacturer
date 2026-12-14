@@ -1,3 +1,11 @@
+import BlogListingApp from "@/features/blog/BlogListingApp";
+import { BLOG_POSTS } from "@/features/blog/blog.data";
+import BrandListingApp from "@/features/brands/BrandListingApp";
+import ResourcesApp from "@/features/resources/ResourcesApp";
+import SubcategoryProductCard from "@/features/products/subcategory/SubcategoryProductCard";
+import { subcategoryConfigs } from "@/features/products/subcategory/subcategory.data";
+import VariableVolumeProductCard from "@/features/products/variable-volume/VariableVolumeProductCard";
+import { initialVariableVolumeProducts } from "@/features/products/variable-volume/variable-volume.data";
 import ProductHeroSummary from "@/features/products/product-detail/ProductHeroSummary";
 import HeroSlider from "@/components/home/HeroSlider";
 import { CmsFeaturedProducts } from "@/features/home/CmsHomeSections";
@@ -16,6 +24,89 @@ import AdminSidebar from "@/features/admin/components/AdminSidebar";
 import ObjectFields from "@/features/admin/cms/ObjectFields";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Brand } from "@/types/cms";
+
+test("article cards link the title, summary and action together", () => {
+  const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
+  const html = renderToStaticMarkup(<BlogListingApp posts={[post]} />);
+  const anchor =
+    html.match(/<a\b[^>]*href="\/blog\/example"[^>]*>([\s\S]*?)<\/a>/)?.[1] ??
+    "";
+  assert.match(anchor, /<h3>/);
+  assert.match(anchor, /Read Article/);
+  assert.doesNotMatch(anchor, /<(?:button|a)\b/);
+});
+
+test("a document card links to the request dialog without exposing a direct download", () => {
+  const html = renderToStaticMarkup(
+    <ResourcesApp
+      resources={[
+        {
+          id: "manual 1",
+          title: "Test manual",
+          category: "manual",
+          brand: "all",
+          format: "PDF",
+          fileSize: "12 KB",
+          description: "Product instructions",
+          url: "/api/media/documents/guide.pdf",
+        },
+      ]}
+    />,
+  );
+  const link =
+    html.match(
+      /<a\b[^>]*href="#document-manual%201"[^>]*>([\s\S]*?)<\/a>/,
+    )?.[1] ?? "";
+  assert.match(link, /Test manual/);
+  assert.match(link, /Product instructions/);
+  assert.doesNotMatch(link, /<(?:a|button)\b/);
+  assert.doesNotMatch(html, /href="\/api\/media\//);
+});
+
+test("a placeholder brand without a destination never acquires a link", () => {
+  const html = renderToStaticMarkup(
+    <BrandListingApp
+      brands={[
+        {
+          id: "future",
+          name: "Future Brand",
+          shortIntro: "",
+          badge: "",
+          tags: [],
+          isFuturePlaceholder: true,
+        },
+      ]}
+    />,
+  );
+  const card = html.match(/<article\b[\s\S]*?<\/article>/)?.[0] ?? "";
+  assert.match(card, /Details coming soon/);
+  assert.doesNotMatch(card, /<a\b|linked-card/);
+});
+
+test("product variations have one details link and an independent quote button", () => {
+  const product = Object.values(subcategoryConfigs).flatMap(
+    (item) => item.products,
+  )[0];
+  const cards = [
+    <SubcategoryProductCard
+      key="sub"
+      product={product}
+      onOpenQuote={() => {}}
+    />,
+    <VariableVolumeProductCard
+      key="variable"
+      product={initialVariableVolumeProducts[0]}
+      onOpenQuote={() => {}}
+    />,
+  ];
+  for (const card of cards) {
+    const html = renderToStaticMarkup(card);
+    assert.equal(html.match(/<a\b/g)?.length, 1);
+    assert.match(html, /<a\b[^>]*card-link/);
+    assert.match(html, /<button\b[^>]*card-action/);
+    assert.doesNotMatch(html, /<a\b[^>]*>[^<]*<button/);
+  }
+});
 
 test("the initial banner loads only the visible slide image", () => {
   const html = renderToStaticMarkup(<HeroSlider />);

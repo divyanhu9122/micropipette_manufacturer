@@ -15,20 +15,16 @@ export function CmsCategories({ categories }: { categories: Category[] }) {
           <h2 className={shared.title}>Product categories</h2>
           <div className={shared.categoryGrid}>
             {categories.map((category) => (
-              <article
-                className={`${shared.card} linked-card`}
+              <Link
+                href={`/products?category=${encodeURIComponent(category.slug === "micropipettes" ? "Micropipette" : category.name)}`}
+                aria-label={`Explore ${category.name} products`}
+                className={`${shared.card} card-surface`}
                 key={category.id}
               >
                 <h3>{category.name}</h3>
                 {category.description && <p>{category.description}</p>}
-                <Link
-                  href={`/products?category=${encodeURIComponent(category.slug === "micropipettes" ? "Micropipette" : category.name)}`}
-                  className="btn secondary card-link"
-                  aria-label={`Explore ${category.name} products`}
-                >
-                  Explore products →
-                </Link>
-              </article>
+                <span className="btn secondary">Explore products →</span>
+              </Link>
             ))}
           </div>
         </div>
@@ -50,9 +46,11 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
             nextLabel="Next brands"
           >
             {brands.map((brand) => (
-              <article
+              <Link
+                aria-label={`Explore brand ${brand.name}`}
+                href={`/brands/${brand.slug}`}
                 key={brand.id}
-                className={`brand-card ${brandStyles.card} linked-card`}
+                className={`brand-card ${brandStyles.card} card-surface`}
               >
                 <div className="brand-tagline">{brand.tagline}</div>
                 {brand.logo_url && (
@@ -67,14 +65,8 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
                 )}
                 <h3>{brand.name}</h3>
                 <p>{brand.description}</p>
-                <Link
-                  className="btn secondary card-link"
-                  aria-label={`Explore brand ${brand.name}`}
-                  href={`/brands/${brand.slug}`}
-                >
-                  Explore brand →
-                </Link>
-              </article>
+                <span className="btn secondary">Explore brand →</span>
+              </Link>
             ))}
           </Carousel>
         </div>
