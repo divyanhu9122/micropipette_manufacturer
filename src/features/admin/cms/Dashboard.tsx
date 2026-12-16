@@ -14,7 +14,7 @@ export default async function Dashboard() {
     "resources",
     "enquiries",
   ];
-  const [counts, contact, audit] = await Promise.all([
+  const [counts, contact, audit, notifications] = await Promise.all([
     client.rpc("staff_catalogue_counts"),
     client
       .from("settings")
@@ -27,6 +27,7 @@ export default async function Dashboard() {
       .select("id,table_name,operation,record_id,actor_id,created_at")
       .order("created_at", { ascending: false })
       .limit(15),
+    client.rpc("staff_notification_status"),
   ]);
   const recordNames = new Map<string, string>();
   const sections: Record<string, { path: string; name: string }> = {
@@ -61,6 +62,16 @@ export default async function Dashboard() {
     (counts.data as Counts[] | null)?.map((row) => [row.section, row]),
   );
   const failed = Boolean(counts.error || audit.error || contact.error);
+  const queue = notifications.error
+    ? null
+    : (notifications.data?.[0] as
+        | {
+            pending: number;
+            exhausted: number;
+            accepted: number;
+            oldest_pending_at: string | null;
+          }
+        | undefined);
   const alertsConfigured = Boolean(notificationConfig());
   const productCount = byTable.get("products")?.published;
   const documentCount = byTable.get("resources")?.published;
@@ -83,6 +94,44 @@ export default async function Dashboard() {
           Some dashboard data could not load. Refresh to try again.
         </p>
       )}
+      <section
+        className={`${styles.panel} ${styles.panelBody}`}
+        aria-labelledby="notification-heading"
+      >
+        <h2 id="notification-heading">Enquiry email alerts</h2>
+        <p>
+          {alertsConfigured
+            ? "Email sending is configured. Provider acceptance does not confirm inbox delivery."
+            : "Email alerts are off. Review saved enquiries here until a sender is configured."}
+        </p>
+        {queue ? (
+          <>
+            <p>
+              Waiting to send {queue.pending} � Needs attention{" "}
+              {queue.exhausted} � Accepted by provider {queue.accepted}
+            </p>
+            {queue.oldest_pending_at && (
+              <p>
+                Oldest unfinished alert received{" "}
+                {new Date(queue.oldest_pending_at).toLocaleString("en-GB", {
+                  timeZone: "Asia/Kolkata",
+                })}{" "}
+                IST.
+              </p>
+            )}
+            {Number(queue.exhausted) > 0 && (
+              <p role="alert" className={css.error}>
+                Some alerts reached the retry limit. Review those enquiries and
+                investigate delivery before retrying.
+              </p>
+            )}
+          </>
+        ) : (
+          <p role="status">
+            Queue status is unavailable. Enquiries can still be reviewed.
+          </p>
+        )}
+      </section>
       <div className={styles.kpis}>
         {tables.map((table) => {
           const row = byTable.get(table);

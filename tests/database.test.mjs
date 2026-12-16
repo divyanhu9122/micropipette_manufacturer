@@ -530,13 +530,25 @@ test("dashboard totals require an MFA-verified administrator", async () => {
 test("a fresh Supabase database can omit the hosted RLS event helper", async () => {
   const fresh = await PGlite.create();
   try {
-    await fresh.exec(await readFile(new URL("./fixtures/supabase.sql", import.meta.url), "utf8"));
+    await fresh.exec(
+      await readFile(
+        new URL("./fixtures/supabase.sql", import.meta.url),
+        "utf8",
+      ),
+    );
     await fresh.exec("drop function public.rls_auto_enable()");
-    await fresh.exec(await readFile(
-      new URL("../supabase/migrations/20261123190523_catalogue_backend.sql", import.meta.url),
-      "utf8",
-    ));
-    const result = await fresh.query("select relrowsecurity from pg_class where oid='public.products'::regclass");
+    await fresh.exec(
+      await readFile(
+        new URL(
+          "../supabase/migrations/20261123190523_catalogue_backend.sql",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const result = await fresh.query(
+      "select relrowsecurity from pg_class where oid='public.products'::regclass",
+    );
     assert.equal(result.rows[0].relrowsecurity, true);
     const installed = await db.query(
       "select has_function_privilege('anon', 'public.rls_auto_enable()', 'execute') as allowed",
@@ -545,4 +557,30 @@ test("a fresh Supabase database can omit the hosted RLS event helper", async () 
   } finally {
     await fresh.close();
   }
+});
+
+test("notification monitoring is limited to administrators with MFA", async () => {
+  for (const role of ["anon", "outsider", "sales", "editor"]) {
+    await denied(role, "select * from public.staff_notification_status()");
+  }
+  await denied(
+    "admin",
+    "select * from public.staff_notification_status()",
+    "aal1",
+  );
+  const result = await actor("admin", (tx) =>
+    tx.query("select * from public.staff_notification_status()"),
+  );
+  assert.deepEqual(Object.keys(result.rows[0]).sort(), [
+    "accepted",
+    "exhausted",
+    "oldest_pending_at",
+    "pending",
+  ]);
+  assert.equal(
+    Number(result.rows[0].pending) +
+      Number(result.rows[0].exhausted) +
+      Number(result.rows[0].accepted),
+    1,
+  );
 });
