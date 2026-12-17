@@ -85,6 +85,7 @@ export default function ObjectFields({
               {!settingsMode && (
                 <button
                   type="button"
+                  className="btn secondary"
                   onClick={() => {
                     const next = { ...object };
                     delete next[field.key];
@@ -107,6 +108,7 @@ export default function ObjectFields({
               />
               <button
                 type="button"
+                className="btn secondary"
                 disabled={
                   !newKey.trim() || Object.hasOwn(object, newKey.trim())
                 }

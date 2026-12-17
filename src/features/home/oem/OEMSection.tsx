@@ -13,7 +13,11 @@ export default function OEMSection() {
           <h2 id="oem-title" className={styles.title}>
             OEM / PRIVATE LABEL SOLUTIONS
           </h2>
-          <div className={styles.grid}>
+          <Link
+            href="/oem"
+            className={`card-surface ${styles.grid}`}
+            aria-label="Explore OEM solutions"
+          >
             <div className={styles.panel}>
               <h3 className={styles.panelTitle}>
                 Build Your Brand With Confidence
@@ -31,12 +35,9 @@ export default function OEMSection() {
                 <li>Low MOQ &amp; scalable production</li>
                 <li>Global quality standards</li>
               </ul>
-              <Link
-                className={`btn secondary ${styles.cta}`}
-                href="/oem"
-              >
+              <span className={`btn secondary ${styles.cta}`}>
                 Explore OEM Solutions →
-              </Link>
+              </span>
             </div>
             <div className={styles.showcase}>
               <div
@@ -53,7 +54,7 @@ export default function OEMSection() {
                 </div>
               </div>
             </div>
-          </div>
+          </Link>
         </div>
       </div>
     </section>

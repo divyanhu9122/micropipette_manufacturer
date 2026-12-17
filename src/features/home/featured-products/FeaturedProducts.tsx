@@ -79,7 +79,7 @@ export default function FeaturedProducts() {
             {featuredProducts.map((product) => (
               <article
                 key={product.id}
-                className={`${shared.card} ${styles.card}`}
+                className={`linked-card ${shared.card} ${styles.card}`}
                 data-verification-status={product.verificationStatus}
               >
                 <div
@@ -104,7 +104,8 @@ export default function FeaturedProducts() {
                 <div className={styles.footer}>
                   <span className={styles.meta}>{product.meta}</span>
                   <Link
-                    className={`btn secondary ${styles.details}`}
+                    className={`btn secondary card-link ${styles.details}`}
+                    aria-label={`View details for ${product.title}`}
                     href="/products"
                   >
                     View Details →

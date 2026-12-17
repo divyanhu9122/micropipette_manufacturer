@@ -12,6 +12,8 @@
   align-items: stretch;
   gap: 16px;
   overflow-x: auto;
+  overflow-y: hidden;
+  justify-content: safe center;
   padding: 8px 8px 24px;
   scroll-padding-inline: 8px;
   scroll-snap-type: x mandatory;
@@ -19,6 +21,9 @@
   scrollbar-width: none;
   overscroll-behavior-inline: contain;
   touch-action: pan-x pan-y pinch-zoom;
+}
+
+.carouselSection[data-scrollable="true"] .track {
   cursor: grab;
 }
 
@@ -37,12 +42,14 @@
   display: flex;
   flex: 0 0 calc((100% - 32px - 16px) / 3);
   flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
   min-width: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
-.card a {
+.card > :global(.btn) {
   margin-top: auto;
 }
 
@@ -84,8 +91,8 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   transform: translateY(-50%);
   border: 1px solid rgba(13, 65, 138, 0.24);
@@ -96,10 +103,15 @@
   cursor: pointer;
   font-size: 24px;
   font-weight: 900;
-  transition: background-color 150ms ease, box-shadow 150ms ease;
+  transition: transform 150ms ease-out;
 }
 
-.arrow:hover {
+.arrow[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.arrow:not([aria-disabled="true"]):hover {
   background: #e8f2ff;
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
 }
@@ -129,10 +141,10 @@
 
   .arrow {
     top: auto;
-    bottom: -38px;
+    bottom: -44px;
     transform: none;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
 
   .previous {
@@ -143,8 +155,8 @@
     right: calc(50% - 46px);
   }
 
-  .carouselSection {
-    padding-bottom: 42px;
+  .carouselSection:has(.track > :nth-child(2)) {
+    padding-bottom: 48px;
   }
 }
 

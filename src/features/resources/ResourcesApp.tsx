@@ -7,6 +7,10 @@ import InnerPageHeroVisual from "@/components/layout/InnerPageHeroVisual";
 import styles from "./Resources.module.css";
 import { RESOURCE_CATEGORIES, ResourceItem } from "./resources.data";
 import CatalogueModal from "@/components/ui/CatalogueModal";
+import {
+  catalogueHref,
+  useCatalogueDialog,
+} from "@/components/ui/use-catalogue-dialog";
 
 export default function ResourcesApp({
   resources = [],
@@ -24,14 +28,11 @@ export default function ResourcesApp({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
-  const [activeModalResource, setActiveModalResource] =
-    useState<ResourceItem | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handleOpenCatalogueModal = (resource?: ResourceItem) => {
-    setActiveModalResource(resource || null);
-    setIsModalOpen(true);
-  };
+  const {
+    resource: activeModalResource,
+    isOpen: isModalOpen,
+    close,
+  } = useCatalogueDialog(resources);
 
   const filteredResources = useMemo(() => {
     return resources.filter((item) => {
@@ -88,13 +89,13 @@ export default function ResourcesApp({
                 the documents available for your requirement.
               </p>
             </div>
-            <button
-              type="button"
+            <a
               className="btn primary"
-              onClick={() => handleOpenCatalogueModal()}
+              href={catalogueHref()}
+              aria-haspopup="dialog"
             >
               Request a Catalogue →
-            </button>
+            </a>
           </div>
 
           {/* Search & Filter Toolbar */}
@@ -172,7 +173,13 @@ export default function ResourcesApp({
           {filteredResources.length > 0 ? (
             <div className={styles.resourceGrid}>
               {filteredResources.map((item) => (
-                <article key={item.id} className={styles.card}>
+                <a
+                  key={item.id}
+                  className={`card-surface ${styles.card}`}
+                  href={catalogueHref(item.id)}
+                  aria-haspopup="dialog"
+                  aria-label={`${item.url ? "Download" : "Request document"} ${item.title}`}
+                >
                   <div className={styles.cardTop}>
                     <div className={styles.badges}>
                       <span className={styles.formatBadge}>
@@ -203,12 +210,7 @@ export default function ResourcesApp({
                     <div className={styles.fileMeta}>
                       <span>{item.fileSize}</span>
                     </div>
-                    <button
-                      type="button"
-                      className={styles.downloadBtn}
-                      onClick={() => handleOpenCatalogueModal(item)}
-                      aria-label={`Download ${item.title}`}
-                    >
+                    <span className={styles.downloadBtn}>
                       <svg
                         className={styles.downloadBtnSvg}
                         viewBox="0 0 24 24"
@@ -223,9 +225,9 @@ export default function ResourcesApp({
                         <line x1="12" y1="15" x2="12" y2="3" />
                       </svg>
                       {item.url ? "Download" : "Request document"}
-                    </button>
+                    </span>
                   </div>
-                </article>
+                </a>
               ))}
             </div>
           ) : (
@@ -261,7 +263,7 @@ export default function ResourcesApp({
           )}
 
           {/* Custom Documentation CTA */}
-          <div className={styles.customCta}>
+          <div className={`linked-card ${styles.customCta}`}>
             <div className={styles.customCtaContent}>
               <h3>Need a Specific Technical Document?</h3>
               <p>
@@ -270,7 +272,7 @@ export default function ResourcesApp({
                 respond to your request.
               </p>
             </div>
-            <Link href="/contact" className="btn secondary">
+            <Link href="/contact" className="btn secondary card-link">
               Request Documentation →
             </Link>
           </div>
@@ -281,7 +283,7 @@ export default function ResourcesApp({
       <CatalogueModal
         downloadUrl={activeModalResource?.url}
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={close}
         catalogueTitle={
           activeModalResource ? activeModalResource.title : "Product catalogue"
         }

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./ProductListing.module.css";
-import { useReveal } from "./useReveal";
 import { sortOptions, type SortValue } from "./product-listing.data";
 
 export default function ProductToolbar({
@@ -24,10 +23,8 @@ export default function ProductToolbar({
 }) {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
-  const { ref: revealRef, isVisible } = useReveal<HTMLDivElement>();
   const selectedOption =
-    sortOptions.find((option) => option.value === sortValue) ??
-    sortOptions[0];
+    sortOptions.find((option) => option.value === sortValue) ?? sortOptions[0];
 
   useEffect(() => {
     if (!isSortOpen) return;
@@ -50,10 +47,7 @@ export default function ProductToolbar({
   }, [isSortOpen]);
 
   return (
-    <div
-      ref={revealRef}
-      className={`${styles.toolbar} ${styles.reveal} ${isVisible ? styles.revealVisible : ""}`}
-    >
+    <div className={styles.toolbar}>
       <label className={styles.search} aria-label="Search products in listing">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
@@ -114,7 +108,11 @@ export default function ProductToolbar({
             ⌄
           </span>
         </button>
-        <div className={styles.sortMenu} role="listbox" aria-label="Sort products">
+        <div
+          className={styles.sortMenu}
+          role="listbox"
+          aria-label="Sort products"
+        >
           {sortOptions.map((option) => (
             <button
               key={option.value}

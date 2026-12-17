@@ -8,7 +8,6 @@ import ProductToolbar from "./ProductToolbar";
 import ProductFilters from "./ProductFilters";
 import ProductGrid from "./ProductGrid";
 import ProductPagination from "./ProductPagination";
-import { useReveal } from "./useReveal";
 import {
   type ProductListItem,
   type ProductBrand,
@@ -66,9 +65,7 @@ function ProductListingContent({
     [],
   );
 
-  const resultsScrollRef = useRef<HTMLDivElement>(null);
-  const { ref: resultsHeadRef, isVisible: isResultsHeadVisible } =
-    useReveal<HTMLDivElement>();
+  const resultsHeadRef = useRef<HTMLHeadingElement>(null);
 
   // Responsive filter panel listener
   useEffect(() => {
@@ -209,7 +206,10 @@ function ProductListingContent({
   const handlePageChange = (page: number) => {
     const nextPage = Math.max(1, Math.min(page, totalPages));
     setCurrentPage(nextPage);
-    resultsScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(() => {
+      resultsHeadRef.current?.focus({ preventScroll: true });
+      resultsHeadRef.current?.scrollIntoView({ block: "start" });
+    });
   };
 
   return (
@@ -258,11 +258,10 @@ function ProductListingContent({
         />
 
         <section className={styles.resultsBlock} aria-labelledby="resultTitle">
-          <div
-            ref={resultsHeadRef}
-            className={`${styles.resultsHead} ${styles.reveal} ${isResultsHeadVisible ? styles.revealVisible : ""}`}
-          >
-            <h2 id="resultTitle">Available Products</h2>
+          <div className={styles.resultsHead}>
+            <h2 id="resultTitle" ref={resultsHeadRef} tabIndex={-1}>
+              Available Products
+            </h2>
             <span>
               Showing {filteredProducts.length}{" "}
               {filteredProducts.length === 1 ? "Product" : "Products"}
@@ -456,9 +455,7 @@ function ProductListingContent({
             </div>
           ) : (
             <>
-              <div className={styles.resultsScroll} ref={resultsScrollRef}>
-                <ProductGrid products={paginatedProducts} />
-              </div>
+              <ProductGrid products={paginatedProducts} />
               {totalPages > 1 && (
                 <ProductPagination
                   currentPage={currentPage}

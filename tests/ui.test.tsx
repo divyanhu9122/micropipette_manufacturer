@@ -1,3 +1,15 @@
+import BlogListingApp from "@/features/blog/BlogListingApp";
+import { BLOG_POSTS } from "@/features/blog/blog.data";
+import BrandListingApp from "@/features/brands/BrandListingApp";
+import ResourcesApp from "@/features/resources/ResourcesApp";
+import SubcategoryProductCard from "@/features/products/subcategory/SubcategoryProductCard";
+import { subcategoryConfigs } from "@/features/products/subcategory/subcategory.data";
+import VariableVolumeProductCard from "@/features/products/variable-volume/VariableVolumeProductCard";
+import { initialVariableVolumeProducts } from "@/features/products/variable-volume/variable-volume.data";
+import ProductHeroSummary from "@/features/products/product-detail/ProductHeroSummary";
+import { productCatalog } from "@/features/products/product-detail/product-detail.data";
+import HeroSlider from "@/components/home/HeroSlider";
+import { CmsFeaturedProducts } from "@/features/home/CmsHomeSections";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,6 +19,153 @@ import AboutPageApp from "@/features/about/AboutPageApp";
 import ObjectFields from "@/features/admin/cms/ObjectFields";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Brand } from "@/types/cms";
+
+test("article cards link the title, summary and action together", () => {
+  const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
+  const html = renderToStaticMarkup(<BlogListingApp posts={[post]} />);
+  const anchor =
+    html.match(/<a\b[^>]*href="\/blog\/example"[^>]*>([\s\S]*?)<\/a>/)?.[1] ??
+    "";
+  assert.match(anchor, /<h3>/);
+  assert.match(anchor, /Read Article/);
+  assert.doesNotMatch(anchor, /<(?:button|a)\b/);
+});
+
+test("a document card links to the request dialog without exposing a direct download", () => {
+  const html = renderToStaticMarkup(
+    <ResourcesApp
+      resources={[
+        {
+          id: "manual 1",
+          title: "Test manual",
+          category: "manual",
+          brand: "all",
+          format: "PDF",
+          fileSize: "12 KB",
+          description: "Product instructions",
+          url: "/api/media/documents/guide.pdf",
+        },
+      ]}
+    />,
+  );
+  const link =
+    html.match(
+      /<a\b[^>]*href="#document-manual%201"[^>]*>([\s\S]*?)<\/a>/,
+    )?.[1] ?? "";
+  assert.match(link, /Test manual/);
+  assert.match(link, /Product instructions/);
+  assert.doesNotMatch(link, /<(?:a|button)\b/);
+  assert.doesNotMatch(html, /href="\/api\/media\//);
+});
+
+test("a placeholder brand without a destination never acquires a link", () => {
+  const html = renderToStaticMarkup(
+    <BrandListingApp
+      brands={[
+        {
+          id: "future",
+          name: "Future Brand",
+          shortIntro: "",
+          badge: "",
+          tags: [],
+          isFuturePlaceholder: true,
+        },
+      ]}
+    />,
+  );
+  const card = html.match(/<article\b[\s\S]*?<\/article>/)?.[0] ?? "";
+  assert.match(card, /Details coming soon/);
+  assert.doesNotMatch(card, /<a\b|linked-card/);
+});
+
+test("product variations have one details link and an independent quote button", () => {
+  const product = Object.values(subcategoryConfigs).flatMap(
+    (item) => item.products,
+  )[0];
+  const cards = [
+    <SubcategoryProductCard
+      key="sub"
+      product={product}
+      onOpenQuote={() => {}}
+    />,
+    <VariableVolumeProductCard
+      key="variable"
+      product={initialVariableVolumeProducts[0]}
+      onOpenQuote={() => {}}
+    />,
+  ];
+  for (const card of cards) {
+    const html = renderToStaticMarkup(card);
+    assert.equal(html.match(/<a\b/g)?.length, 1);
+    assert.match(html, /<a\b[^>]*card-link/);
+    assert.match(html, /<button\b[^>]*card-action/);
+    assert.doesNotMatch(html, /<a\b[^>]*>[^<]*<button/);
+  }
+});
+
+test("the initial banner loads only the visible slide image", () => {
+  const html = renderToStaticMarkup(<HeroSlider />);
+  assert.equal(html.match(/<img\b/g)?.length, 1);
+  assert.match(html, /loading="eager"/);
+  assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
+});
+
+test("a featured product has one link containing the lazy image and title", () => {
+  const html = renderToStaticMarkup(
+    <CmsFeaturedProducts
+      products={[
+        {
+          id: "sample",
+          slug: "sample-model",
+          title: "Sample model",
+          brandLabel: "Fixture",
+          typeLabel: "Balance",
+          family: "Balances",
+          description: "Lab balance",
+          imageUrl: "/api/media/images/fixture/sample.jpg",
+          specs: [],
+        },
+      ]}
+    />,
+  );
+  assert.equal(html.match(/<a\b/g)?.length, 1);
+  assert.match(html, /href="\/products\/sample-model"/);
+  const link = html.match(/<a\b[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? "";
+  assert.match(link, /<img\b[^>]*loading="lazy"/);
+  assert.match(link, /<h3>Sample model<\/h3>/);
+  assert.match(link, /View details/);
+  assert.doesNotMatch(html, /aria-label="Next products"/);
+});
+
+test("long product summaries keep their full text in an expandable section", () => {
+  const product = Object.values(productCatalog)[0];
+  const intro =
+    "A precision instrument with an adjustable range for daily laboratory use.";
+  const extra = " Additional product information.".repeat(8);
+  const render = (shortOverview: string) =>
+    renderToStaticMarkup(
+      <ProductHeroSummary product={{ ...product, shortOverview }} />,
+    );
+  assert.doesNotMatch(render(intro), /<details/);
+  const long = render(intro + extra);
+  assert.match(long, /<details[^>]*><summary>/);
+  assert.equal(long.match(/Additional product information/g)?.length, 8);
+});
+
+test("long quote catalogues start with a limited set and a non-submit control", () => {
+  const products = Array.from({ length: 9 }, (_, index) => ({
+    id: String(index),
+    name: "Example model " + (index + 1),
+    category: "Balances",
+    brand: "Fixture",
+  }));
+  const html = renderToStaticMarkup(
+    <UniversalQuoteApp products={products} categories={[]} brands={[]} />,
+  );
+  assert.match(html, /Example model 6/);
+  assert.doesNotMatch(html, /Example model 7/);
+  assert.match(html, /<button type="button"[^>]*>Show more products<\/button>/);
+});
 
 test("an empty published catalogue offers a general quote without phantom selections", () => {
   const html = renderToStaticMarkup(

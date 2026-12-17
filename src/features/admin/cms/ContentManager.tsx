@@ -29,6 +29,7 @@ import {
   type ContentPage,
 } from "./api";
 import type { StaffRole } from "@/lib/auth/permissions";
+import ActionIcon from "../components/ActionIcon";
 import styles from "../Admin.module.css";
 import css from "./Cms.module.css";
 
@@ -49,6 +50,15 @@ export default function ContentManager({
   role: StaffRole;
 }) {
   const definition = CONTENT_DEFINITIONS[entity];
+  const itemName = {
+    products: "product",
+    brands: "brand",
+    categories: "category",
+    blog: "article",
+    resources: "document",
+    pages: "page",
+    settings: "setting",
+  }[entity];
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const uploaded = useRef<string[]>([]);
@@ -66,7 +76,11 @@ export default function ContentManager({
   const [hasMore, setHasMore] = useState(false);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<{
+    action: "open" | "unpublish" | "save";
+    id?: string;
+  } | null>(null);
+  const busy = pending !== null;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<CmsRecord | null | undefined>(
@@ -241,7 +255,7 @@ export default function ContentManager({
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    setBusy(true);
+    setPending({ action: "save" });
     setProgress("Saving record…");
     setFieldErrors({});
     setError("");
@@ -321,7 +335,7 @@ export default function ContentManager({
         );
       }
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
   async function unpublish(record: CmsRecord) {
@@ -331,7 +345,8 @@ export default function ContentManager({
       )
     )
       return;
-    setBusy(true);
+    setPending({ action: "unpublish", id: record.id });
+    setNotice("");
     setError("");
     try {
       await cmsRequest(`/api/admin/content/${entity}/${record.id}`, {
@@ -342,7 +357,7 @@ export default function ContentManager({
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unpublishing failed.");
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
   function stageFile(field: ContentField, file?: File) {
@@ -421,18 +436,28 @@ export default function ContentManager({
             storage.
           </p>
         </div>
-        <div className={styles.pageActions}>
-          <button className="btn secondary" onClick={refresh} disabled={busy}>
-            Refresh
-          </button>
-          <button
-            className="btn primary"
-            onClick={() => openEditor(null)}
-            disabled={busy}
-          >
-            Add record
-          </button>
-        </div>
+        {editing === undefined && (
+          <div className={styles.pageActions}>
+            <button
+              className="btn secondary"
+              onClick={() => {
+                setError("");
+                refresh();
+              }}
+              disabled={busy || loading}
+              aria-busy={loading}
+            >
+              <ActionIcon name="refresh" /> Refresh
+            </button>
+            <button
+              className="btn primary"
+              onClick={() => openEditor(null)}
+              disabled={busy}
+            >
+              <ActionIcon name="add" /> Add {itemName}
+            </button>
+          </div>
+        )}
       </div>
       {error && (
         <p role="alert" className={css.error}>
@@ -444,7 +469,7 @@ export default function ContentManager({
           {notice}
         </p>
       )}
-      {entity === "products" && (
+      {entity === "products" && editing === undefined && (
         <p className={css.help}>
           Create <Link href="/admin/brands">brands</Link> and{" "}
           <Link href="/admin/categories">categories</Link> before adding
@@ -457,27 +482,19 @@ export default function ContentManager({
           className={`${styles.panel} ${css.editor}`}
           onSubmit={save}
         >
-          <div className={css.actions}>
-            <h2>{editing ? "Edit record" : "New record"}</h2>
+          <div className={css.editorHeader}>
+            <h2>
+              {editing ? "Edit" : "New"} {itemName}
+            </h2>
             {editing && entity !== "settings" && (
               <Link
                 href={`/admin/preview/${entity}/${editing.id}`}
                 target="_blank"
                 className="btn secondary"
               >
-                Preview saved record
+                <ActionIcon name="preview" /> Preview saved {itemName}
               </Link>
             )}
-            <button
-              type="button"
-              className="btn secondary"
-              onClick={async () => {
-                if (await discard()) setEditing(undefined);
-              }}
-              disabled={busy}
-            >
-              Close editor
-            </button>
           </div>
           {readOnly && (
             <p className={css.notice}>
@@ -490,7 +507,7 @@ export default function ContentManager({
               {definition.fields.map((field) => (
                 <div
                   key={field.key}
-                  className={`${styles.formGroup} ${field.type === "textarea" || field.type === "json" || field.type === "lines" ? css.wide : ""}`}
+                  className={`${styles.formGroup} ${field.type === "checkbox" ? css.checkboxField : ""} ${field.type === "textarea" || field.type === "json" || field.type === "lines" ? css.wide : ""}`}
                 >
                   <label
                     htmlFor={`field-${field.key}`}
@@ -662,6 +679,7 @@ export default function ContentManager({
                       {file.name} — selected for upload{" "}
                       <button
                         type="button"
+                        className="btn secondary"
                         onClick={() =>
                           setPendingFiles((previous) => {
                             const next = { ...previous };
@@ -681,14 +699,48 @@ export default function ContentManager({
                 </div>
               ))}
             </div>
-            <button className="btn primary" type="submit">
-              {busy ? progress : "Save record"}
-            </button>
           </fieldset>
+          <div className={css.formActions}>
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={async () => {
+                if (await discard()) setEditing(undefined);
+              }}
+              disabled={busy}
+            >
+              Close editor
+            </button>
+            {!readOnly && (
+              <button
+                className="btn primary"
+                type="submit"
+                disabled={busy}
+                aria-busy={busy}
+              >
+                {!busy && <ActionIcon name="save" />}
+                {busy
+                  ? progress
+                  : entity === "products"
+                    ? values.is_active === "true"
+                      ? editing?.is_active
+                        ? "Save published product"
+                        : "Publish product"
+                      : "Save draft"
+                    : entity === "blog"
+                      ? values.is_published === "true"
+                        ? editing?.is_published
+                          ? "Save published article"
+                          : "Publish article"
+                        : "Save draft"
+                      : "Save " + itemName}
+              </button>
+            )}
+          </div>
         </form>
       ) : (
         <>
-          <div className={css.actions}>
+          <div className={css.listToolbar}>
             <label>
               Search{" "}
               <input
@@ -702,10 +754,14 @@ export default function ContentManager({
                 }}
               />
             </label>
-            <span>{total} records</span>
+            <span role="status">
+              {loading
+                ? "Loading…"
+                : `${total} ${total === 1 ? "record" : "records"}`}
+            </span>
           </div>
           <div className={`${styles.panel} ${styles.tableWrap}`}>
-            <table className={styles.dataTable}>
+            <table className={`${styles.dataTable} ${css.contentTable}`}>
               <thead>
                 <tr>
                   <th>Name</th>
@@ -716,29 +772,55 @@ export default function ContentManager({
               <tbody>
                 {records.map((record) => (
                   <tr key={record.id}>
-                    <td>
+                    <td id={"record-" + record.id}>
                       {String(record[definition.nameField] ?? "Untitled")}
                     </td>
                     <td>
-                      {record[definition.publication] ? "Published" : "Draft"}
+                      <span
+                        className={`${styles.status} ${record[definition.publication] ? styles.statusPublished : styles.statusDraft}`}
+                      >
+                        {record[definition.publication] ? "Published" : "Draft"}
+                      </span>
                     </td>
                     <td>
-                      <div className={css.actions}>
+                      <div
+                        className={css.rowActions}
+                        role="group"
+                        aria-labelledby={"record-" + record.id}
+                      >
                         <button
                           className="btn secondary small"
                           onClick={() => openEditor(record)}
-                          disabled={busy}
+                          disabled={busy || loading}
+                          aria-busy={
+                            pending?.action === "open" &&
+                            pending.id === record.id
+                          }
                         >
-                          Edit
+                          <ActionIcon name="edit" />
+                          {pending?.action === "open" &&
+                          pending.id === record.id
+                            ? "Opening…"
+                            : role !== "admin" && record[definition.publication]
+                              ? "View"
+                              : "Edit"}
                         </button>
                         {role === "admin" &&
                           record[definition.publication] === true && (
                             <button
                               className="btn secondary small"
                               onClick={() => void unpublish(record)}
-                              disabled={busy}
+                              disabled={busy || loading}
+                              data-intent="withdraw"
+                              aria-busy={
+                                pending?.action === "unpublish" &&
+                                pending.id === record.id
+                              }
                             >
-                              Unpublish
+                              {pending?.action === "unpublish" &&
+                              pending.id === record.id
+                                ? "Working…"
+                                : "Unpublish"}
                             </button>
                           )}
                       </div>
@@ -755,10 +837,10 @@ export default function ContentManager({
               </tbody>
             </table>
           </div>
-          <div className={css.actions}>
+          <div className={css.pagination}>
             <button
               className="btn secondary"
-              disabled={page <= 1 || loading}
+              disabled={page <= 1 || loading || busy}
               onClick={() => {
                 setPage(page - 1);
                 setLoading(true);
@@ -769,7 +851,7 @@ export default function ContentManager({
             <span>Page {page}</span>
             <button
               className="btn secondary"
-              disabled={!hasMore || loading}
+              disabled={!hasMore || loading || busy}
               onClick={() => {
                 setPage(page + 1);
                 setLoading(true);

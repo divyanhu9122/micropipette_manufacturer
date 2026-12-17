@@ -7,17 +7,6 @@
   margin: 20px 0 0;
   min-width: 0;
 }
-.actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  margin: 16px 0;
-}
-.actions h2 {
-  margin: 0;
-}
 .wide {
   grid-column: 1 / -1;
 }
@@ -53,6 +42,17 @@
   display: grid;
   gap: 16px;
 }
+.form > h2,
+.form > .help {
+  margin: 0;
+}
+.form > h2 {
+  font-size: 20px;
+  text-wrap: balance;
+}
+.editor dl + .form {
+  margin-top: 24px;
+}
 
 .objectFields {
   display: grid;
@@ -76,4 +76,390 @@
   background: #f5f7fa;
   border: 1px solid #ccd7e4;
   border-radius: 8px;
+}
+.help a {
+  color: var(--corporate-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.editor input[type="file"] {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 12px;
+  background: #f4f7fb;
+  border: 1px dashed #aebfd3;
+  border-radius: 8px;
+}
+.editor input::file-selector-button {
+  min-height: 44px;
+  margin-right: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--corporate-blue);
+  border-radius: 8px;
+  background: white;
+  color: var(--deep-navy-blue);
+  cursor: pointer;
+}
+.objectFields + button,
+.objectFields button,
+.help > button {
+  margin-top: 8px;
+}
+.form > label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.form > button {
+  justify-self: start;
+}
+.editor dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.editor dd {
+  margin: 4px 0 0;
+}
+@media (max-width: 600px) {
+  .editor dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+.activity {
+  margin-top: 24px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.pagination > span {
+  text-align: center;
+  color: #405470;
+}
+.pagination :global(.btn) {
+  min-width: 96px;
+}
+.editorHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #d9e5f2;
+}
+.editorHeader h2 {
+  flex: 1 1 180px;
+  margin: 0;
+  font-size: 21px;
+  scroll-margin-top: 96px;
+}
+form.editor {
+  --editor-pad: clamp(16px, 3vw, 28px);
+  overflow: clip;
+  padding: var(--editor-pad);
+}
+.editor :is(input, textarea, select, summary, button) {
+  scroll-margin-block: 96px 112px;
+}
+.formActions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid #cfdeed;
+  background: #fff;
+  margin: 24px calc(-1 * var(--editor-pad)) calc(-1 * var(--editor-pad));
+  padding: 14px var(--editor-pad) max(14px, env(safe-area-inset-bottom));
+}
+.formActions > :global(.btn) {
+  min-width: 0;
+}
+.formActions > :global(.secondary) {
+  flex-shrink: 0;
+}
+.rowActions,
+.accessActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.accessActions span {
+  color: #155e48;
+  font-weight: 650;
+}
+.rowActions :global(.btn) {
+  padding-inline: 14px;
+}
+.rowActions :global(.btn)[data-intent="withdraw"]:enabled {
+  border-color: #b87880;
+  color: #912539;
+}
+.rowActions
+  :global(.btn)[data-intent="withdraw"]:enabled:is(:hover, :focus-visible) {
+  background: #fff1f2;
+  border-color: #912539;
+}
+.listToolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0 16px;
+}
+.listToolbar label {
+  flex: 1 1 200px;
+  max-width: 460px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.listToolbar > span {
+  margin-left: auto;
+  padding-block: 12px;
+  color: #526174;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+table.contentTable,
+table.staffTable,
+table.enquiryTable {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  table-layout: fixed;
+}
+.contentTable th:nth-child(2) {
+  width: 124px;
+}
+.contentTable th:last-child {
+  width: 268px;
+}
+.contentTable td:first-child,
+.staffTable td:first-child {
+  font-weight: 650;
+  font-size: 14px;
+}
+.contentTable td[colspan],
+.enquiryTable td[colspan] {
+  text-align: center;
+  padding: 24px 12px;
+  font-weight: 500;
+}
+.staffTable th:nth-child(2) {
+  width: 154px;
+}
+.staffTable th:nth-child(3) {
+  width: 84px;
+}
+.staffTable th:last-child {
+  width: 172px;
+}
+.enquiryTable th:first-child {
+  width: 24%;
+}
+.enquiryTable th:nth-child(4) {
+  width: 94px;
+}
+.enquiryTable th:nth-child(5) {
+  width: 126px;
+}
+.enquiryTable th:last-child {
+  width: 146px;
+}
+.activeAccess {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 8px;
+}
+.activeAccess input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--corporate-blue);
+}
+.mobileLabel {
+  display: none;
+}
+
+/* Retain table headers for assistive technology while actions move below each record. */
+@container (max-width: 840px) {
+  .staffTable thead,
+  .enquiryTable thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .staffTable tbody,
+  .enquiryTable tbody {
+    display: block;
+    width: 100%;
+  }
+  .staffTable tbody tr,
+  .enquiryTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid #d9e5f2;
+  }
+  .staffTable td,
+  .enquiryTable td {
+    padding: 0;
+    min-width: 0;
+    border-bottom: 0;
+  }
+  .staffTable td:first-child,
+  .staffTable td:last-child,
+  .enquiryTable td:not(:first-child, :nth-child(4)) {
+    grid-column: 1 / -1;
+  }
+  .enquiryTable td:has(.mobileLabel) {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .enquiryTable td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 1;
+    font-weight: 650;
+    text-transform: capitalize;
+  }
+  .mobileLabel {
+    display: inline-block;
+    min-width: 76px;
+    color: #52677f;
+    font-weight: 650;
+  }
+  .staffTable .mobileLabel {
+    display: block;
+    min-width: auto;
+    margin-bottom: 6px;
+  }
+  .activeAccess {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .accessActions :global(.btn),
+  .enquiryTable :global(.btn) {
+    width: 100%;
+  }
+}
+@container (max-width: 586px) {
+  .contentTable thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .contentTable tbody {
+    display: block;
+    width: 100%;
+  }
+  .contentTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 12px;
+    align-items: start;
+    padding: 16px;
+    border-bottom: 1px solid #d9e5f2;
+  }
+  .contentTable td {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .contentTable td:last-child {
+    grid-column: 1 / -1;
+  }
+  .rowActions {
+    flex-wrap: nowrap;
+  }
+  .rowActions :global(.btn) {
+    flex: 1 1 0;
+    padding-inline: 8px;
+    max-width: 200px;
+    overflow-wrap: normal;
+  }
+  .editorHeader :global(.btn),
+  .form > :global(.btn) {
+    width: 100%;
+  }
+  .editorHeader h2 {
+    flex-basis: 100%;
+  }
+  .formActions :global(.btn) {
+    padding-inline: 10px;
+    flex-grow: 1;
+  }
+  .listToolbar {
+    gap: 12px;
+  }
+  .listToolbar label {
+    min-width: 0;
+    flex-basis: 160px;
+  }
+  .pagination :global(.btn) {
+    min-width: 84px;
+    padding-inline: 10px;
+  }
+}
+@container (max-width: 375px) {
+  .formActions :global(.btn) {
+    padding-inline: 8px;
+    text-wrap: balance;
+  }
+  .formActions :global(.btn) svg {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .formActions {
+    position: static;
+  }
+}
+
+.checkboxField {
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  margin-block: 12px;
+  min-height: 44px;
+}
+.checkboxField > label {
+  grid-column: 2;
+  grid-row: 1;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.checkboxField > input {
+  grid-column: 1;
+  grid-row: 1;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--corporate-blue);
+}
+.checkboxField > small,
+.checkboxField > p {
+  grid-column: 2;
 }

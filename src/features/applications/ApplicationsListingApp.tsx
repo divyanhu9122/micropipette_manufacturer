@@ -14,7 +14,9 @@ export default function ApplicationsListingApp() {
 
   const handleOpenQuote = (appName = "") => {
     setQuoteSubject(
-      appName ? `${appName} Application Guidance` : "Application Pipetting Consultation"
+      appName
+        ? `${appName} Application Guidance`
+        : "Application Pipetting Consultation",
     );
     setQuoteModalOpen(true);
   };
@@ -146,20 +148,31 @@ export default function ApplicationsListingApp() {
         <div className="wrap">
           <div className={styles.appIntro}>
             <span className={styles.typeTag}>Application workflows</span>
-            <h2>Liquid Handling Instruments Engineered for Critical Workflows</h2>
+            <h2>
+              Liquid Handling Instruments Engineered for Critical Workflows
+            </h2>
             <p>
               Explore dedicated laboratory application areas served by our
               micropipettes, liquid dispensers, and calibration systems. From
-              single-cell genomic assays to heavy-duty environmental testing, our
-              instruments are calibrated to ISO 8655 standards for maximum repeatability.
+              single-cell genomic assays to heavy-duty environmental testing,
+              our instruments are calibrated to ISO 8655 standards for maximum
+              repeatability.
             </p>
           </div>
 
           <div className={styles.appGrid}>
             {APPLICATIONS_DATA.map((app) => (
-              <article key={app.id} className={styles.appCard}>
+              <Link
+                key={app.id}
+                className={`card-surface ${styles.appCard}`}
+                id={`application-${app.id}`}
+                href="/products"
+                aria-label={`Explore suitable products for ${app.title}`}
+              >
                 <div className={styles.appMedia}>
-                  <div className={styles.appIconWrapper}>{renderIcon(app.iconName)}</div>
+                  <div className={styles.appIconWrapper}>
+                    {renderIcon(app.iconName)}
+                  </div>
                   <span className={styles.appMediaTag}>{app.title}</span>
                 </div>
 
@@ -175,16 +188,15 @@ export default function ApplicationsListingApp() {
                   </div>
 
                   <div className={styles.appActions}>
-                    <Link
-                      href="/products"
+                    <span
                       className={`btn secondary ${styles.ctaBtn}`}
                       id={`explore-app-${app.id}`}
                     >
                       Explore Suitable Products →
-                    </Link>
+                    </span>
                   </div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
 
@@ -198,7 +210,8 @@ export default function ApplicationsListingApp() {
               <p>
                 Our technical application engineers can help select or customize
                 liquid handling tools for specific assay protocols, viscosity
-                challenges, microplate geometries, or regulatory compliance standards.
+                challenges, microplate geometries, or regulatory compliance
+                standards.
               </p>
             </div>
 
@@ -211,7 +224,10 @@ export default function ApplicationsListingApp() {
               >
                 Request Application Consultation →
               </button>
-              <Link href="/products" className={`btn secondary ${styles.appCtaSecondary}`}>
+              <Link
+                href="/products"
+                className={`btn secondary ${styles.appCtaSecondary}`}
+              >
                 Browse All Products →
               </Link>
             </div>

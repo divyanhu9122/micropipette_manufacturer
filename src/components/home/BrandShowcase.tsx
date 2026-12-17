@@ -61,9 +61,12 @@ export default function BrandShowcase() {
     <section className="section" id="brands">
       <div className="wrap">
         <div className="brand-section">
-          <h2 className="section-title">OUR SPECIALIZED MANUFACTURING BRANDS</h2>
+          <h2 className="section-title">
+            OUR SPECIALIZED MANUFACTURING BRANDS
+          </h2>
           <p className="section-subtitle" style={{ color: "#cce0ff" }}>
-            Trusted product portfolios united under one unified manufacturing, quality assurance, and export umbrella.
+            Trusted product portfolios united under one unified manufacturing,
+            quality assurance, and export umbrella.
           </p>
 
           <Carousel
@@ -73,7 +76,10 @@ export default function BrandShowcase() {
             nextLabel="Next brands"
           >
             {brands.map((brand) => (
-              <article key={brand.id} className={`brand-card ${styles.card}`}>
+              <article
+                key={brand.id}
+                className={`brand-card linked-card ${styles.card}`}
+              >
                 <div className="brand-tagline">{brand.badge}</div>
                 <div className={styles.brandLogoArea}>
                   {brand.logo ? (
@@ -85,7 +91,10 @@ export default function BrandShowcase() {
                       className={styles.brandLogo}
                     />
                   ) : (
-                    <div className={styles.logoPlaceholder} aria-label={`${brand.name} logo placeholder`}>
+                    <div
+                      className={styles.logoPlaceholder}
+                      aria-label={`${brand.name} logo placeholder`}
+                    >
                       [BRAND LOGO]
                     </div>
                   )}
@@ -94,8 +103,13 @@ export default function BrandShowcase() {
                 <p>{brand.desc}</p>
                 <Link
                   href={`/brands/${brand.id}`}
-                  className="btn secondary"
-                  style={{ width: "100%", padding: "10px 14px", fontSize: 13, textAlign: "center" }}
+                  className="btn secondary card-link"
+                  style={{
+                    width: "100%",
+                    padding: "10px 14px",
+                    fontSize: 13,
+                    textAlign: "center",
+                  }}
                 >
                   Explore {brand.name} Products →
                 </Link>
