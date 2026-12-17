@@ -1,6 +1,7 @@
 /* Product Detail Module Styles — Built from confirmed Prototype v1 */
 
 .page {
+  overflow-wrap: anywhere;
   min-height: 100vh;
   background: var(--cool-white);
   color: var(--dark-blue-gray);
@@ -74,6 +75,12 @@
 }
 
 /* Gallery Column */
+.pdGallery,
+.pdSummary,
+.pdContent {
+  min-width: 0;
+}
+
 .pdGallery {
   display: flex;
   flex-direction: column;
@@ -814,7 +821,9 @@
   }
 
   .pdMainImage {
-    min-height: 320px;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    max-height: 280px;
   }
 
   .pdMetaStrip,

@@ -837,6 +837,16 @@ a.card-surface .btn {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+.hero-actions .btn.primary,
+.linked-card .btn.primary {
+  background: #c73212;
+  color: #fff;
+  box-shadow: none;
+}
+.hero-actions .btn:hover,
+.linked-card .btn:hover {
+  box-shadow: 0 3px 10px rgba(24, 51, 79, 0.12);
+}
 .hero-actions .btn:active,
 .linked-card .card-action:active {
   transform: translateY(1px);

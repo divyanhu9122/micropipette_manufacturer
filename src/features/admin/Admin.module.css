@@ -292,7 +292,18 @@
   background: var(--ice-blue);
   border-color: var(--corporate-blue);
 }
+.app :global(.btn.primary) {
+  background: #c83214;
+  border-color: #c83214;
+  box-shadow: none;
+}
+.app :global(.btn.primary):hover:not(:disabled) {
+  background: #a9270f;
+  border-color: #a9270f;
+}
 .app :global(.btn):hover {
+  backdrop-filter: none;
+  transform: none;
   box-shadow: none;
 }
 .app :where(button, a, input, select, textarea, summary):focus-visible {
