@@ -21,7 +21,9 @@ export default function StaffManager({
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [revision, setRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
+  const [savedId, setSavedId] = useState("");
+  const busy = pending !== null;
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
   useEffect(() => {
@@ -44,7 +46,7 @@ export default function StaffManager({
   }, [page, revision]);
   async function create(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
+    setPending("create");
     setError("");
     setLink("");
     try {
@@ -60,11 +62,12 @@ export default function StaffManager({
         cause instanceof Error ? cause.message : "Account setup failed.",
       );
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
   async function save(member: Member) {
-    setBusy(true);
+    setPending(member.user_id);
+    setSavedId("");
     setError("");
     try {
       await cmsRequest(`/api/admin/staff/${member.user_id}`, {
@@ -74,13 +77,14 @@ export default function StaffManager({
           is_active: member.is_active,
         }),
       });
+      setSavedId(member.user_id);
       setRevision((value) => value + 1);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Access could not be updated.",
       );
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
   return (
@@ -127,8 +131,12 @@ export default function StaffManager({
             ))}
           </select>
         </label>
-        <button className="btn primary" disabled={busy}>
-          {busy ? "Preparing…" : "Create private access link"}
+        <button
+          className="btn primary"
+          disabled={busy}
+          aria-busy={pending === "create"}
+        >
+          {pending === "create" ? "Preparing…" : "Create private access link"}
         </button>
         <p className={css.help}>
           No email is sent. Share the one-time link privately with this staff
@@ -141,8 +149,13 @@ export default function StaffManager({
           </label>
         )}
       </form>
-      <div className={`${styles.panel} ${styles.tableWrap}`}>
-        <table className={styles.dataTable}>
+      <div
+        role="region"
+        aria-label="Staff members"
+        tabIndex={0}
+        className={`${styles.panel} ${styles.tableWrap} ${css.activity}`}
+      >
+        <table className={styles.dataTable + " " + css.staffTable}>
           <thead>
             <tr>
               <th>Staff member</th>
@@ -156,22 +169,27 @@ export default function StaffManager({
               <tr key={member.user_id}>
                 <td>{member.email || "Staff account"}</td>
                 <td>
+                  <span className={css.mobileLabel} aria-hidden="true">
+                    Role
+                  </span>
                   <select
                     className={styles.field}
+                    aria-label={`Role for ${member.email || "staff"}`}
                     disabled={
                       busy ||
                       member.email?.toLowerCase() === currentEmail.toLowerCase()
                     }
                     value={member.role}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      setSavedId("");
                       setMembers((values) =>
                         values.map((item) =>
                           item.user_id === member.user_id
                             ? { ...item, role: event.target.value as StaffRole }
                             : item,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   >
                     {["admin", "editor", "sales"].map((item) => (
                       <option key={item}>{item}</option>
@@ -179,37 +197,48 @@ export default function StaffManager({
                   </select>
                 </td>
                 <td>
-                  <input
-                    aria-label={`Active access for ${member.email || "staff"}`}
-                    type="checkbox"
-                    disabled={
-                      busy ||
-                      member.email?.toLowerCase() === currentEmail.toLowerCase()
-                    }
-                    checked={member.is_active}
-                    onChange={(event) =>
-                      setMembers((values) =>
-                        values.map((item) =>
-                          item.user_id === member.user_id
-                            ? { ...item, is_active: event.target.checked }
-                            : item,
-                        ),
-                      )
-                    }
-                  />
+                  <label className={css.activeAccess}>
+                    <span className={css.mobileLabel}>Active</span>
+                    <input
+                      aria-label={`Active access for ${member.email || "staff"}`}
+                      type="checkbox"
+                      disabled={
+                        busy ||
+                        member.email?.toLowerCase() ===
+                          currentEmail.toLowerCase()
+                      }
+                      checked={member.is_active}
+                      onChange={(event) => {
+                        setSavedId("");
+                        setMembers((values) =>
+                          values.map((item) =>
+                            item.user_id === member.user_id
+                              ? { ...item, is_active: event.target.checked }
+                              : item,
+                          ),
+                        );
+                      }}
+                    />
+                  </label>
                 </td>
                 <td>
                   {member.email?.toLowerCase() ===
                   currentEmail.toLowerCase() ? (
                     "Your account"
                   ) : (
-                    <button
-                      className="btn secondary small"
-                      disabled={busy}
-                      onClick={() => void save(member)}
-                    >
-                      Save access
-                    </button>
+                    <div className={css.accessActions}>
+                      {savedId === member.user_id && (
+                        <span role="status">Saved</span>
+                      )}
+                      <button
+                        className="btn secondary small"
+                        aria-busy={pending === member.user_id}
+                        disabled={busy}
+                        onClick={() => void save(member)}
+                      >
+                        {pending === member.user_id ? "Saving…" : "Save access"}
+                      </button>
+                    </div>
                   )}
                 </td>
               </tr>
@@ -217,7 +246,7 @@ export default function StaffManager({
           </tbody>
         </table>
       </div>
-      <div className={css.actions}>
+      <div className={css.pagination}>
         <button
           className="btn secondary"
           disabled={page <= 1 || busy}

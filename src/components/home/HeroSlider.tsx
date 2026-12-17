@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 
 interface HeroSliderProps {
   onOpenQuote?: () => void;
@@ -64,14 +66,6 @@ const slides = [
 export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
   const [current, setCurrent] = useState(0);
 
-  const nextSlide = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % slides.length);
-  }, []);
-
-  const prevSlide = useCallback(() => {
-    setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
-  }, []);
-
   return (
     <section
       className="hero hero-full-slider hero-lab-background"
@@ -87,11 +81,17 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
               aria-hidden={!isActive}
               inert={!isActive}
             >
-              <div
-                className="hero-slide-image"
-                style={{ backgroundImage: `url(${slide.image})` }}
-                aria-hidden="true"
-              />
+              {isActive && (
+                <Image
+                  className="hero-slide-image"
+                  src={slide.image}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              )}
               <div className="hero-image-overlay" aria-hidden="true" />
               <div className="wrap hero-image-content">
                 <div className="hero-image-copy">
@@ -112,7 +112,7 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
                         {slide.primaryCta}
                       </button>
                     ) : (
-                      <a
+                      <Link
                         className="btn primary"
                         href={
                           slide.primaryAction === "categories"
@@ -121,11 +121,14 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
                         }
                       >
                         {slide.primaryCta}
-                      </a>
+                      </Link>
                     )}
-                    <a className="btn hero-catalog" href={slide.secondaryHref}>
+                    <Link
+                      className="btn hero-catalog"
+                      href={slide.secondaryHref}
+                    >
                       {slide.secondaryCta}
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -136,7 +139,9 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
         <button
           className="hero-slider-nav hero-prev"
           type="button"
-          onClick={prevSlide}
+          onClick={() =>
+            setCurrent((i) => (i + slides.length - 1) % slides.length)
+          }
           aria-label="Previous slide"
         >
           ‹
@@ -144,7 +149,7 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
         <button
           className="hero-slider-nav hero-next"
           type="button"
-          onClick={nextSlide}
+          onClick={() => setCurrent((i) => (i + 1) % slides.length)}
           aria-label="Next slide"
         >
           ›
@@ -156,6 +161,7 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
               key={slide.id}
               className={`hero-dot ${index === current ? "active" : ""}`}
               type="button"
+              aria-pressed={index === current}
               onClick={() => setCurrent(index)}
               aria-label={`Go to slide ${index + 1}`}
             />

@@ -14,7 +14,7 @@ export default function VariableVolumeProductCard({
   onOpenQuote,
 }: VariableVolumeProductCardProps) {
   return (
-    <article className={styles.vvProductItem}>
+    <article className={`linked-card ${styles.vvProductItem}`}>
       <div
         className={styles.vvProductImage}
         aria-label={`${product.title} illustration`}
@@ -64,13 +64,15 @@ export default function VariableVolumeProductCard({
         <div className={styles.vvActions}>
           <Link
             href={`/products/${product.slug}`}
-            className={styles.actionBtnSecondary}
+            className={`card-link ${styles.actionBtnSecondary}`}
+            aria-label={`View details for ${product.title}`}
           >
             View Details →
           </Link>
           <button
             type="button"
-            className={styles.actionBtnPrimary}
+            className={`card-action ${styles.actionBtnPrimary}`}
+            aria-label={`Get quote for ${product.title}`}
             onClick={() => onOpenQuote(product.title)}
           >
             Get Quote

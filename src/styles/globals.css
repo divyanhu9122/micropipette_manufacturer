@@ -4,6 +4,17 @@
   box-sizing: border-box;
 }
 
+/* Hide both scrollbar tracks while preserving native scrolling. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 html {
   min-height: 100%;
   scroll-behavior: smooth;
@@ -501,6 +512,63 @@ textarea {
     0 12px 18px rgba(13, 65, 138, 0.16);
 }
 
+/* A single destination uses the anchor itself as the card. */
+:where(a.card-surface) {
+  display: block;
+}
+a.card-surface {
+  min-inline-size: 0;
+  text-decoration: none;
+  scroll-margin-block-start: 10px;
+}
+a.card-surface:focus-visible {
+  outline: 3px solid var(--corporate-blue);
+  outline-offset: 3px;
+}
+a.card-surface:is(:hover, :focus-visible) .btn.secondary {
+  background: #edf5ff;
+}
+a.card-surface .btn {
+  min-height: 44px;
+  transform: none;
+}
+@media (hover: hover) {
+  a.card-surface:hover :is(h2, h3, strong) {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/* One native link covers a card. Separate quote actions sit above it.
+   Keep the link unpositioned so its pseudo-element uses the article bounds. */
+.linked-card {
+  position: relative;
+  isolation: isolate;
+}
+.linked-card .card-link,
+.linked-card .card-link:is(:hover, :focus, :active) {
+  position: static;
+  transform: none;
+  filter: none;
+  backdrop-filter: none;
+}
+.linked-card .card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.linked-card .card-action {
+  position: relative;
+  z-index: 2;
+}
+.linked-card:has(.card-link:focus-visible) {
+  outline: 2px solid var(--corporate-blue);
+  outline-offset: 4px;
+}
+
 .btn.ghost {
   background: rgba(251, 253, 255, 0.08);
   color: var(--cool-white);
@@ -544,20 +612,14 @@ textarea {
   inset: 0;
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity var(--transition-hero),
-    visibility var(--transition-hero);
+  transition: opacity 180ms ease-out;
   display: flex;
   align-items: center;
 }
 
 .hero-slide-image {
-  position: absolute;
-  inset: 0;
   pointer-events: none;
-  background-size: contain;
-  background-position: center;
-  background-repeat: no-repeat;
+  object-fit: contain;
   filter: contrast(1.04) saturate(1.04);
 }
 
@@ -760,8 +822,38 @@ textarea {
 
 .hero-actions {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
+}
+
+.hero-actions .btn,
+.linked-card .btn {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: center;
+  transition: transform 140ms ease-out;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.hero-actions .btn.primary,
+.linked-card .btn.primary {
+  background: #c73212;
+  color: #fff;
+  box-shadow: none;
+}
+.hero-actions .btn:hover,
+.linked-card .btn:hover {
+  box-shadow: 0 3px 10px rgba(24, 51, 79, 0.12);
+}
+.hero-actions .btn:active,
+.linked-card .card-action:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 520px) {
+  .hero-actions .btn {
+    width: 100%;
+  }
 }
 
 .hero-slider-nav {
@@ -780,15 +872,11 @@ textarea {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: all 0.25s ease;
+  transition: transform 150ms ease-out;
 }
 
-.hero-slider-nav:hover {
-  background: var(--vermilion);
-  border-color: var(--vermilion);
-  transform: translateY(-50%) scale(1.08);
+.hero-slider-nav:active {
+  transform: translateY(-50%) scale(0.95);
 }
 
 .hero-prev {
@@ -801,30 +889,50 @@ textarea {
 
 .hero-slider-dots {
   position: absolute;
-  bottom: 24px;
+  bottom: 22px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
-  gap: 10px;
   align-items: center;
 }
 
 .hero-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.4);
+  width: clamp(36px, 11vw, 44px);
+  height: 44px;
+  border-radius: 12px;
+  background: transparent;
   border: none;
   padding: 0;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  transition: all var(--transition-dot);
 }
-
-.hero-dot.active {
-  width: 32px;
+.hero-dot::after {
+  content: "";
+  width: 24px;
+  height: 9px;
+  border-radius: 10px;
+  background: var(--lab-corporate-blue);
+  opacity: 0.65;
+  transform: scaleX(0.375);
+  transition: transform 160ms ease-out, opacity 160ms ease-out;
+}
+.hero-dot:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+.hero-dot.active::after {
   background: var(--vermilion);
-  box-shadow: 0 0 10px rgba(240, 74, 42, 0.6);
+  transform: scaleX(1);
+  opacity: 1;
+}
+@media (max-width: 360px) {
+  .hero-prev {
+    left: 12px;
+  }
+  .hero-next {
+    right: 12px;
+  }
 }
 
 /* ============================================================
@@ -1244,6 +1352,19 @@ textarea {
   padding: 22px 18px;
   text-align: center;
   box-shadow: var(--shadow-card);
+}
+
+:is(.linked-card, .card-surface).brand-card {
+  will-change: auto;
+  box-shadow: 0 4px 12px rgba(24, 51, 79, 0.09);
+  transform: none;
+  transition: transform 150ms ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.linked-card, .card-surface).brand-card:hover {
+    transform: translateY(-2px);
+    border-color: #90aed4;
+  }
 }
 
 .brand-logo-text {
@@ -2039,7 +2160,9 @@ footer a:hover {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
   position: relative;
   max-height: 90vh;
+  max-height: min(90dvh, 100dvh - 40px);
   overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .modal-close {
@@ -2127,11 +2250,8 @@ footer a:hover {
     bottom: 20px;
     transform: none;
   }
-  .hero-slider-nav:hover {
-    transform: scale(1.08);
-  }
-  .hero-slider-dots {
-    bottom: 38px;
+  .hero-slider-nav:active {
+    transform: scale(0.95);
   }
   .quality-bar {
     grid-template-columns: 1fr repeat(3, 1fr);
@@ -2307,28 +2427,6 @@ footer a:hover {
 }
 
 @media (pointer: coarse) {
-  .hero-dot,
-  .hero-dot.active {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    background: transparent;
-    box-shadow: none;
-  }
-  .hero-dot::after {
-    content: "";
-    position: absolute;
-    inset: 6px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.4);
-  }
-  .hero-dot.active::after {
-    background: var(--vermilion);
-    box-shadow: 0 0 10px rgba(240, 74, 42, 0.6);
-  }
-  .hero-slider-dots {
-    bottom: 32px;
-  }
   .social,
   .modal-close {
     min-width: 44px;

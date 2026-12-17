@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 export default function Carousel({
   children,
@@ -22,6 +28,32 @@ export default function Carousel({
     scrollLeft: number;
   } | null>(null);
 
+  const [edges, setEdges] = useState({ previous: false, next: false });
+  const canScroll = edges.previous || edges.next;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const measure = () => {
+      const previous = track.scrollLeft > 1;
+      const next = track.scrollWidth - track.clientWidth - track.scrollLeft > 1;
+      setEdges((last) =>
+        last.previous === previous && last.next === next
+          ? last
+          : { previous, next },
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    for (const card of track.children) observer.observe(card);
+    track.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      track.removeEventListener("scroll", measure);
+    };
+  }, [children]);
+
   const scroll = (direction: number) => {
     const track = trackRef.current;
     const card = track?.firstElementChild;
@@ -40,6 +72,7 @@ export default function Carousel({
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {
     // Native touch scrolling supports both axes and momentum without capture.
     if (
+      !canScroll ||
       drag.current ||
       event.pointerType !== "mouse" ||
       event.button !== 0 ||
@@ -76,20 +109,23 @@ export default function Carousel({
   };
 
   return (
-    <div className={styles.carouselSection}>
+    <div className={styles.carouselSection} data-scrollable={canScroll}>
       <div className={styles.shell}>
-        <button
-          className={`${styles.arrow} ${styles.previous}`}
-          type="button"
-          aria-label={previousLabel}
-          onClick={() => scroll(-1)}
-        >
-          ‹
-        </button>
+        {canScroll && (
+          <button
+            className={`${styles.arrow} ${styles.previous}`}
+            type="button"
+            aria-label={previousLabel}
+            aria-disabled={!edges.previous}
+            onClick={() => edges.previous && scroll(-1)}
+          >
+            ‹
+          </button>
+        )}
         <div
           ref={trackRef}
           className={styles.track}
-          tabIndex={0}
+          tabIndex={canScroll ? 0 : undefined}
           role="region"
           aria-label={label}
           onPointerDown={startDrag}
@@ -100,14 +136,17 @@ export default function Carousel({
         >
           {children}
         </div>
-        <button
-          className={`${styles.arrow} ${styles.next}`}
-          type="button"
-          aria-label={nextLabel}
-          onClick={() => scroll(1)}
-        >
-          ›
-        </button>
+        {canScroll && (
+          <button
+            className={`${styles.arrow} ${styles.next}`}
+            type="button"
+            aria-label={nextLabel}
+            aria-disabled={!edges.next}
+            onClick={() => edges.next && scroll(1)}
+          >
+            ›
+          </button>
+        )}
       </div>
     </div>
   );

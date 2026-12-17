@@ -14,20 +14,13 @@ export default function SubcategoryProductCard({
   onOpenQuote,
 }: SubcategoryProductCardProps) {
   return (
-    <article className={styles.productCard}>
+    <article className={`linked-card ${styles.productCard}`}>
       <div className={styles.cardBrandBar}>
         <span className={styles.cardBrandPill}>{product.brandLabel}</span>
         <span className={styles.cardTypePill}>{product.typeLabel}</span>
       </div>
 
-      <h3 className={styles.cardTitle}>
-        <Link
-          href={`/products/${product.slug}`}
-          className={styles.cardTitleLink}
-        >
-          {product.title}
-        </Link>
-      </h3>
+      <h3 className={styles.cardTitle}>{product.title}</h3>
 
       <p className={styles.cardDesc}>{product.description}</p>
 
@@ -53,14 +46,16 @@ export default function SubcategoryProductCard({
       <div className={styles.cardActions}>
         <button
           type="button"
-          className={styles.btnQuote}
+          className={`card-action ${styles.btnQuote}`}
+          aria-label={`Request quote for ${product.title}`}
           onClick={() => onOpenQuote(product.title)}
         >
           Request Quote
         </button>
         <Link
           href={`/products/${product.slug}`}
-          className={styles.btnDetails}
+          className={`card-link ${styles.btnDetails}`}
+          aria-label={`View details for ${product.title}`}
         >
           View Details →
         </Link>

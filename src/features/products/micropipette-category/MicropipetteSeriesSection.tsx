@@ -16,7 +16,11 @@ export default function MicropipetteSeriesSection() {
 
         <div className={styles.seriesGrid}>
           {micropipetteSeriesItems.map((item) => (
-            <article key={item.id} className={styles.seriesCard} id={item.id}>
+            <article
+              key={item.id}
+              className={`linked-card ${styles.seriesCard}`}
+              id={item.id}
+            >
               <div className={styles.seriesMedia} aria-hidden="true">
                 {item.imageSrc ? (
                   <Image
@@ -36,14 +40,26 @@ export default function MicropipetteSeriesSection() {
                     }}
                   >
                     <span style={{ fontSize: 24 }}>🔬</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: "#486581" }}>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: "#486581",
+                      }}
+                    >
                       {item.brandLabel} • {item.name}
                     </span>
                   </div>
                 )}
               </div>
 
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
                 <span
                   style={{
                     display: "inline-flex",
@@ -81,8 +97,12 @@ export default function MicropipetteSeriesSection() {
               {item.description ? (
                 <p className={styles.seriesDesc}>{item.description}</p>
               ) : (
-                <p className={styles.seriesDesc} style={{ fontStyle: "italic", color: "#829ab1" }}>
-                  Product series overview and certified catalog specifications in compilation.
+                <p
+                  className={styles.seriesDesc}
+                  style={{ fontStyle: "italic", color: "#829ab1" }}
+                >
+                  Product series overview and certified catalog specifications
+                  in compilation.
                 </p>
               )}
 
@@ -98,13 +118,18 @@ export default function MicropipetteSeriesSection() {
 
               <div className={styles.seriesFooter}>
                 {item.href ? (
-                  <Link href={item.href} className="btn secondary">
+                  <Link
+                    href={item.href}
+                    className="btn secondary card-link"
+                    aria-label={`View series details for ${item.name}`}
+                  >
                     View Series Details →
                   </Link>
                 ) : (
                   <Link
                     href={`/request-quote?product=${encodeURIComponent(item.name)}`}
-                    className="btn secondary"
+                    className="btn secondary card-link"
+                    aria-label={`Request specifications for ${item.name}`}
                     style={{ background: "#f0f4f8", borderColor: "#c8d7e6" }}
                   >
                     Request Specifications →

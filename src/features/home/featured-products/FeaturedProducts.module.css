@@ -5,7 +5,7 @@
 .verifyNote {
   margin: -6px auto 16px;
   text-align: center;
-  color: #62758d;
+  color: #48627f;
   font-size: 11px;
 }
 .section .card {
@@ -18,7 +18,8 @@
   gap: 12px;
 }
 .section .media {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0;
   border-radius: 18px;
   background: linear-gradient(180deg, #f8fbff 0%, #ebf4ff 100%);
   border: 1px solid #dce8f5;
@@ -27,6 +28,7 @@
 }
 .tagRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -50,9 +52,36 @@
 }
 .typeTag {
   background: rgba(240, 74, 42, 0.1);
-  color: #f04a2a;
+  color: #a8321b;
   border: 1px solid rgba(240, 74, 42, 0.18);
 }
+.section .card:has(.productLink) {
+  padding: 0;
+}
+.productLink {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: inherit;
+}
+.productLink:focus-visible {
+  outline: 2px solid var(--corporate-blue);
+  outline-offset: 2px;
+}
+.productLink :global(.btn) {
+  margin-top: auto;
+  min-height: 44px;
+  transition: transform 140ms ease-out;
+}
+.productLink:is(:hover, :focus-visible) :global(.btn) {
+  background: #edf5ff;
+}
+.productLink:active :global(.btn) {
+  transform: translateY(1px);
+}
+.section .card h3,
 .section .card h4 {
   font-family:
     var(--font-manrope), var(--font-inter), Arial, Helvetica, sans-serif;
@@ -63,10 +92,15 @@
   margin: 0;
 }
 .section .card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   font-size: 13px;
   line-height: 1.55;
-  color: #62758d;
+  color: #48627f;
   margin: 0;
 }
 .specs {
@@ -103,8 +137,36 @@
   font-size: 12px;
   font-weight: 700;
 }
+.section[id] {
+  /* The page already reserves the sticky header height in scroll-padding. */
+  scroll-margin-block-start: 8px;
+}
+
+@media (min-width: 900px) {
+  .section .card:only-child:has(.productLink) {
+    flex-basis: min(820px, 100%);
+  }
+  .card:only-child .productLink {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    column-gap: 24px;
+    text-align: left;
+    align-items: center;
+    padding: 22px;
+  }
+  .card:only-child .productLink .media {
+    grid-row: 1 / 6;
+    aspect-ratio: 1;
+  }
+  .card:only-child .productLink .tagRow {
+    justify-content: flex-start;
+  }
+  .card:only-child .productLink :global(.btn) {
+    justify-self: start;
+  }
+}
+
 @media (max-width: 640px) {
-  .tagRow,
   .footer {
     flex-wrap: wrap;
   }

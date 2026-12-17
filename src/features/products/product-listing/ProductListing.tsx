@@ -33,10 +33,7 @@ export default function ProductListing({
 
       <section className={styles.section}>
         <div className={styles.wrap}>
-          <div className={styles.panel}>
-            <h2 className={styles.sectionTitle}>PRODUCTS</h2>
-            <ProductListingApp products={products} />
-          </div>
+          <ProductListingApp products={products} />
         </div>
       </section>
     </div>

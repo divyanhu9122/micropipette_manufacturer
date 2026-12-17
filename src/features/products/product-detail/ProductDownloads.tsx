@@ -29,7 +29,10 @@ export default function ProductDownloads({
         <h2 className={styles.sectionTitle}>DOWNLOADS & DOCUMENTS</h2>
         <div className={styles.pdDownloadList}>
           {downloads.map((doc) => (
-            <article key={doc.title} className={styles.downloadItem}>
+            <article
+              key={doc.title}
+              className={`${styles.downloadItem}${doc.url ? " linked-card" : ""}`}
+            >
               <div>
                 <strong className={styles.downloadTitle}>{doc.title}</strong>
                 <span className={styles.downloadMeta}>
@@ -39,7 +42,8 @@ export default function ProductDownloads({
               {doc.url ? (
                 <a
                   href={doc.url}
-                  className={styles.downloadBtn}
+                  aria-label={`Download ${doc.title}`}
+                  className={`card-link ${styles.downloadBtn}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

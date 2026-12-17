@@ -30,7 +30,7 @@ export default function ProductRelatedGrid({
         {relatedProducts.map((product) => (
           <article
             key={product.id}
-            className={`${productCardStyles.card} ${featuredStyles.card} ${styles.pdRelatedCard}`}
+            className={`${productCardStyles.card} ${featuredStyles.card} ${styles.pdRelatedCard} linked-card`}
           >
             <div
               className={`${productCardStyles.media} ${featuredStyles.media} ${styles.pdRelatedMedia}`}
@@ -53,7 +53,8 @@ export default function ProductRelatedGrid({
               <p>{product.shortOverview}</p>
               <Link
                 href={`/products/${product.slug}`}
-                className={`btn secondary ${featuredStyles.details} ${styles.pdRelatedAction}`}
+                aria-label={`View details for ${product.title}`}
+                className={`btn secondary card-link ${featuredStyles.details} ${styles.pdRelatedAction}`}
               >
                 View Details →
               </Link>

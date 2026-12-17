@@ -73,34 +73,46 @@ export default function AboutPageApp({ brands }: { brands: Brand[] }) {
         <div className={`wrap ${styles.aboutPanel}`}>
           <h2 className={styles.aboutTitle}>OUR CAPABILITIES</h2>
           <div className={styles.aboutGrid4}>
-            <article className={styles.aboutBox}>
+            <Link
+              className={`card-surface ${styles.aboutBox}`}
+              href="/products/micropipettes"
+            >
               <h3>Liquid Handling</h3>
               <p>
                 Micropipettes, multichannel systems, bottle-top dispensers and
                 related liquid-handling solutions.
               </p>
-            </article>
-            <article className={styles.aboutBox}>
+            </Link>
+            <Link
+              className={`card-surface ${styles.aboutBox}`}
+              href="/oem#capabilities"
+            >
               <h3>In-House Manufacturing Support</h3>
               <p>
                 LABXE states that its liquid-handling operations are supported
                 by in-house molding, assembly and calibration facilities.
               </p>
-            </article>
-            <article className={styles.aboutBox}>
+            </Link>
+            <Link
+              className={`card-surface ${styles.aboutBox}`}
+              href="/products"
+            >
               <h3>Scientific Instruments</h3>
               <p>
                 A broader portfolio serving laboratory, research, educational
                 and industrial scientific applications.
               </p>
-            </article>
-            <article className={styles.aboutBox}>
+            </Link>
+            <Link
+              className={`card-surface ${styles.aboutBox}`}
+              href="/products"
+            >
               <h3>Weighing Solutions</h3>
               <p>
                 DANWER&apos;s product focus includes laboratory and industrial
                 weighing balances alongside laboratory equipment.
               </p>
-            </article>
+            </Link>
           </div>
         </div>
       </section>
@@ -111,16 +123,24 @@ export default function AboutPageApp({ brands }: { brands: Brand[] }) {
           <h2 className={styles.aboutTitle}>OUR BRAND PORTFOLIO</h2>
           <div className={styles.aboutGrid3}>
             {brands.map((brand) => (
-              <article key={brand.id} className={styles.aboutBox}>
+              <article
+                key={brand.id}
+                className={`${styles.aboutBox} linked-card`}
+              >
                 <h3>{brand.name}</h3>
                 <p>{brand.description || brand.tagline}</p>
                 <div className={styles.aboutActions}>
-                  <Link className="btn primary" href={`/brands/${brand.slug}`}>
+                  <Link
+                    className="btn primary card-link"
+                    aria-label={`Explore brand ${brand.name}`}
+                    href={`/brands/${brand.slug}`}
+                  >
                     Explore Brand
                   </Link>
                   {brand.website && (
                     <a
-                      className="btn secondary"
+                      className="btn secondary card-action"
+                      aria-label={`${brand.name} official website`}
                       href={brand.website}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -140,7 +160,9 @@ export default function AboutPageApp({ brands }: { brands: Brand[] }) {
 
       {/* OEM & PRIVATE LABEL */}
       <section className={styles.aboutSection}>
-        <div className={`wrap ${styles.aboutPanel} ${styles.aboutSplit}`}>
+        <div
+          className={`wrap ${styles.aboutPanel} ${styles.aboutSplit} linked-card`}
+        >
           <div>
             <div className={styles.aboutOemCopy}>
               <h2 className={styles.aboutTitle}>OEM & PRIVATE LABEL</h2>
@@ -152,7 +174,7 @@ export default function AboutPageApp({ brands }: { brands: Brand[] }) {
               </p>
             </div>
             <div className={styles.aboutOemAction}>
-              <Link className="btn primary" href="/oem">
+              <Link className="btn primary card-link" href="/oem">
                 Explore OEM Solutions →
               </Link>
             </div>
@@ -194,27 +216,30 @@ export default function AboutPageApp({ brands }: { brands: Brand[] }) {
         <div className={`wrap ${styles.aboutPanel}`}>
           <h2 className={styles.aboutTitle}>WHY WORK WITH US</h2>
           <div className={styles.aboutGrid3}>
-            <article className={styles.aboutBox}>
+            <Link
+              className={`card-surface ${styles.aboutBox}`}
+              href="/products"
+            >
               <h3>Focused Product Expertise</h3>
               <p>
                 A product ecosystem centered on scientific instruments, liquid
                 handling and laboratory workflows.
               </p>
-            </article>
-            <article className={styles.aboutBox}>
+            </Link>
+            <Link className={`card-surface ${styles.aboutBox}`} href="/brands">
               <h3>Multiple Brand Choices</h3>
               <p>
                 Explore LABXE, SSCIENCES and DANWER from one platform while
                 retaining clear brand-level product discovery.
               </p>
-            </article>
-            <article className={styles.aboutBox}>
+            </Link>
+            <Link className={`card-surface ${styles.aboutBox}`} href="/contact">
               <h3>B2B Support</h3>
               <p>
                 Structured paths for product enquiries, OEM/private label,
                 catalogue access and business communication.
               </p>
-            </article>
+            </Link>
           </div>
         </div>
       </section>

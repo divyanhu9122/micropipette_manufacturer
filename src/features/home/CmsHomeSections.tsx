@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import Carousel from "@/components/ui/carousel/Carousel";
 import type { Category, Brand } from "@/types/cms";
 import type { ProductListItem } from "@/features/products/product-listing/product-listing.data";
@@ -13,24 +13,18 @@ export function CmsCategories({ categories }: { categories: Category[] }) {
       <div className={shared.wrap}>
         <div className={shared.panel}>
           <h2 className={shared.title}>Product categories</h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))",
-              gap: 20,
-            }}
-          >
+          <div className={shared.categoryGrid}>
             {categories.map((category) => (
-              <article className={shared.card} key={category.id}>
+              <Link
+                href={`/products?category=${encodeURIComponent(category.slug === "micropipettes" ? "Micropipette" : category.name)}`}
+                aria-label={`Explore ${category.name} products`}
+                className={`${shared.card} card-surface`}
+                key={category.id}
+              >
                 <h3>{category.name}</h3>
                 {category.description && <p>{category.description}</p>}
-                <Link
-                  href={`/products?category=${encodeURIComponent(category.slug === "micropipettes" ? "Micropipette" : category.name)}`}
-                  className="btn secondary"
-                >
-                  Explore products →
-                </Link>
-              </article>
+                <span className="btn secondary">Explore products →</span>
+              </Link>
             ))}
           </div>
         </div>
@@ -52,14 +46,17 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
             nextLabel="Next brands"
           >
             {brands.map((brand) => (
-              <article
+              <Link
+                aria-label={`Explore brand ${brand.name}`}
+                href={`/brands/${brand.slug}`}
                 key={brand.id}
-                className={`brand-card ${brandStyles.card}`}
+                className={`brand-card ${brandStyles.card} card-surface`}
               >
                 <div className="brand-tagline">{brand.tagline}</div>
                 {brand.logo_url && (
                   <Image
                     unoptimized
+                    loading="lazy"
                     src={brand.logo_url}
                     width={240}
                     height={100}
@@ -69,10 +66,8 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
                 )}
                 <h3>{brand.name}</h3>
                 <p>{brand.description}</p>
-                <Link className="btn secondary" href={`/brands/${brand.slug}`}>
-                  Explore brand →
-                </Link>
-              </article>
+                <span className="btn secondary">Explore brand →</span>
+              </Link>
             ))}
           </Carousel>
         </div>
@@ -102,44 +97,48 @@ export function CmsFeaturedProducts({
                 key={product.id}
                 className={`${shared.card} ${featured.card}`}
               >
-                <div className={`${shared.media} ${featured.media}`}>
-                  {product.imageUrl ? (
-                    <Image
-                      unoptimized
-                      src={product.imageUrl}
-                      alt={product.title}
-                      width={360}
-                      height={260}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                      }}
-                    />
-                  ) : (
-                    <span>{product.brandLabel}</span>
-                  )}
-                </div>
-                <div className={featured.tagRow}>
-                  <span className={featured.brandTag}>
-                    {product.brandLabel}
-                  </span>
-                  <span className={featured.typeTag}>{product.typeLabel}</span>
-                </div>
-                <h3>{product.title}</h3>
-                <p>{product.description}</p>
-                <div className={featured.specs}>
-                  {product.specs.map((spec) => (
-                    <span className={featured.spec} key={spec}>
-                      {spec}
-                    </span>
-                  ))}
-                </div>
                 <Link
-                  className="btn secondary"
+                  className={featured.productLink}
+                  aria-label={`View details for ${product.title}`}
                   href={`/products/${product.slug}`}
                 >
-                  View details →
+                  <div className={`${shared.media} ${featured.media}`}>
+                    {product.imageUrl ? (
+                      <Image
+                        unoptimized
+                        loading="lazy"
+                        src={product.imageUrl}
+                        alt={product.title}
+                        width={360}
+                        height={260}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                        }}
+                      />
+                    ) : (
+                      <span>{product.brandLabel}</span>
+                    )}
+                  </div>
+                  <div className={featured.tagRow}>
+                    <span className={featured.brandTag}>
+                      {product.brandLabel}
+                    </span>
+                    <span className={featured.typeTag}>
+                      {product.typeLabel}
+                    </span>
+                  </div>
+                  <h3>{product.title}</h3>
+                  <p>{product.description}</p>
+                  <div className={featured.specs}>
+                    {product.specs.map((spec) => (
+                      <span className={featured.spec} key={spec}>
+                        {spec}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="btn secondary">View details →</span>
                 </Link>
               </article>
             ))}

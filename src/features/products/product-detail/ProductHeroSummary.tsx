@@ -20,8 +20,7 @@ export default function ProductHeroSummary({
       </div>
 
       <h1 className={styles.pdTitle}>{product.title}</h1>
-      <p className={styles.pdShortCopy}>{product.shortOverview}</p>
-
+      <ProductIntro text={product.shortOverview} />
       <div className={styles.pdKeySpecs}>
         <div className={styles.pdKeySpec}>
           <span className={styles.keySpecLabel}>Volume Range</span>
@@ -75,6 +74,30 @@ export default function ProductHeroSummary({
           <strong className={styles.metaValue}>{product.category}</strong>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ProductIntro({ text }: { text: string }) {
+  if (!text) return null;
+
+  // Keep the first sentence together when a long CMS summary includes features.
+  const sentence = text.slice(0, 180).lastIndexOf(". ") + 1;
+  const cut = sentence >= 60 ? sentence : text.lastIndexOf(" ", 180);
+  if (text.length <= 220 || cut <= 0) {
+    return <p className={styles.pdShortCopy}>{text}</p>;
+  }
+
+  return (
+    <div className={styles.pdShortCopy}>
+      {text.slice(0, cut)}
+      <details className={styles.moreCopy}>
+        <summary>
+          <span>Read more</span>
+          <span>Show less</span>
+        </summary>
+        {text.slice(cut).trimStart()}
+      </details>
     </div>
   );
 }

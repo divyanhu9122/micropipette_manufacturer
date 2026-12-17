@@ -128,7 +128,13 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
           {regularPosts.length > 0 ? (
             <div className={styles.blogGrid}>
               {regularPosts.map((post) => (
-                <article key={post.id} className={styles.blogCard}>
+                <Link
+                  key={post.id}
+                  className={`card-surface ${styles.blogCard}`}
+                  href={`/blog/${post.slug}`}
+                  aria-label={`Read article ${post.title}`}
+                  id={`read-post-${post.slug}`}
+                >
                   <div className={styles.blogCardVisual}>
                     <span className={styles.blogCardCategoryBadge}>
                       {post.category}
@@ -163,17 +169,12 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
                     </div>
 
                     <div className={styles.blogCardAction}>
-                      <Link
-                        className="btn secondary"
-                        href={`/blog/${post.slug}`}
-                        id={`read-post-${post.slug}`}
-                        style={{ width: "100%" }}
-                      >
+                      <span className="btn secondary" style={{ width: "100%" }}>
                         Read Article →
-                      </Link>
+                      </span>
                     </div>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           ) : (
