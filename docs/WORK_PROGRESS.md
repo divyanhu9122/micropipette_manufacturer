@@ -1,14 +1,10 @@
 # Work progress
 
-Updated 16 December 2026.
-
 ## Resume here
 
-The active implementation is in the existing codex/catalogue-staging branch at C:/Users/Lenovo-PC/.codex/worktrees/catalogue-staging/micropipette.
+The catalogue and admin UI changes reached `main` through [PR #2](https://github.com/divyanhu9122/micropipette_manufacturer/pull/2). Commit `4885bf7` on `codex/catalogue-staging` includes those changes and the enquiry monitoring work from `ff5bd2c`.
 
-The main checkout at E:/divyanshu/micropipette contains earlier uncommitted UI work. Preserve that work. Do not overwrite it or merge automatically.
-
-On restart, read this file, AGENTS.md and git status before doing anything. Check current test logs and running processes before repeating tests. Never infer production deployment from a successful local build.
+Use `git worktree list` to locate the staging checkout. Review `AGENTS.md` and `git status` before editing. Check Vercel for the deployed commit before treating a change as live.
 
 ## Current scope
 
@@ -33,18 +29,18 @@ Before these fixes, the existing main checkout passed 81 tests and staging passe
 
 A bounded local baseline completed 400 read requests at concurrency 1, 5, 10 and 20 without response/content failures. It used a synthetic database and files. It cannot establish Vercel or real Supabase capacity.
 
-The new suite currently passes 113 tests, including 12 notification tests and the added database permission check. Type checking, lint, production build and git diff --check passed. Post-change local browser/API verification passed 104 assertions. A production-mode HTTP test returned an enquiry receipt in 562 ms while a simulated email took 2200 ms. Background completion was verified and zero external emails were sent.
+The notification changes at `ff5bd2c` passed 113 tests, including 12 notification tests and the added database permission check. Type checking, lint, production build and git diff --check passed. Post-change local browser/API verification passed 104 assertions. A production-mode HTTP test returned an enquiry receipt in 562 ms while a simulated email took 2200 ms. Background completion was verified and zero external emails were sent.
 
 ## Pending work in order
 
-1. Completed local verification. Preserve the synthetic test evidence in the sibling qa directory.
+1. Run the test suite against the merged staging revision before release. The results above cover the earlier notification changes.
 2. Queue monitoring migration is installed and its access checks verified. Verify the deployed dashboard using an approved admin session after releasing the application changes. Keep isolated accounts for role testing.
 3. Configure a sender once the owner has a provider. RESEND_API_KEY and RESEND_FROM_EMAIL are currently absent in production. Confirm NOTIFICATION_EMAIL points to the intended sales mailbox. Never paste secrets into chat or documentation.
 4. Inspect the existing pending alert before enabling sending. Enabling a provider may deliver older queued notifications.
 5. Configure a frequent retry worker appropriate to the hosting plan. Current Vercel cron is once daily and processes at most 10 jobs per invocation. Five-minute eligibility in the database does not create a five-minute schedule. Do not silently change the schedule beyond the hosting plan limits.
 6. Add verified delivery/bounce webhook handling and provider message IDs before claiming automated inbox-delivery monitoring. Provider acceptance alone is currently measured.
 7. Run a permitted hosted staging load test with separate Supabase data, realistic catalogue/files and outbound email disabled. Include search, uncached content, enquiry idempotency, RLS and shared-IP rate limiting. Agree on traffic shape and provider limits first.
-8. Verify deployment environment configuration, deploy tested preview, then promote the selected release. Current production remains commit 89029f6 until a deployment is explicitly verified.
+8. Verify deployment environment configuration, deploy tested preview, then promote the selected release. Confirm the deployed revision and check the live enquiry flow after release.
 
 ## Production observations
 
@@ -56,6 +52,6 @@ Customers receive an on-screen receipt. The current integration emails the sales
 
 ## Operational recovery
 
-A previous turn created isolated QA scripts and fixtures outside the repository at C:/Users/Lenovo-PC/.codex/worktrees/catalogue-staging/qa. These contain synthetic accounts only. Do not use them with a real Supabase project.
+The local QA scripts and fixtures are in the sibling `qa` folder outside the staging checkout. Use them only with isolated accounts and a local database. See the [notification operations guide](NOTIFICATION_OPERATIONS.md) for delivery and retry checks.
 
 No external emails, real staff changes, live enquiry submissions or remote load tests were performed in this implementation pass.
