@@ -12,11 +12,8 @@ type Props = {
   searchParams: Promise<CatalogueQuery>;
   params: Promise<{ subcategory: string }>;
 };
-export async function generateStaticParams() {
-  return (await getCategories())
-    .filter((c) => c.parent_id)
-    .map((c) => ({ subcategory: c.slug }));
-}
+// Filters come from searchParams, so this page renders per request. Adding
+// generateStaticParams makes it return 500 when no subcategories exist at build.
 export async function generateMetadata({ params }: Props) {
   const { subcategory } = await params;
   const category = (await getCategories()).find((c) => c.slug === subcategory);

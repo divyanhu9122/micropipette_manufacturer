@@ -1,7 +1,13 @@
 import Link from "next/link";
 import styles from "./Legal.module.css";
 
-export default function TermsApp() {
+export default function TermsApp({
+  name,
+  email,
+}: {
+  name: string;
+  email: string | null;
+}) {
   return (
     <div className={styles.legalPage}>
       {/* Compact Breadcrumb Hero */}
@@ -74,7 +80,7 @@ export default function TermsApp() {
               <p>
                 These Commercial Terms and Conditions govern all quotation inquiries, purchase
                 contracts, proforma invoices, and international supply agreements executed with
-                MicropipetteManufacturer.com (&ldquo;Manufacturer&rdquo;, &ldquo;Company&rdquo;) for
+                {name} (&ldquo;Manufacturer&rdquo;, &ldquo;Company&rdquo;) for
                 the supply of single-channel micropipettes, multichannel pipettes, bottle-top
                 dispensers, electronic fluid handling instruments, and laboratory accessories.
               </p>
@@ -206,9 +212,11 @@ export default function TermsApp() {
 
               <div className={styles.contactBox}>
                 <strong>Commercial Inquiries & Contract Administration</strong>
-                <p style={{ margin: "4px 0" }}>
-                  Email: legal@micropipettemanufacturer.in
-                </p>
+                {email && (
+                  <p style={{ margin: "4px 0" }}>
+                    Email: <a href={`mailto:${email}`}>{email}</a>
+                  </p>
+                )}
                 <p style={{ margin: "4px 0" }}>
                   Procurement Support:{" "}
                   <Link href="/contact" style={{ color: "var(--corporate-blue)", fontWeight: 700 }}>

@@ -11,18 +11,11 @@ import {
 import ObjectFields from "./ObjectFields";
 import ArticleEditor from "./ArticleEditor";
 import { HttpError } from "@/lib/http/errors";
-import {
-  parseProductInput,
-  parseBlogInput,
-  parseBrandInput,
-  parseCategoryInput,
-  parseResourceInput,
-  parsePageInput,
-  parseSettingsInput,
-} from "@/lib/validation/admin";
+import { contentParsers } from "@/lib/validation/admin";
 import Link from "next/link";
-import Image from "next/image";
-import { createBrowserSupabaseClient } from "@/lib/cms/browser";
+import ContentTable, { type PendingAction } from "./ContentTable";
+import MediaPreview from "./MediaPreview";
+import { uploadMedia } from "./media-upload";
 import {
   CONTENT_DEFINITIONS,
   type ContentEntity,
@@ -89,10 +82,7 @@ export default function ContentManager({
   const [hasMore, setHasMore] = useState(false);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pending, setPending] = useState<{
-    action: "open" | "unpublish" | "save";
-    id?: string;
-  } | null>(null);
+  const [pending, setPending] = useState<PendingAction | null>(null);
   const busy = pending !== null;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -334,16 +324,7 @@ export default function ContentManager({
         else if (field.type === "number") input[field.key] = Number(value);
         else input[field.key] = value;
       }
-      const parse = {
-        products: parseProductInput,
-        blog: parseBlogInput,
-        brands: parseBrandInput,
-        categories: parseCategoryInput,
-        resources: parseResourceInput,
-        pages: parsePageInput,
-        settings: parseSettingsInput,
-      }[entity];
-      parse(input, !editing);
+      contentParsers[entity](input, !editing);
       if (entity === "products") {
         if (input.is_active && !editing?.is_active) {
           if (!values.short_description?.trim())
@@ -521,30 +502,7 @@ export default function ContentManager({
     );
   }
   async function upload(field: ContentField, file: File) {
-    const client = createBrowserSupabaseClient();
-    const { data: identity, error: identityError } =
-      await client.auth.getUser();
-    if (identityError || !identity.user)
-      throw new Error("Sign in again before uploading.");
-    const extensions: Record<string, string> = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp",
-      "application/pdf": "pdf",
-    };
-    const path = `${identity.user.id}/${crypto.randomUUID()}.${extensions[file.type]}`;
-    const { error } = await client.storage
-      .from(field.upload!)
-      .upload(path, file, {
-        upsert: false,
-        contentType: file.type,
-        cacheControl: "0",
-      });
-    if (error)
-      throw new Error(
-        "The upload failed. Check your session and file size, then retry.",
-      );
-    const url = `/api/media/${field.upload}/${path}`;
+    const url = await uploadMedia(field.upload!, file);
     uploaded.current.push(url);
     return url;
   }
@@ -1028,144 +986,23 @@ export default function ContentManager({
                 : `${total} ${total === 1 ? "record" : "records"}`}
             </span>
           </div>
-          <div className={`${styles.panel} ${styles.tableWrap}`}>
-            <table className={`${styles.dataTable} ${css.contentTable}`}>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>State</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record) => (
-                  <tr key={record.id}>
-                    <td id={"record-" + record.id}>
-                      {String(record[definition.nameField] ?? "Untitled")}
-                    </td>
-                    <td>
-                      <span
-                        className={`${styles.status} ${record[definition.publication] ? styles.statusPublished : styles.statusDraft}`}
-                      >
-                        {record[definition.publication] ? "Published" : "Draft"}
-                      </span>
-                    </td>
-                    <td>
-                      <div
-                        className={css.rowActions}
-                        role="group"
-                        aria-labelledby={"record-" + record.id}
-                      >
-                        <button
-                          className="btn secondary small"
-                          onClick={() => openEditor(record)}
-                          disabled={busy || loading}
-                          aria-busy={
-                            pending?.action === "open" &&
-                            pending.id === record.id
-                          }
-                        >
-                          <ActionIcon name="edit" />
-                          {pending?.action === "open" &&
-                          pending.id === record.id
-                            ? "Opening…"
-                            : role !== "admin" && record[definition.publication]
-                              ? "View"
-                              : "Edit"}
-                        </button>
-                        {role === "admin" &&
-                          record[definition.publication] === true && (
-                            <button
-                              className="btn secondary small"
-                              onClick={() => void unpublish(record)}
-                              disabled={busy || loading}
-                              data-intent="withdraw"
-                              aria-busy={
-                                pending?.action === "unpublish" &&
-                                pending.id === record.id
-                              }
-                            >
-                              {pending?.action === "unpublish" &&
-                              pending.id === record.id
-                                ? "Working…"
-                                : "Unpublish"}
-                            </button>
-                          )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {!records.length && (
-                  <tr>
-                    <td colSpan={3}>
-                      {loading ? "Loading…" : "No records found."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div className={css.pagination}>
-            <button
-              className="btn secondary"
-              disabled={page <= 1 || loading || busy}
-              onClick={() => {
-                setPage(page - 1);
-                setLoading(true);
-              }}
-            >
-              Previous
-            </button>
-            <span>Page {page}</span>
-            <button
-              className="btn secondary"
-              disabled={!hasMore || loading || busy}
-              onClick={() => {
-                setPage(page + 1);
-                setLoading(true);
-              }}
-            >
-              Next
-            </button>
-          </div>
+          <ContentTable
+            records={records}
+            definition={definition}
+            isAdmin={role === "admin"}
+            loading={loading}
+            pending={pending}
+            onOpen={openEditor}
+            onUnpublish={unpublish}
+            page={page}
+            hasMore={hasMore}
+            onPageChange={(next) => {
+              setPage(next);
+              setLoading(true);
+            }}
+          />
         </>
       )}
-    </div>
-  );
-}
-
-function MediaPreview({
-  value,
-  bucket,
-}: {
-  value: string;
-  bucket: "images" | "documents";
-}) {
-  const urls = value.split("\n").filter(Boolean);
-  return (
-    <div className={css.mediaPreviews}>
-      {urls.map((url) => {
-        const prefix = `/api/media/${bucket}/`;
-        const href = url.startsWith(prefix)
-          ? `/api/admin/media?bucket=${bucket}&path=${encodeURIComponent(url.slice(prefix.length))}`
-          : url;
-        if (!/^(?:\/(?!\/)|https:\/\/)/.test(href)) return null;
-        return (
-          <a key={url} href={href} target="_blank" rel="noopener noreferrer">
-            {bucket === "images" ? (
-              <Image
-                unoptimized
-                src={href}
-                alt="Uploaded image preview"
-                width={120}
-                height={90}
-              />
-            ) : (
-              "Open PDF"
-            )}
-          </a>
-        );
-      })}
     </div>
   );
 }

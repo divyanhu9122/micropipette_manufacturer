@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./ProductDetail.module.css";
+import { categoryHref } from "./category-href";
 import ProductGallery from "./ProductGallery";
 import ProductHeroSummary from "./ProductHeroSummary";
 import ProductSideNav from "./ProductSideNav";
@@ -83,12 +84,7 @@ export default function ProductDetailApp({
           {product.category && (
             <>
               {" "}
-              ›{" "}
-              <Link
-                href={`/products?category=${encodeURIComponent(product.categoryFilter || product.category)}`}
-              >
-                {product.category}
-              </Link>
+              › <Link href={categoryHref(product)}>{product.category}</Link>
             </>
           )}
         </nav>

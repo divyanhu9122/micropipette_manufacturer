@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, test } from "node:test";
 import { NextRequest } from "next/server";
 import sharp from "sharp";
+import { GET as getHealth } from "@/app/api/health/route";
 import { GET as getMedia } from "@/app/api/media/[bucket]/[...path]/route";
 import {
   GET as getProducts,
@@ -955,10 +956,19 @@ test("public media rejects other buckets, invalid sizes and unexpected content t
     404,
   );
   assert.equal((await mediaRequest("documents", "../qa.pdf")).status, 404);
-  assert.equal(
-    (await mediaRequest("images", "test.png", "?width=333")).status,
-    400,
-  );
+  for (const query of [
+    "?width=333",
+    "?width=480.0",
+    "?width=0x1e0",
+    "?width=480&refresh=1",
+    "?width=480&width=480",
+    "?refresh=1",
+  ])
+    assert.equal(
+      (await mediaRequest("images", "test.png", query)).status,
+      400,
+      query,
+    );
   assert.equal(
     (await mediaRequest("documents", "qa.pdf", "?width=96")).status,
     400,
@@ -979,4 +989,28 @@ test("anonymous preview configuration stays isolated from staff, production and 
   assert.equal(getSupabasePublicConfig(), null);
   process.env.PREVIEW_CATALOGUE_PUBLISHABLE_KEY = "sb_secret_forbidden";
   assert.equal(getCatalogueConfig(), null);
+});
+
+test("the health check reports database availability without private details", async () => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://storage.example.test";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mock";
+  const seen: Headers[] = [];
+  globalThis.fetch = async (_, init) => {
+    seen.push(new Headers(init?.headers));
+    return Response.json([]);
+  };
+  const healthy = await getHealth();
+  assert.equal(healthy.status, 200);
+  assert.deepEqual(await healthy.json(), { status: "ok" });
+  assert.match(healthy.headers.get("cache-control")!, /no-store/);
+  assert.equal(seen[0].get("apikey"), "sb_publishable_mock");
+
+  globalThis.fetch = async () =>
+    Response.json({ message: "private database detail" }, { status: 400 });
+  const failing = await getHealth();
+  assert.equal(failing.status, 503);
+  assert.deepEqual(await failing.json(), { status: "unavailable" });
+
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  assert.equal((await getHealth()).status, 503);
 });

@@ -12,26 +12,8 @@ import {
 } from "@/features/admin/cms/content-config";
 import type { CacheIdentity } from "./public-cache";
 import { invalidatePublicContent } from "./invalidate";
-import {
-  parseProductInput,
-  parseBlogInput,
-  parseBrandInput,
-  parseCategoryInput,
-  parseResourceInput,
-  parsePageInput,
-  parseSettingsInput,
-  parseRecordId,
-} from "@/lib/validation/admin";
+import { contentParsers, parseRecordId } from "@/lib/validation/admin";
 
-const parsers = {
-  products: parseProductInput,
-  blog: parseBlogInput,
-  brands: parseBrandInput,
-  categories: parseCategoryInput,
-  resources: parseResourceInput,
-  pages: parsePageInput,
-  settings: parseSettingsInput,
-};
 export type ContentContext = {
   params: Promise<{ entity: string; id?: string }>;
 };
@@ -158,7 +140,7 @@ export async function contentRequest(
         const creating = request.method === "POST";
         if (!creating && !id)
           throw new HttpError(400, "INVALID_INPUT", "Choose a record.");
-        const input = parsers[entity](
+        const input = contentParsers[entity](
           await readJsonObject(request, 131_072),
           creating,
         );

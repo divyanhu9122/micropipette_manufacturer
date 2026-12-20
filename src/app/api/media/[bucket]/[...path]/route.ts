@@ -40,11 +40,14 @@ export async function GET(
   try {
     const values = await params;
     const location = mediaLocation(values.bucket, values.path);
-    const query = request.nextUrl.searchParams;
-    const width = query.has("width") ? Number(query.get("width")) : undefined;
+    const { search, searchParams } = request.nextUrl;
+    const width = catalogueWidths.find((size) => search === "?width=" + size);
+    // The CDN caches each full URL separately. Accept one spelling per image
+    // size so unused parameters cannot force repeated downloads and resizing.
     if (
-      width !== undefined &&
-      (location.bucket !== "images" || !catalogueWidths.includes(width))
+      location.bucket === "images"
+        ? search && !width
+        : searchParams.has("width")
     ) {
       throw new HttpError(
         400,

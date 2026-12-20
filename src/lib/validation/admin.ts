@@ -338,6 +338,16 @@ export function parseSettingsInput(
   );
 }
 
+export const contentParsers = {
+  products: parseProductInput,
+  blog: parseBlogInput,
+  brands: parseBrandInput,
+  categories: parseCategoryInput,
+  resources: parseResourceInput,
+  pages: parsePageInput,
+  settings: parseSettingsInput,
+};
+
 export function parseEnquiryUpdate(body: Record<string, unknown>) {
   return parseFields(body, {
     status: (value) =>

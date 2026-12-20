@@ -8,12 +8,12 @@ import styles from "@/features/not-found/NotFound.module.css";
 
 interface ErrorProps {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }
 
-export default function ErrorBoundary({ error, reset }: ErrorProps) {
+export default function ErrorBoundary({ error, retry }: ErrorProps) {
   useEffect(() => {
-    // Log error to monitoring if configured
+    // src/instrumentation.ts logs server failures with the same digest.
     console.error("Application error:", error);
   }, [error]);
 
@@ -38,16 +38,17 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
             <h1>Something Went Wrong</h1>
 
             <p>
-              An unexpected error occurred while loading this page. Our
-              technical team has been notified. You can try refreshing the page,
-              returning to the homepage, or contacting our team for support.
+              An unexpected error occurred while loading this page. You can try
+              again, return to the homepage, or contact our team for support.
             </p>
+
+            {error.digest && <p>Error reference: {error.digest}</p>}
 
             <div className={styles.errorActions}>
               <button
                 type="button"
                 className="btn primary"
-                onClick={() => reset()}
+                onClick={() => retry()}
                 id="error-retry-button"
               >
                 Try Again ↻

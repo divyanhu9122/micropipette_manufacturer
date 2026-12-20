@@ -8,6 +8,9 @@ import {
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/products/ProductDetail";
 import { productDetail } from "@/lib/cms/presentation";
+import JsonLd from "@/components/seo/JsonLd";
+import { productJsonLd } from "@/features/products/product-detail/product-json-ld";
+import { getSiteOrigin } from "@/lib/config/site";
 export const revalidate = 300;
 type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
@@ -35,6 +38,7 @@ export default async function ProductPage({ params }: Props) {
   const detail = productDetail(product, related, categories);
   return (
     <PublicFrame>
+      <JsonLd data={productJsonLd(detail, getSiteOrigin())} />
       <ProductDetail
         product={detail}
         relatedProducts={related.map((record) => ({

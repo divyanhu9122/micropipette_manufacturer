@@ -107,8 +107,8 @@ export default async function Dashboard() {
         {queue ? (
           <>
             <p>
-              Waiting to send {queue.pending} � Needs attention{" "}
-              {queue.exhausted} � Accepted by provider {queue.accepted}
+              Waiting to send {queue.pending} · Needs attention{" "}
+              {queue.exhausted} · Accepted by provider {queue.accepted}
             </p>
             {queue.oldest_pending_at && (
               <p>

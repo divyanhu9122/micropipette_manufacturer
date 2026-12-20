@@ -24,6 +24,10 @@ import AdminSidebar from "@/features/admin/components/AdminSidebar";
 import ObjectFields from "@/features/admin/cms/ObjectFields";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Brand } from "@/types/cms";
+import JsonLd from "@/components/seo/JsonLd";
+import { productJsonLd } from "@/features/products/product-detail/product-json-ld";
+import PrivacyPolicyApp from "@/features/legal/PrivacyPolicyApp";
+import TermsApp from "@/features/legal/TermsApp";
 
 test("article cards link the title, summary and action together", () => {
   const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
@@ -454,4 +458,53 @@ test("old paragraphs and unfinished formatting remain readable", () => {
   );
   assert.match(partial, /Draft body/);
   assert.match(partial, /role="status"/);
+});
+
+test("product search data states published facts and cannot break out of its tag", () => {
+  const product = {
+    ...Object.values(productCatalog)[0],
+    slug: "sample",
+    title: "Sample </script><script>alert(1)</script>",
+    brand: "QA brand",
+    category: "Micropipettes",
+    categoryFilter: "Micropipette",
+    productCode: "",
+    images: ["/api/media/images/a/b.png", "https://cdn.example.test/c.png"],
+  };
+  const html = renderToStaticMarkup(
+    <JsonLd data={productJsonLd(product, "https://site.example.test")} />,
+  );
+  assert.equal(html.match(/<\/script>/g)?.length, 1);
+  const [item, trail] = JSON.parse(html.replace(/<[^>]+>/g, ""))["@graph"];
+  assert.equal(item.name, product.title);
+  assert.deepEqual(item.image, [
+    "https://site.example.test/api/media/images/a/b.png",
+    "https://cdn.example.test/c.png",
+  ]);
+  for (const key of ["model", "offers", "aggregateRating", "review"])
+    assert.ok(!(key in item), key);
+  assert.deepEqual(
+    trail.itemListElement.map((step: { item: string }) => step.item),
+    [
+      "https://site.example.test",
+      "https://site.example.test/products",
+      "https://site.example.test/products?category=Micropipette",
+      "https://site.example.test/products/sample",
+    ],
+  );
+});
+
+test("legal pages use the saved business name and contact instead of a guessed domain", () => {
+  for (const Page of [PrivacyPolicyApp, TermsApp]) {
+    const html = renderToStaticMarkup(
+      <Page name="QA Instruments" email="qa@example.test" />,
+    );
+    assert.ok(html.includes("QA Instruments"));
+    assert.ok(html.includes("mailto:qa@example.test"));
+    assert.doesNotMatch(html, /micropipettemanufacturer\.(com|in)/i);
+    assert.doesNotMatch(
+      renderToStaticMarkup(<Page name="QA Instruments" email={null} />),
+      /mailto:/,
+    );
+  }
 });

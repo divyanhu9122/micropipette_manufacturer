@@ -17,10 +17,9 @@ export default function AboutPageApp({ brands }: { brands: Brand[] }) {
             </nav>
             <h1>About Us</h1>
             <p>
-              MicropipetteManufacturer.com brings together laboratory,
-              liquid-handling and scientific-instrument capabilities across
-              LABXE, SSCIENCES and DANWER in one focused B2B product-discovery
-              platform.
+              We bring together laboratory, liquid-handling and
+              scientific-instrument capabilities across LABXE, SSCIENCES and
+              DANWER in one focused B2B product-discovery platform.
             </p>
           </div>
         </div>
