@@ -1,4 +1,5 @@
-import { getPublicContent } from "@/lib/cms/public";
+import { getNavigation } from "@/lib/cms/public";
+import { getSiteIdentity } from "@/lib/cms/site-identity";
 import { getSiteOrigin } from "@/lib/config/site";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Metadata } from "next";
@@ -20,12 +21,6 @@ const manrope = Manrope({
 });
 
 const baseMetadata: Metadata = {
-  metadataBase: new URL(getSiteOrigin()),
-  title: {
-    default:
-      "Micropipette Manufacturer — Precision Liquid Handling & OEM Solutions",
-    template: "%s | MicropipetteManufacturer.in",
-  },
   description:
     "Central B2B platform for precision micropipettes, multichannel pipettes, laboratory plasticware, and custom OEM manufacturing across LABXE, SSCIENCES, and DANWER brands.",
   keywords: [
@@ -40,17 +35,10 @@ const baseMetadata: Metadata = {
     "multichannel pipette",
     "OEM pipette manufacturing",
   ],
-  authors: [{ name: "MicropipetteManufacturer.in" }],
-  creator: "MicropipetteManufacturer.in",
-  publisher: "MicropipetteManufacturer.in",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getPublicContent();
-  const settings = Object.fromEntries(
-    content.settings.map((row) => [row.key, row.value]),
-  );
-  const name = settings.site?.name || "Micropipette Manufacturer";
+  const { settings, name } = await getSiteIdentity();
   return {
     ...baseMetadata,
     metadataBase: new URL(getSiteOrigin()),
@@ -78,27 +66,14 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const content = await getPublicContent();
-  const settings = Object.fromEntries(
-    content.settings.map((row) => [row.key, row.value]),
-  );
+  const [{ settings }, navigation] = await Promise.all([
+    getSiteIdentity(),
+    getNavigation(),
+  ]);
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <body>
-        <SiteSettingsProvider
-          value={settings}
-          navigation={{
-            products: content.products.map(({ slug, title }) => ({
-              slug,
-              title,
-            })),
-            brands: content.brands.map(({ slug, name }) => ({ slug, name })),
-            categories: content.categories.map(({ slug, name }) => ({
-              slug,
-              name,
-            })),
-          }}
-        >
+        <SiteSettingsProvider value={settings} navigation={navigation}>
           {children}
         </SiteSettingsProvider>
       </body>

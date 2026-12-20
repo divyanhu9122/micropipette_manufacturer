@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import PublicFrame from "./PublicFrame";
 import InnerPageHero from "./InnerPageHero";
 import type { CmsPage } from "@/lib/cms/public";
@@ -15,8 +15,9 @@ export default function ManagedPage({ page }: { page: CmsPage }) {
         style={{ padding: "48px 20px", maxWidth: 1040 }}
       >
         {page.image_url && (
-          <Image
-            unoptimized
+          <CatalogueImage
+            sizes="(max-width: 1040px) 96vw, 1000px"
+            loading="eager"
             src={page.image_url}
             alt={page.title}
             width={1000}

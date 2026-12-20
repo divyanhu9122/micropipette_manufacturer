@@ -56,7 +56,7 @@ export default function Loading() {
           textTransform: "uppercase",
         }}
       >
-        Loading Precision Instruments…
+        Loading staff workspace…
       </p>
 
       <style>{`

@@ -233,7 +233,7 @@
 
 .capabilitiesGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px,100%), 1fr));
   gap: 24px;
 }
 
@@ -440,7 +440,7 @@
 
 .formGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 20px;
   margin-bottom: 24px;
 }
@@ -493,7 +493,7 @@
 
 .checkboxGroup {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px,100%), 1fr));
   gap: 12px;
   margin-top: 6px;
 }
@@ -618,7 +618,7 @@
     padding: 36px 0 44px;
   }
   .formGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
   .inquiryCard {
     padding: 24px 18px;
@@ -631,3 +631,5 @@
     padding: 44px 0;
   }
 }
+
+.formGrid > *, .formGrid input, .formGrid select, .formGrid textarea { min-width: 0; max-width: 100%; }

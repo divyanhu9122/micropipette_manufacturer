@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync, readdirSync } from "node:fs";
 import {
   inspectEnvironment,
   checkRemoteBackend,
@@ -168,4 +169,23 @@ test("an unconfigured remote check makes no requests", async () => {
   });
   assert.equal(requests, 0);
   assert.equal(checks[0].status, "FAIL");
+});
+
+test("pages that read search filters are never prerendered from a static list", () => {
+  // With an empty list at build time, Next treats the route as static and
+  // every later visit fails with DYNAMIC_SERVER_USAGE.
+  const pages = readdirSync("src/app", { recursive: true })
+    .map(String)
+    .filter((file) => /(^|[\\/])page\.tsx$/.test(file));
+  assert.ok(pages.length > 20);
+  for (const file of pages) {
+    const source = readFileSync("src/app/" + file, "utf8");
+    assert.ok(
+      !(
+        /function generateStaticParams/.test(source) &&
+        /await searchParams/.test(source)
+      ),
+      file,
+    );
+  }
 });

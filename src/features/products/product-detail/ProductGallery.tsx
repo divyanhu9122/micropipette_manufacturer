@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import styles from "./ProductDetail.module.css";
 
 interface ProductGalleryProps {
@@ -19,12 +19,12 @@ export default function ProductGallery({
     <div className={styles.pdGallery}>
       <div className={styles.pdMainImage} aria-label={title}>
         {images.length ? (
-          <Image
-            unoptimized
+          <CatalogueImage
             src={images[Math.min(activeThumb, images.length - 1)]}
             alt={title}
             loading="eager"
             fetchPriority="high"
+            sizes="(max-width: 980px) 90vw, 520px"
             width={700}
             height={700}
             style={{ width: "100%", height: "100%", objectFit: "contain" }}
@@ -45,11 +45,10 @@ export default function ProductGallery({
               aria-pressed={activeThumb === index}
               aria-label={`View image ${index + 1}`}
             >
-              <Image
-                unoptimized
-                loading="lazy"
+              <CatalogueImage
                 src={image}
                 alt={`${title} — view ${index + 1}`}
+                sizes="80px"
                 width={80}
                 height={80}
                 style={{ width: "100%", height: "100%", objectFit: "contain" }}

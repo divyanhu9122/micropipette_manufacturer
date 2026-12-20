@@ -24,6 +24,7 @@ interface ProductFiltersProps {
   familyCounts: Record<ProductFamily, number>;
   brandCounts: Record<ProductBrand, number>;
   volumeOptions: string[];
+  hasChannels: boolean;
 }
 
 const CHANNEL_OPTIONS = ["Single Channel", "Multichannel"] as const;
@@ -44,6 +45,7 @@ export default function ProductFilters({
   familyCounts,
   brandCounts,
   volumeOptions,
+  hasChannels,
 }: ProductFiltersProps) {
   const productFamilies = Object.keys(familyCounts);
   const productBrands = Object.keys(brandCounts);
@@ -53,28 +55,13 @@ export default function ProductFilters({
       id={id}
       aria-label="Product filter options"
     >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Filter Products</h2>
+      <div className={styles.filterHead}>
+        <h2>Filter Products</h2>
         {activeFilterCount > 0 && (
           <button
             type="button"
             onClick={onClearAll}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--vermilion, #f04a2a)",
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: "pointer",
-              padding: "4px 8px",
-            }}
+            className={styles.clearFilters}
             aria-label="Clear all active filters"
           >
             Clear All ({activeFilterCount})
@@ -138,43 +125,45 @@ export default function ProductFilters({
         })}
       </div>
 
-      {/* 3. Channel Type */}
-      <div className={styles.filterGroup}>
-        <h3>Channel Count</h3>
-        {CHANNEL_OPTIONS.map((channel) => {
-          const isChecked = selectedChannels.includes(channel);
-          return (
-            <label className={styles.check} key={channel}>
-              <input
-                type="checkbox"
-                checked={isChecked}
-                onChange={() => onToggleChannel(channel)}
-                aria-label={`Filter by ${channel}`}
-              />{" "}
-              {channel}
-            </label>
-          );
-        })}
-      </div>
+      {hasChannels && (
+        <div className={styles.filterGroup}>
+          <h3>Channel Count</h3>
+          {CHANNEL_OPTIONS.map((channel) => {
+            const isChecked = selectedChannels.includes(channel);
+            return (
+              <label className={styles.check} key={channel}>
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => onToggleChannel(channel)}
+                  aria-label={`Filter by ${channel}`}
+                />{" "}
+                {channel}
+              </label>
+            );
+          })}
+        </div>
+      )}
 
-      {/* 4. Volume Range */}
-      <div className={styles.filterGroup}>
-        <h3>Volume Range</h3>
-        {volumeOptions.map((vr) => {
-          const isChecked = selectedVolumeRanges.includes(vr);
-          return (
-            <label className={styles.check} key={vr}>
-              <input
-                type="checkbox"
-                checked={isChecked}
-                onChange={() => onToggleVolumeRange(vr)}
-                aria-label={`Filter by ${vr}`}
-              />{" "}
-              {vr}
-            </label>
-          );
-        })}
-      </div>
+      {volumeOptions.length > 0 && (
+        <div className={styles.filterGroup}>
+          <h3>Volume Range</h3>
+          {volumeOptions.map((vr) => {
+            const isChecked = selectedVolumeRanges.includes(vr);
+            return (
+              <label className={styles.check} key={vr}>
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => onToggleVolumeRange(vr)}
+                  aria-label={`Filter by ${vr}`}
+                />{" "}
+                {vr}
+              </label>
+            );
+          })}
+        </div>
+      )}
     </aside>
   );
 }

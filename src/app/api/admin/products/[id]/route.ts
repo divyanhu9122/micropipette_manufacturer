@@ -1,3 +1,4 @@
+import { invalidatePublicContent } from "@/lib/cms/invalidate";
 import type { NextRequest } from "next/server";
 import { staffEndpoint } from "@/lib/auth/request";
 import { assertCanPublish } from "@/lib/auth/publishing";
@@ -22,6 +23,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
     if (error) databaseError(error, "update product");
     if (!data)
       throw new HttpError(404, "NOT_FOUND", "No editable product was found.");
+    invalidatePublicContent("products");
     return data;
   });
 }
@@ -38,6 +40,7 @@ export async function DELETE(request: NextRequest, { params }: Context) {
     if (error) databaseError(error, "unpublish product");
     if (!data)
       throw new HttpError(404, "NOT_FOUND", "The product was not found.");
+    invalidatePublicContent("products");
     return { success: true };
   });
 }

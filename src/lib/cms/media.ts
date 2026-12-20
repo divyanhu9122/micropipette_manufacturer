@@ -1,4 +1,6 @@
 import { HttpError } from "@/lib/http/errors";
+export const catalogueWidths: number[] = [96, 160, 320, 480, 768, 1200];
+
 export function mediaLocation(bucket: string, path: string[]) {
   if (
     !["images", "documents"].includes(bucket) ||

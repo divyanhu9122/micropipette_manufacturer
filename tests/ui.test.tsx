@@ -7,18 +7,27 @@ import { subcategoryConfigs } from "@/features/products/subcategory/subcategory.
 import VariableVolumeProductCard from "@/features/products/variable-volume/VariableVolumeProductCard";
 import { initialVariableVolumeProducts } from "@/features/products/variable-volume/variable-volume.data";
 import ProductHeroSummary from "@/features/products/product-detail/ProductHeroSummary";
-import { productCatalog } from "@/features/products/product-detail/product-detail.data";
 import HeroSlider from "@/components/home/HeroSlider";
 import { CmsFeaturedProducts } from "@/features/home/CmsHomeSections";
+import ArticleBody from "@/features/blog/ArticleBody";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import CatalogueImage from "@/components/products/CatalogueImage";
+import ProductListingApp from "@/features/products/product-listing/ProductListingApp";
 import UniversalQuoteApp from "@/features/products/universal-quote/UniversalQuoteApp";
+import ProductEnquiryForm from "@/features/products/product-enquiry/ProductEnquiryForm";
+import { productCatalog } from "@/features/products/product-detail/product-detail.data";
 import ContactPageApp from "@/features/contact/ContactPageApp";
 import AboutPageApp from "@/features/about/AboutPageApp";
+import AdminSidebar from "@/features/admin/components/AdminSidebar";
 import ObjectFields from "@/features/admin/cms/ObjectFields";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import type { Brand } from "@/types/cms";
+import JsonLd from "@/components/seo/JsonLd";
+import { productJsonLd } from "@/features/products/product-detail/product-json-ld";
+import PrivacyPolicyApp from "@/features/legal/PrivacyPolicyApp";
+import TermsApp from "@/features/legal/TermsApp";
 
 test("article cards link the title, summary and action together", () => {
   const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
@@ -298,4 +307,204 @@ test("custom specification labels keep valid input IDs and associated labels", (
   assert.match(html, /for="specifications-entry-0"/);
   assert.match(html, /id="specifications-entry-0"/);
   assert.doesNotMatch(html, /id="[^"]*\s[^"]*"/);
+});
+
+test("the first catalogue HTML contains the requested model and its product link", () => {
+  const products = ["A", "B"].map((model) => ({
+    id: model,
+    slug: "product-" + model.toLowerCase(),
+    title: "Catalogue model " + model,
+    modelNumber: "MODEL-" + model,
+    brandLabel: "Fixture",
+    typeLabel: "Balance",
+    description: "Summary",
+    specs: [],
+    family: "Balances",
+  }));
+  const html = renderToStaticMarkup(
+    <ProductListingApp products={products} initialQuery="q=MODEL-B" />,
+  );
+  assert.match(html, /<article[^>]*>[\s\S]*Catalogue model B/);
+  assert.match(html, /href="\/products\/product-b"/);
+  assert.match(html, /aria-label="View details for Catalogue model B"/);
+  assert.match(html, /aria-label="Get quote for Catalogue model B"/);
+  assert.match(html, /href="\/products\/product-b\/request-quote"/);
+  assert.doesNotMatch(html, /Catalogue model A|Loading products/);
+});
+
+test("only public catalogue image routes get a responsive rendition set", () => {
+  const props = {
+    alt: "Product photo",
+    width: 160,
+    height: 100,
+    sizes: "160px",
+  };
+  const publicImage = renderToStaticMarkup(
+    <CatalogueImage {...props} src="/api/media/images/example/photo.jpg" />,
+  );
+  assert.match(publicImage, /width=160 160w/);
+  assert.match(publicImage, /width=1200 1200w/);
+  const staffImage = renderToStaticMarkup(
+    <CatalogueImage
+      {...props}
+      src="/api/admin/media?bucket=images&path=example"
+    />,
+  );
+  assert.doesNotMatch(staffImage, /srcSet|[?&]width=/i);
+});
+
+test("product quotes show the saved model and omit the label when it is missing", () => {
+  const example = Object.values(productCatalog)[0];
+  for (const model of ["M-17", ""]) {
+    const html = renderToStaticMarkup(
+      <ProductEnquiryForm
+        product={{ ...example, title: "Precision balance", productCode: model }}
+      />,
+    );
+    assert.ok(
+      html.includes(
+        model
+          ? 'value="Precision balance (Model M-17)"'
+          : 'value="Precision balance"',
+      ),
+    );
+    assert.doesNotMatch(html, /SKU:/);
+  }
+});
+
+test("staff menus only offer destinations for the signed-in role", () => {
+  function destinations(role: "admin" | "editor" | "sales") {
+    const html = renderToStaticMarkup(
+      <AdminSidebar role={role} isOpen={false} onClose={() => {}} />,
+    );
+    return Array.from(
+      html.matchAll(/<a [^>]*href="([^"]+)"/g),
+      (m) => m[1],
+    ).sort();
+  }
+  const editorial = [
+    "/admin/products",
+    "/admin/brands",
+    "/admin/categories",
+    "/admin/blog",
+    "/admin/pages",
+    "/admin/resources",
+  ];
+  assert.deepEqual(destinations("sales"), ["/", "/admin/enquiries"]);
+  assert.deepEqual(destinations("editor"), ["/", ...editorial].sort());
+  assert.deepEqual(
+    destinations("admin"),
+    [
+      "/",
+      "/admin",
+      "/admin/enquiries",
+      "/admin/settings",
+      "/admin/staff",
+      ...editorial,
+    ].sort(),
+  );
+});
+
+test("articles share Markdown and approved MDX formatting between preview and publication", () => {
+  const source =
+    "## Overview\n\n**Model** and *range*\n\n- One\n- Two\n\n[Browse](/products)\n\n<Note>\nUse **clean** equipment.\n</Note>\n\n<Tip>\nRead the notes.\n</Tip>\n\nModel | Range\n--- | ---\nQA | 10";
+  const html = renderToStaticMarkup(<ArticleBody source={source} />);
+  assert.equal(
+    html,
+    renderToStaticMarkup(<ArticleBody source={source} preview />),
+  );
+  for (const part of [
+    "<h2>Overview</h2>",
+    "<strong>Model</strong>",
+    "<em>range</em>",
+    "<ul>",
+    "<li>",
+    'href="/products"',
+    "<aside",
+    "<strong>Note</strong>",
+    "<strong>Tip</strong>",
+    "<table>",
+    "<td>QA</td>",
+  ])
+    assert.ok(html.includes(part), part);
+});
+test("article input cannot render arbitrary JSX, executable links, event handlers or third-party images", () => {
+  for (const source of [
+    "<script>alert(1)</script>",
+    '<img src="https://example.test/t" onerror="alert(1)" />',
+    "<Tip onClick={test}>Unsafe</Tip>",
+    "[bad](javascript:alert%281%29)",
+    "[bad](//untrusted.example)",
+    "[bad](data:text/html,Example)",
+    "![remote](https://example.test/pixel)",
+    '<iframe src="/admin" />',
+    "<Unknown />",
+    "{alert(1)}",
+  ]) {
+    const html = renderToStaticMarkup(<ArticleBody source={source} />);
+    assert.doesNotMatch(
+      html,
+      /<(?:script|img|iframe|aside|Unknown|Tip)\b|<a\s|<[^>]*\son(?:error|click)=/i,
+    );
+  }
+});
+test("old paragraphs and unfinished formatting remain readable", () => {
+  const legacy = renderToStaticMarkup(
+    <ArticleBody source={"First paragraph\n\nSecond paragraph"} />,
+  );
+  assert.match(legacy, /<p>First paragraph<\/p><p>Second paragraph<\/p>/);
+  const partial = renderToStaticMarkup(
+    <ArticleBody preview source={"<Note>\nDraft body"} />,
+  );
+  assert.match(partial, /Draft body/);
+  assert.match(partial, /role="status"/);
+});
+
+test("product search data states published facts and cannot break out of its tag", () => {
+  const product = {
+    ...Object.values(productCatalog)[0],
+    slug: "sample",
+    title: "Sample </script><script>alert(1)</script>",
+    brand: "QA brand",
+    category: "Micropipettes",
+    categoryFilter: "Micropipette",
+    productCode: "",
+    images: ["/api/media/images/a/b.png", "https://cdn.example.test/c.png"],
+  };
+  const html = renderToStaticMarkup(
+    <JsonLd data={productJsonLd(product, "https://site.example.test")} />,
+  );
+  assert.equal(html.match(/<\/script>/g)?.length, 1);
+  const [item, trail] = JSON.parse(html.replace(/<[^>]+>/g, ""))["@graph"];
+  assert.equal(item.name, product.title);
+  assert.deepEqual(item.image, [
+    "https://site.example.test/api/media/images/a/b.png",
+    "https://cdn.example.test/c.png",
+  ]);
+  for (const key of ["model", "offers", "aggregateRating", "review"])
+    assert.ok(!(key in item), key);
+  assert.deepEqual(
+    trail.itemListElement.map((step: { item: string }) => step.item),
+    [
+      "https://site.example.test",
+      "https://site.example.test/products",
+      "https://site.example.test/products?category=Micropipette",
+      "https://site.example.test/products/sample",
+    ],
+  );
+});
+
+test("legal pages use the saved business name and contact instead of a guessed domain", () => {
+  for (const Page of [PrivacyPolicyApp, TermsApp]) {
+    const html = renderToStaticMarkup(
+      <Page name="QA Instruments" email="qa@example.test" />,
+    );
+    assert.ok(html.includes("QA Instruments"));
+    assert.ok(html.includes("mailto:qa@example.test"));
+    assert.doesNotMatch(html, /micropipettemanufacturer\.(com|in)/i);
+    assert.doesNotMatch(
+      renderToStaticMarkup(<Page name="QA Instruments" email={null} />),
+      /mailto:/,
+    );
+  }
 });

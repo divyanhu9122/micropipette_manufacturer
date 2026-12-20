@@ -1,10 +1,10 @@
 .editor {
-  padding: 24px;
+  padding: clamp(16px, 3vw, 28px);
 }
 .fieldset {
   border: 0;
   padding: 0;
-  margin: 20px 0 0;
+  margin: 24px 0 0;
   min-width: 0;
 }
 .wide {
@@ -77,10 +77,71 @@
   border: 1px solid #ccd7e4;
   border-radius: 8px;
 }
+
+.fieldSection {
+  border-block-start: 1px solid var(--mist-blue);
+  padding-block: 12px;
+  margin-top: 16px;
+}
+.fieldSection summary,
+.imageGroup summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 12px;
+  min-height: 44px;
+}
+.imageGroup,
+.objectGroup {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.imageGroup {
+  display: grid;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+.imageGroup ol {
+  list-style: none;
+  padding: 0;
+}
+.imageGroup li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 8px;
+}
+.imageGroup img {
+  object-fit: contain;
+}
+.imageGroup input {
+  max-width: 100%;
+}
+.fieldSection > div {
+  margin-block: 8px;
+}
+
 .help a {
   color: var(--corporate-blue);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.imageGroup legend,
+.objectGroup legend {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.imageGroup input:not([type="file"]) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #aebfd3;
+  border-radius: 8px;
+  font-size: 16px;
 }
 .editor input[type="file"] {
   min-width: 0;
@@ -101,7 +162,15 @@
   color: var(--deep-navy-blue);
   cursor: pointer;
 }
-.objectFields + button,
+.imageGroup li {
+  padding-block: 12px;
+  border-bottom: 1px solid #d9e5f2;
+}
+.imageGroup li > span {
+  flex: 1 1 120px;
+}
+.imageGroup details > button,
+.objectGroup > button,
 .objectFields button,
 .help > button {
   margin-top: 8px;
@@ -129,6 +198,65 @@
   }
 }
 
+.checkboxField {
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  margin-block: 12px;
+  min-height: 44px;
+}
+.checkboxField > label {
+  grid-column: 2;
+  grid-row: 1;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.checkboxField > input {
+  grid-column: 1;
+  grid-row: 1;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--corporate-blue);
+}
+.checkboxField > small,
+.checkboxField > p {
+  grid-column: 2;
+}
+
+.readiness {
+  margin: 24px 0;
+}
+.readiness h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.readiness > p {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.readiness ul {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  font-size: 14px;
+  color: #405470;
+}
+.readiness a {
+  color: var(--corporate-blue);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.warning {
+  background: #fff7e7;
+  border: 1px solid #edd097;
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #75410b;
+}
 .activity {
   margin-top: 24px;
 }
@@ -436,30 +564,4 @@ table.enquiryTable {
   .formActions {
     position: static;
   }
-}
-
-.checkboxField {
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: center;
-  column-gap: 12px;
-  margin-block: 12px;
-  min-height: 44px;
-}
-.checkboxField > label {
-  grid-column: 2;
-  grid-row: 1;
-  padding-block: 10px;
-  cursor: pointer;
-}
-.checkboxField > input {
-  grid-column: 1;
-  grid-row: 1;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--corporate-blue);
-}
-.checkboxField > small,
-.checkboxField > p {
-  grid-column: 2;
 }

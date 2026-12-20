@@ -1,47 +1,26 @@
-import { getPublicContent } from "@/lib/cms/public";
+import { getBrands, getPublishedPage } from "@/lib/cms/public";
 import ManagedPage from "@/components/layout/ManagedPage";
-import type { Metadata } from "next";
+import { managedPageMetadata } from "@/lib/cms/page-metadata";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import AboutPageApp from "@/features/about/AboutPageApp";
 
-const defaultMetadata: Metadata = {
-  title: "About Us | MicropipetteManufacturer.in",
-  description:
-    "Learn about MicropipetteManufacturer.in, bringing together laboratory, liquid-handling and scientific-instrument capabilities across LABXE, SSCIENCES and DANWER in one focused B2B product-discovery platform.",
-  alternates: {
-    canonical: "/about",
-  },
-};
-
-export const revalidate = 60;
-export async function generateMetadata() {
-  const managed = (await getPublicContent()).pages.find(
-    (page) => page.slug === "about",
-  );
-  return {
-    ...defaultMetadata,
-    title:
-      managed?.meta_title ||
-      managed?.title ||
-      (typeof defaultMetadata.title === "string"
-        ? defaultMetadata.title.split("|")[0].trim()
-        : defaultMetadata.title),
+export const revalidate = 300;
+export function generateMetadata() {
+  return managedPageMetadata("about", "/about", {
+    title: "About Us",
     description:
-      managed?.meta_description ||
-      managed?.description ||
-      defaultMetadata.description,
-    alternates: { canonical: "/about" },
-  };
+      "Learn how we bring together laboratory, liquid-handling and scientific-instrument capabilities across LABXE, SSCIENCES and DANWER in one focused B2B product-discovery platform.",
+  });
 }
 export default async function AboutPage() {
-  const content = await getPublicContent();
-  const managed = content.pages.find((page) => page.slug === "about");
+  const managed = await getPublishedPage("about");
   if (managed) return <ManagedPage page={managed} />;
+  const brands = await getBrands();
   return (
     <main>
       <Header />
-      <AboutPageApp brands={content.brands} />
+      <AboutPageApp brands={brands} />
       <Footer />
     </main>
   );

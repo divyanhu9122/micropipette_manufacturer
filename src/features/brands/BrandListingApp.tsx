@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import InnerPageHero from "@/components/layout/InnerPageHero";
 import InnerPageHeroVisual from "@/components/layout/InnerPageHeroVisual";
 import styles from "./Brands.module.css";
@@ -43,8 +43,8 @@ export default function BrandListingApp({
                 <div className={styles.brandLogoArea}>
                   <span className={styles.brandBadge}>{item.badge}</span>
                   {item.logoUrl ? (
-                    <Image
-                      unoptimized
+                    <CatalogueImage
+                      sizes="260px"
                       src={item.logoUrl}
                       alt={item.name}
                       width={260}

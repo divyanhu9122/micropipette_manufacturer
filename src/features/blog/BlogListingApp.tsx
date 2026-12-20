@@ -1,5 +1,6 @@
 "use client";
 
+import CatalogueImage from "@/components/products/CatalogueImage";
 import { useState } from "react";
 import Link from "next/link";
 import InnerPageHero from "@/components/layout/InnerPageHero";
@@ -113,8 +114,12 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
                 <h2>{featuredPost.title}</h2>
                 <div className={styles.featuredMeta}>
                   <span>{formatDate(featuredPost.publishedDate)}</span>
-                  <span className={styles.featuredMetaDot} />
-                  <span>{featuredPost.readingTime}</span>
+                  {featuredPost.readingTime && (
+                    <>
+                      <span className={styles.featuredMetaDot} />
+                      <span>{featuredPost.readingTime}</span>
+                    </>
+                  )}
                   <span className={styles.featuredMetaDot} />
                   <span>{featuredPost.author.name}</span>
                 </div>
@@ -139,24 +144,41 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
                     <span className={styles.blogCardCategoryBadge}>
                       {post.category}
                     </span>
-                    <ArticleIcon />
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        letterSpacing: "0.06em",
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      Article
-                    </span>
+                    {post.coverImage ? (
+                      <CatalogueImage
+                        src={post.coverImage}
+                        alt=""
+                        width={480}
+                        height={240}
+                        sizes="(max-width: 640px) 95vw, (max-width: 1024px) 46vw, 400px"
+                        className={styles.cardCover}
+                      />
+                    ) : (
+                      <>
+                        <ArticleIcon />
+                        <span
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: 800,
+                            letterSpacing: "0.06em",
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          Article
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   <div className={styles.blogCardBody}>
                     <div className={styles.blogCardMeta}>
                       <span>{formatDate(post.publishedDate)}</span>
-                      <span className={styles.blogCardMetaDot} />
-                      <span>{post.readingTime}</span>
+                      {post.readingTime && (
+                        <>
+                          <span className={styles.blogCardMetaDot} />
+                          <span>{post.readingTime}</span>
+                        </>
+                      )}
                     </div>
 
                     <h3>{post.title}</h3>

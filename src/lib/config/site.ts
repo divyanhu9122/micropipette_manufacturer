@@ -1,3 +1,5 @@
+export const defaultSiteName = "Micropipette Manufacturer";
+
 export function getSiteOrigin() {
   const value =
     process.env.NEXT_PUBLIC_SITE_URL ||

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, test } from "node:test";
 import { NextRequest } from "next/server";
+import sharp from "sharp";
+import { GET as getHealth } from "@/app/api/health/route";
+import { GET as getMedia } from "@/app/api/media/[bucket]/[...path]/route";
 import {
   GET as getProducts,
   POST as postProduct,
@@ -27,7 +30,10 @@ import { parseSettingsInput } from "@/lib/validation/admin";
 import { GET as getSession } from "@/app/api/auth/session/route";
 import { POST as postEnquiry } from "@/app/api/enquiries/route";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
-import { getSupabasePublicConfig } from "@/lib/config/supabase";
+import {
+  getCatalogueConfig,
+  getSupabasePublicConfig,
+} from "@/lib/config/supabase";
 import { HttpError } from "@/lib/http/errors";
 import { getClientIp } from "@/lib/http/client-ip";
 import { assertSameOrigin, readJsonObject } from "@/lib/http/request";
@@ -37,6 +43,9 @@ import { validateEnquiryPayload } from "@/lib/validation/enquiry";
 const userId = "11111111-1111-4111-8111-111111111111";
 const recordId = "22222222-2222-4222-8222-222222222222";
 const environmentNames = [
+  "VERCEL_ENV",
+  "PREVIEW_CATALOGUE_URL",
+  "PREVIEW_CATALOGUE_PUBLISHABLE_KEY",
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "NEXT_PUBLIC_SUPABASE_ANON_KEY",
@@ -781,4 +790,227 @@ test("product validation identifies the field that needs correction", () => {
     (error: unknown) =>
       error instanceof HttpError && Boolean(error.fieldErrors?.volume_max),
   );
+});
+
+function mediaRequest(
+  bucket: string,
+  path: string,
+  query = "",
+  headers: Record<string, string> = {},
+) {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://storage.example.test";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mock";
+  process.env.SUPABASE_SECRET_KEY = "sb_secret_never_sent";
+  return getMedia(
+    new NextRequest(
+      "https://site.example.test/api/media/" + bucket + "/" + path + query,
+      { headers },
+    ),
+    { params: Promise.resolve({ bucket, path: path.split("/") }) },
+  );
+}
+
+test("public PDF view and named download stream bytes with only anonymous Storage access", async () => {
+  const seen: Headers[] = [];
+  globalThis.fetch = async (input, init) => {
+    seen.push(new Headers(init?.headers));
+    assert.equal(
+      String(input),
+      "https://storage.example.test/storage/v1/object/documents/qa/file.pdf",
+    );
+    assert.equal(init?.cache, "no-store");
+    return new Response("%PDF-1.7", {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Set-Cookie": "secret=mock",
+        ETag: '"ver1"',
+      },
+    });
+  };
+  for (const query of [
+    "",
+    "?download=qa-model.pdf",
+    "?download=bad%0D%0Aname.pdf",
+  ]) {
+    const response = await mediaRequest("documents", "qa/file.pdf", query, {
+      authorization: "Bearer staff",
+      cookie: "session=private",
+    });
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "%PDF-1.7");
+    assert.equal(response.headers.get("location"), null);
+    assert.equal(response.headers.get("set-cookie"), null);
+    assert.equal(
+      response.headers.get("content-disposition"),
+      query.includes("qa-model")
+        ? 'attachment; filename="qa-model.pdf"'
+        : "inline",
+    );
+    assert.match(
+      response.headers.get("vercel-cdn-cache-control")!,
+      /max-age=30/,
+    );
+    assert.match(
+      response.headers.get("cache-control")!,
+      /max-age=0, must-revalidate/,
+    );
+  }
+  assert.equal(
+    (
+      await mediaRequest("documents", "qa/file.pdf", "", {
+        "if-none-match": '"ver1"',
+      })
+    ).status,
+    304,
+  );
+  assert.equal(seen.length, 4);
+  for (const headers of seen) {
+    assert.equal(headers.get("apikey"), "sb_publishable_mock");
+    assert.ok(!headers.has("authorization") && !headers.has("cookie"));
+  }
+});
+
+test("a PDF range stays out of the full document cache", async () => {
+  globalThis.fetch = async (_, init) => {
+    const partial = new Headers(init?.headers).get("range") === "bytes=0-3";
+    return new Response(partial ? "%PDF" : null, {
+      status: partial ? 206 : 416,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Range": partial ? "bytes 0-3/8" : "bytes */8",
+      },
+    });
+  };
+  const result = await mediaRequest("documents", "qa/file.pdf", "", {
+    range: "bytes=0-3",
+  });
+  assert.equal(result.status, 206);
+  assert.equal(await result.text(), "%PDF");
+  assert.equal(result.headers.get("content-range"), "bytes 0-3/8");
+  assert.match(result.headers.get("cache-control")!, /private.*no-store/);
+  assert.ok(!result.headers.has("vercel-cdn-cache-control"));
+  const outside = await mediaRequest("documents", "qa/file.pdf", "", {
+    range: "bytes=30-",
+  });
+  assert.equal(outside.status, 416);
+  assert.equal(outside.headers.get("content-range"), "bytes */8");
+});
+
+test("identical concurrent renditions share a single read and recheck visibility after completion", async () => {
+  const image = await sharp({
+    create: { width: 320, height: 160, channels: 3, background: "blue" },
+  })
+    .png()
+    .toBuffer();
+  let reads = 0;
+  globalThis.fetch = async () => {
+    reads++;
+    return new Response(new Uint8Array(image), {
+      headers: { "Content-Type": "image/png" },
+    });
+  };
+  const responses = await Promise.all(
+    Array.from({ length: 12 }, () =>
+      mediaRequest("images", "test.png", "?width=96"),
+    ),
+  );
+  assert.equal(reads, 1);
+  for (const result of responses) {
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get("content-type"), "image/webp");
+    assert.equal(
+      (await sharp(Buffer.from(await result.arrayBuffer())).metadata()).width,
+      96,
+    );
+  }
+  const etag = responses[0].headers.get("etag")!;
+  const headers = { "if-none-match": etag };
+  assert.equal(
+    (await mediaRequest("images", "test.png", "?width=96", headers)).status,
+    304,
+  );
+  assert.equal(reads, 2);
+  globalThis.fetch = async () =>
+    Response.json({ message: "Not found" }, { status: 404 });
+  for (const [bucket, path, query] of [
+    ["images", "test.png", "?width=96"],
+    ["documents", "qa.pdf", ""],
+  ]) {
+    const response = await mediaRequest(bucket, path, query, headers);
+    assert.equal(response.status, 404);
+    assert.match(response.headers.get("cache-control")!, /private.*no-store/);
+    assert.ok(!response.headers.has("vercel-cdn-cache-control"));
+  }
+});
+
+test("public media rejects other buckets, invalid sizes and unexpected content types", async () => {
+  let reads = 0;
+  globalThis.fetch = async () => {
+    reads++;
+    return new Response("<script>alert(1)</script>", {
+      headers: { "Content-Type": "text/html" },
+    });
+  };
+  assert.equal(
+    (await mediaRequest("enquiry-attachments", "invoice.pdf")).status,
+    404,
+  );
+  assert.equal((await mediaRequest("documents", "../qa.pdf")).status, 404);
+  for (const query of [
+    "?width=333",
+    "?width=480.0",
+    "?width=0x1e0",
+    "?width=480&refresh=1",
+    "?width=480&width=480",
+    "?refresh=1",
+  ])
+    assert.equal(
+      (await mediaRequest("images", "test.png", query)).status,
+      400,
+      query,
+    );
+  assert.equal(
+    (await mediaRequest("documents", "qa.pdf", "?width=96")).status,
+    400,
+  );
+  assert.equal(reads, 0);
+  assert.equal((await mediaRequest("documents", "qa.pdf")).status, 404);
+  assert.equal((await mediaRequest("images", "test.png")).status, 404);
+  assert.equal(reads, 2);
+});
+
+test("anonymous preview configuration stays isolated from staff, production and service keys", () => {
+  process.env.PREVIEW_CATALOGUE_URL = "https://preview.example.test";
+  process.env.PREVIEW_CATALOGUE_PUBLISHABLE_KEY = "sb_publishable_preview_data";
+  process.env.VERCEL_ENV = "production";
+  assert.equal(getCatalogueConfig(), null);
+  process.env.VERCEL_ENV = "preview";
+  assert.equal(getCatalogueConfig()?.url, "https://preview.example.test");
+  assert.equal(getSupabasePublicConfig(), null);
+  process.env.PREVIEW_CATALOGUE_PUBLISHABLE_KEY = "sb_secret_forbidden";
+  assert.equal(getCatalogueConfig(), null);
+});
+
+test("the health check reports database availability without private details", async () => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://storage.example.test";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mock";
+  const seen: Headers[] = [];
+  globalThis.fetch = async (_, init) => {
+    seen.push(new Headers(init?.headers));
+    return Response.json([]);
+  };
+  const healthy = await getHealth();
+  assert.equal(healthy.status, 200);
+  assert.deepEqual(await healthy.json(), { status: "ok" });
+  assert.match(healthy.headers.get("cache-control")!, /no-store/);
+  assert.equal(seen[0].get("apikey"), "sb_publishable_mock");
+
+  globalThis.fetch = async () =>
+    Response.json({ message: "private database detail" }, { status: 400 });
+  const failing = await getHealth();
+  assert.equal(failing.status, 503);
+  assert.deepEqual(await failing.json(), { status: "unavailable" });
+
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  assert.equal((await getHealth()).status, 503);
 });

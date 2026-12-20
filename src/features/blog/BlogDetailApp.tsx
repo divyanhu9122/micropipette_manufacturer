@@ -1,3 +1,5 @@
+import ArticleBody from "./ArticleBody";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
 import styles from "./Blog.module.css";
 import type { BlogPost } from "./blog.data";
@@ -44,8 +46,12 @@ export default function BlogDetailApp({
             <span className={styles.blogTag}>{post.category}</span>
             <span className={styles.heroMetaDot} />
             <span>{formatDate(post.publishedDate)}</span>
-            <span className={styles.heroMetaDot} />
-            <span>{post.readingTime}</span>
+            {post.readingTime && (
+              <>
+                <span className={styles.heroMetaDot} />
+                <span>{post.readingTime}</span>
+              </>
+            )}
             <span className={styles.heroMetaDot} />
             <span>{post.author.name}</span>
           </div>
@@ -58,9 +64,18 @@ export default function BlogDetailApp({
           <div className={styles.detailLayout}>
             {/* Article Body */}
             <article className={styles.articlePanel}>
-              {post.body.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
+              {post.coverImage && (
+                <CatalogueImage
+                  src={post.coverImage}
+                  alt=""
+                  width={900}
+                  height={450}
+                  loading="eager"
+                  sizes="(max-width: 960px) 94vw, 800px"
+                  className={styles.articleCover}
+                />
+              )}
+              <ArticleBody source={post.body.join("\n\n")} />
             </article>
 
             {/* Sidebar */}
@@ -101,7 +116,8 @@ export default function BlogDetailApp({
                       >
                         <strong>{related.title}</strong>
                         <span>
-                          {related.category} · {related.readingTime}
+                          {related.category}
+                          {related.readingTime && <> · {related.readingTime}</>}
                         </span>
                       </Link>
                     ))}

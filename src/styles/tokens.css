@@ -1,4 +1,4 @@
-/* MicropipetteManufacturer.com — Design Tokens v1.0
+/* Micropipette Manufacturer — Design Tokens v1.0
    Extracted from the approved visual master.
 */
 :root {
@@ -7,6 +7,8 @@
   --dark-corporate-navy: #0a3265;
   --corporate-blue: #0d418a;
   --vermilion: #f04a2a;
+  --action-primary: #c83214;
+  --action-primary-hover: #a9270f;
   --ice-blue: #edf5ff;
   --pale-sky-blue: #dcecff;
   --cool-white: #fbfdff;
@@ -38,6 +40,11 @@
   --transition-hero: 0.7s ease;
   --transition-dot: 0.25s ease;
 
+  --layer-sticky: 40;
+  --layer-header: 50;
+  --layer-backdrop: 70;
+  --layer-drawer: 80;
+  --layer-dialog: 100;
   --topbar-height: 40px;
   --navbar-height: 86px;
 }

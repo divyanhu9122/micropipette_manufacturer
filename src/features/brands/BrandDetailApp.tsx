@@ -1,5 +1,6 @@
 "use client";
 
+import CatalogueImage from "@/components/products/CatalogueImage";
 import { useState } from "react";
 import Link from "next/link";
 import styles from "./Brands.module.css";
@@ -144,14 +145,20 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
                     className={`${styles.bdProductItem} linked-card`}
                   >
                     <div className={styles.bdProductMedia}>
-                      <div className={styles.pipetteIconGraphic}>
-                        <div className={styles.pipetteIconTop} />
-                        <div className={styles.pipetteIconBody}>
-                          {brand.name.slice(0, 4)}
-                        </div>
-                        <div className={styles.pipetteIconShaft} />
-                        <div className={styles.pipetteIconTip} />
-                      </div>
+                      {product.imageUrl && (
+                        <CatalogueImage
+                          src={product.imageUrl}
+                          alt={product.title}
+                          width={320}
+                          height={185}
+                          sizes="(max-width: 640px) 90vw, 320px"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "contain",
+                          }}
+                        />
+                      )}
                       <span>{product.typeLabel}</span>
                     </div>
                     <div className={styles.bdProductBody}>
@@ -161,8 +168,8 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
                       <h3>{product.title}</h3>
                       <p>{product.description}</p>
                       <Link
-                        href={`/products/${product.slug}`}
                         aria-label={`View details for ${product.title}`}
+                        href={`/products/${product.slug}`}
                         className={`btn secondary card-link ${styles.ctaBtn}`}
                       >
                         View Details →

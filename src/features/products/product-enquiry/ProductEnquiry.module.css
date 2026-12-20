@@ -535,7 +535,7 @@
 
 @media (max-width: 980px) {
   .rqLayout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .rqProduct {
     position: static;
@@ -545,13 +545,13 @@
 
 @media (max-width: 700px) {
   .rqGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .span2 {
     grid-column: auto;
   }
   .rqPhoneFields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .rqSubmit,
   .rqHelp {
@@ -560,5 +560,23 @@
   }
   .rqSubmit .btnPrimary {
     width: 100%;
+  }
+}
+
+.rqLayout > *,
+.rqGrid > *,
+.rqPhoneFields > * {
+  min-width: 0;
+}
+.rqProductBody, .breadcrumb, .submittedCard {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .rqGrid input:not([type="checkbox"]),
+  .rqGrid select,
+  .rqGrid textarea {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
   }
 }

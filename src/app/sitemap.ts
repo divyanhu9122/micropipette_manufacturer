@@ -1,11 +1,21 @@
 import type { MetadataRoute } from "next";
-import { getPublicContent } from "@/lib/cms/public";
+import {
+  getProductLinks,
+  getBrands,
+  getPageSummaries,
+  getArticleSummaries,
+} from "@/lib/cms/public";
 import { getSiteOrigin } from "@/lib/config/site";
 // Avoid a second route cache hiding freshly invalidated CMS entries.
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = getSiteOrigin();
-  const data = await getPublicContent();
+  const [products, brands, pages, articles] = await Promise.all([
+    getProductLinks(),
+    getBrands(),
+    getPageSummaries(),
+    getArticleSummaries(),
+  ]);
   const paths = [
     "",
     "/products",
@@ -21,10 +31,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/faq",
     "/privacy-policy",
     "/terms",
-    ...data.products.map((p) => `/products/${p.slug}`),
-    ...data.brands.map((b) => `/brands/${b.slug}`),
-    ...data.articles.map((a) => `/blog/${a.slug}`),
-    ...data.pages
+    ...products.map((p) => `/products/${p.slug}`),
+    ...brands.map((b) => `/brands/${b.slug}`),
+    ...articles.map((a) => `/blog/${a.slug}`),
+    ...pages
       .filter(
         (p) =>
           !["home", "about", "oem", "applications", "faq"].includes(p.slug),

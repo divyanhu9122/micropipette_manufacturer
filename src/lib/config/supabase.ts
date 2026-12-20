@@ -6,11 +6,29 @@ export interface SupabasePublicConfig {
 }
 
 export function getSupabasePublicConfig(): SupabasePublicConfig | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const publishableKey = (
+  return parsePublicConfig(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  )?.trim();
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+}
+
+// Only anonymous catalogue readers can see this fallback. Staff auth,
+// customer writes and the browser continue to require their own settings.
+export function getCatalogueConfig() {
+  const normal = getSupabasePublicConfig();
+  if (normal || process.env.VERCEL_ENV !== "preview") return normal;
+  const key = process.env.PREVIEW_CATALOGUE_PUBLISHABLE_KEY?.trim();
+  if (!key?.startsWith("sb_publishable_")) return null;
+  return parsePublicConfig(process.env.PREVIEW_CATALOGUE_URL, key);
+}
+
+function parsePublicConfig(
+  rawUrl?: string,
+  rawKey?: string,
+): SupabasePublicConfig | null {
+  const url = rawUrl?.trim();
+  const publishableKey = rawKey?.trim();
   if (
     !url ||
     !publishableKey ||

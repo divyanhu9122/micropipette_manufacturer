@@ -14,6 +14,7 @@ export interface SortOption {
 }
 
 export interface ProductListItem {
+  modelNumber?: string;
   imageUrl?: string;
   id: string;
   slug: string;
@@ -50,7 +51,7 @@ export const productFamilyRoutes: Partial<Record<ProductFamily, string>> = {
 };
 
 export const sortOptions: readonly SortOption[] = [
-  { value: "featured", label: "Sort: Featured" },
+  { value: "featured", label: "Catalogue order" },
   { value: "az", label: "Name A→Z" },
   { value: "za", label: "Name Z→A" },
 ];

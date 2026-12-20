@@ -21,9 +21,11 @@ export async function GET(request: NextRequest) {
         "UNAUTHENTICATED",
         "This endpoint is restricted.",
       );
-    return privateJson(
-      await deliverEnquiryNotifications(createPrivilegedSupabaseClient()),
+    const result = await deliverEnquiryNotifications(
+      createPrivilegedSupabaseClient(),
     );
+    // Schedulers and monitors must be able to detect unsuccessful batches.
+    return privateJson(result, result.failed ? 503 : 200);
   } catch (error) {
     return errorResponse(error, "notification processing");
   }

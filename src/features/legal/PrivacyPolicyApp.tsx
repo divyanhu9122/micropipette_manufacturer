@@ -1,7 +1,13 @@
 import Link from "next/link";
 import styles from "./Legal.module.css";
 
-export default function PrivacyPolicyApp() {
+export default function PrivacyPolicyApp({
+  name,
+  email,
+}: {
+  name: string;
+  email: string | null;
+}) {
   return (
     <div className={styles.legalPage}>
       {/* Compact Breadcrumb Hero */}
@@ -72,7 +78,7 @@ export default function PrivacyPolicyApp() {
             <article className={styles.legalContent}>
               <h2 id="overview">1. Overview & Scope</h2>
               <p>
-                MicropipetteManufacturer.com (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;)
+                {name} (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;)
                 operates as a global B2B laboratory equipment manufacturing and export platform for
                 our proprietary instrument brands—LABXE, SSCIENCES, and DANWER—as well as private label
                 OEM partners worldwide.
@@ -180,10 +186,12 @@ export default function PrivacyPolicyApp() {
               </p>
 
               <div className={styles.contactBox}>
-                <strong>MicropipetteManufacturer.com — Corporate Data Office</strong>
-                <p style={{ margin: "4px 0" }}>
-                  Email: privacy@micropipettemanufacturer.in
-                </p>
+                <strong>{name} — Corporate Data Office</strong>
+                {email && (
+                  <p style={{ margin: "4px 0" }}>
+                    Email: <a href={`mailto:${email}`}>{email}</a>
+                  </p>
+                )}
                 <p style={{ margin: "4px 0" }}>
                   Website Support:{" "}
                   <Link href="/contact" style={{ color: "var(--corporate-blue)", fontWeight: 700 }}>

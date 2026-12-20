@@ -35,12 +35,16 @@ export default function ObjectFields({
   label,
   value,
   group,
+  suggestions = [],
+  errorId,
   onChange,
 }: {
   id: string;
   label: string;
   value: string;
   group?: string;
+  suggestions?: readonly string[];
+  errorId?: string;
   onChange: (value: string) => void;
 }) {
   const [advanced, setAdvanced] = useState(false);
@@ -62,15 +66,51 @@ export default function ObjectFields({
   const complex = Object.values(object).some(
     (entry) => entry !== null && typeof entry === "object",
   );
-  const change = (key: string, entry: string) =>
-    onChange(JSON.stringify({ ...object, [key]: entry || null }, null, 2));
+  const change = (key: string, entry: string) => {
+    const previous = object[key];
+    let next: unknown = entry || null;
+    if (
+      typeof previous === "number" &&
+      entry.trim() &&
+      Number.isFinite(Number(entry))
+    )
+      next = Number(entry);
+    if (typeof previous === "boolean" && ["true", "false"].includes(entry))
+      next = entry === "true";
+    onChange(JSON.stringify({ ...object, [key]: next }, null, 2));
+  };
   return (
-    <div id={id} role="group" aria-label={label}>
+    <fieldset
+      id={id}
+      className={css.objectGroup}
+      aria-describedby={errorId}
+      aria-invalid={Boolean(errorId)}
+    >
+      <legend>{label}</legend>
       {!advanced && valid && !complex ? (
         <div className={css.objectFields}>
           {settingsMode && !fields.length && (
             <p>Choose a settings group first.</p>
           )}
+          {!settingsMode &&
+            suggestions
+              .filter(
+                (key) =>
+                  !Object.keys(object).some(
+                    (existing) =>
+                      existing.trim().toLowerCase() === key.toLowerCase(),
+                  ),
+              )
+              .map((key) => (
+                <button
+                  className="btn secondary"
+                  type="button"
+                  key={key}
+                  onClick={() => change(key, "")}
+                >
+                  Add {key}
+                </button>
+              ))}
           {fields.map((field, index) => (
             <div key={field.key}>
               <label htmlFor={`${id}-entry-${index}`}>{field.label}</label>
@@ -84,8 +124,8 @@ export default function ObjectFields({
               />
               {!settingsMode && (
                 <button
-                  type="button"
                   className="btn secondary"
+                  type="button"
                   onClick={() => {
                     const next = { ...object };
                     delete next[field.key];
@@ -107,8 +147,8 @@ export default function ObjectFields({
                 onChange={(event) => setNewKey(event.target.value)}
               />
               <button
-                type="button"
                 className="btn secondary"
+                type="button"
                 disabled={
                   !newKey.trim() || Object.hasOwn(object, newKey.trim())
                 }
@@ -145,6 +185,6 @@ export default function ObjectFields({
       >
         {advanced ? "Use named fields" : "Edit advanced JSON"}
       </button>
-    </div>
+    </fieldset>
   );
 }

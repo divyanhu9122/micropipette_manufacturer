@@ -36,8 +36,8 @@ before(async () => {
   await db.exec(`
     insert into public.brands(slug,name,is_active) values('published-brand','Published Brand',true),('draft-brand','Draft Brand',false);
     insert into public.categories(slug,name,is_active) values('published-category','Published Category',true);
-    insert into public.products(slug,title,brand_id,category_id,is_active)
-      select 'published-product','Published Product',b.id,c.id,true from public.brands b,public.categories c where b.slug='published-brand';
+    insert into public.products(slug,title,brand_id,category_id,is_active,short_description)
+      select 'published-product','Published Product',b.id,c.id,true,'Approved fixture summary' from public.brands b,public.categories c where b.slug='published-brand';
     insert into public.products(slug,title,brand_id,category_id,is_active)
       select 'draft-product','Draft Product',b.id,c.id,false from public.brands b,public.categories c where b.slug='published-brand';
     insert into public.enquiries(enquiry_id,name,email,message,enquiry_type) values('ENQ-fixture','Fixture Buyer','buyer@example.test','A test enquiry','product');
@@ -465,5 +465,122 @@ test("brand logo policies correlate the object name and never expose unrelated d
       ),
       0,
     ),
+  );
+});
+
+test("publication validates the summary and published references without blocking draft saves", async () => {
+  await denied(
+    "admin",
+    "update public.products set is_active=true where slug='draft-product'",
+  );
+  await denied(
+    "admin",
+    "update public.products set is_active=true, short_description='Approved', brand_id=(select id from public.brands where slug='draft-brand') where slug='draft-product'",
+  );
+  await denied(
+    "admin",
+    "update public.products set slug='moved-product' where slug='published-product'",
+  );
+  await denied(
+    "admin",
+    "insert into public.products(slug,title,brand_id,category_id) select 'micropipettes','Reserved',brand_id,category_id from public.products limit 1",
+  );
+  await actor("admin", async (tx) => {
+    const result = await tx.query(
+      "update public.products set short_description='Approved',is_active=true where slug='draft-product' returning is_active",
+    );
+    assert.equal(result.rows[0]?.is_active, true);
+    await tx.exec(
+      "update public.products set is_active=false where slug='draft-product'",
+    );
+  });
+});
+test("dashboard totals require an MFA-verified administrator", async () => {
+  await denied("anon", "select * from public.staff_catalogue_counts()");
+  for (const role of ["sales", "editor"]) {
+    assert.equal(
+      (
+        await actor(role, (tx) =>
+          tx.query("select * from public.staff_catalogue_counts()"),
+        )
+      ).rows.length,
+      0,
+    );
+  }
+  assert.equal(
+    (
+      await actor(
+        "admin",
+        (tx) => tx.query("select * from public.staff_catalogue_counts()"),
+        "aal1",
+      )
+    ).rows.length,
+    0,
+  );
+  const result = await actor("admin", (tx) =>
+    tx.query("select * from public.staff_catalogue_counts()"),
+  );
+  assert.equal(result.rows.length, 6);
+  assert.equal(
+    Number(result.rows.find((row) => row.section === "products").published),
+    1,
+  );
+});
+
+test("a fresh Supabase database can omit the hosted RLS event helper", async () => {
+  const fresh = await PGlite.create();
+  try {
+    await fresh.exec(
+      await readFile(
+        new URL("./fixtures/supabase.sql", import.meta.url),
+        "utf8",
+      ),
+    );
+    await fresh.exec("drop function public.rls_auto_enable()");
+    await fresh.exec(
+      await readFile(
+        new URL(
+          "../supabase/migrations/20261123190523_catalogue_backend.sql",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const result = await fresh.query(
+      "select relrowsecurity from pg_class where oid='public.products'::regclass",
+    );
+    assert.equal(result.rows[0].relrowsecurity, true);
+    const installed = await db.query(
+      "select has_function_privilege('anon', 'public.rls_auto_enable()', 'execute') as allowed",
+    );
+    assert.equal(installed.rows[0].allowed, false);
+  } finally {
+    await fresh.close();
+  }
+});
+
+test("notification monitoring is limited to administrators with MFA", async () => {
+  for (const role of ["anon", "outsider", "sales", "editor"]) {
+    await denied(role, "select * from public.staff_notification_status()");
+  }
+  await denied(
+    "admin",
+    "select * from public.staff_notification_status()",
+    "aal1",
+  );
+  const result = await actor("admin", (tx) =>
+    tx.query("select * from public.staff_notification_status()"),
+  );
+  assert.deepEqual(Object.keys(result.rows[0]).sort(), [
+    "accepted",
+    "exhausted",
+    "oldest_pending_at",
+    "pending",
+  ]);
+  assert.equal(
+    Number(result.rows[0].pending) +
+      Number(result.rows[0].exhausted) +
+      Number(result.rows[0].accepted),
+    1,
   );
 });

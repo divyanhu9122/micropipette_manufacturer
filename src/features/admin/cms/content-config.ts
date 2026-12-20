@@ -81,6 +81,7 @@ export const CONTENT_DEFINITIONS: Record<ContentEntity, ContentDefinition> = {
       {
         key: "short_description",
         label: "Short overview",
+        hint: "Shown on cards, product details and quote pages. Required to publish.",
         type: "textarea",
         nullable: true,
       },
@@ -121,10 +122,17 @@ export const CONTENT_DEFINITIONS: Record<ContentEntity, ContentDefinition> = {
         options: ["µL", "uL", "mL"],
         default: "µL",
       },
-      { key: "channels", label: "Channels", type: "number", default: 1 },
+      {
+        key: "channels",
+        label: "Channels",
+        type: "number",
+        default: 0,
+        hint: "Use 0 when the channel count is unknown.",
+      },
       {
         key: "is_autoclavable",
-        label: "Autoclavable",
+        label: "Confirmed autoclavable",
+        hint: "Select only when confirmed. Use the autoclave details for partial compatibility or an explicit exclusion.",
         type: "checkbox",
         default: false,
       },
@@ -153,6 +161,7 @@ export const CONTENT_DEFINITIONS: Record<ContentEntity, ContentDefinition> = {
       {
         key: "datasheet_url",
         label: "Datasheet",
+        hint: "Shown under Downloads on this product. A Resources listing is managed separately.",
         upload: "documents",
         nullable: true,
       },
@@ -233,7 +242,7 @@ export const CONTENT_DEFINITIONS: Record<ContentEntity, ContentDefinition> = {
       { key: "excerpt", label: "Summary", type: "textarea", nullable: true },
       {
         key: "content",
-        label: "Article — separate paragraphs with a blank line",
+        label: "Article body",
         type: "textarea",
         nullable: true,
       },

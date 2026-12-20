@@ -75,12 +75,21 @@ export async function deliverEnquiryNotifications(
     } catch {
       /* Provider details can contain private content; do not log them. */
     }
-    const { error } = await client.rpc("finish_enquiry_notification", {
-      p_job_id: job.job_id,
-      p_succeeded: succeeded,
-    });
-    if (succeeded && !error) sent++;
-    else failed++;
+    // A transport failure while recording one result must not abandon the batch.
+    try {
+      const { error } = await client.rpc("finish_enquiry_notification", {
+        p_job_id: job.job_id,
+        p_succeeded: succeeded,
+      });
+      if (succeeded && !error) sent++;
+      else failed++;
+    } catch {
+      failed++;
+    }
   }
+  if (failed)
+    console.error(
+      "[Notifications] Batch contains failed or unconfirmed attempts",
+    );
   return { configured: true, sent, failed };
 }

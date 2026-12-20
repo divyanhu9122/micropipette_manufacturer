@@ -1,50 +1,36 @@
-import { getPublicContent } from "@/lib/cms/public";
+import {
+  getFeaturedCatalogue,
+  getCategories,
+  getBrands,
+  getPublishedPage,
+} from "@/lib/cms/public";
 import ManagedPage from "@/components/layout/ManagedPage";
 import { productListItem } from "@/lib/cms/presentation";
-import type { Metadata } from "next";
+import { managedPageMetadata } from "@/lib/cms/page-metadata";
 import HomePageApp from "@/features/home/HomePageApp";
 
-const defaultMetadata: Metadata = {
-  title:
-    "Micropipette Manufacturer — Precision Liquid Handling & OEM Solutions | LABXE · SSCIENCES · DANWER",
-  description:
-    "Central B2B platform for precision micropipettes, multichannel pipettes, laboratory plasticware, and custom OEM manufacturing across LABXE, SSCIENCES, and DANWER brands.",
-  alternates: {
-    canonical: "/",
-  },
-};
-
-export const revalidate = 60;
-export async function generateMetadata() {
-  const managed = (await getPublicContent()).pages.find(
-    (page) => page.slug === "home",
-  );
-  return {
-    ...defaultMetadata,
+export const revalidate = 300;
+export function generateMetadata() {
+  return managedPageMetadata("home", "/", {
     title:
-      managed?.meta_title ||
-      managed?.title ||
-      (typeof defaultMetadata.title === "string"
-        ? defaultMetadata.title.split("|")[0].trim()
-        : defaultMetadata.title),
+      "Micropipette Manufacturer — Precision Liquid Handling & OEM Solutions",
     description:
-      managed?.meta_description ||
-      managed?.description ||
-      defaultMetadata.description,
-    alternates: { canonical: "/" },
-  };
+      "Central B2B platform for precision micropipettes, multichannel pipettes, laboratory plasticware, and custom OEM manufacturing across LABXE, SSCIENCES, and DANWER brands.",
+  });
 }
 export default async function Home() {
-  const content = await getPublicContent();
-  const managed = content.pages.find((page) => page.slug === "home");
+  const managed = await getPublishedPage("home");
   if (managed) return <ManagedPage page={managed} />;
+  const [categories, brands, products] = await Promise.all([
+    getCategories(),
+    getBrands(),
+    getFeaturedCatalogue(),
+  ]);
   return (
     <HomePageApp
-      categories={content.categories}
-      brands={content.brands}
-      products={content.products
-        .filter((product) => product.is_featured)
-        .map(productListItem)}
+      categories={categories}
+      brands={brands}
+      products={products.map((p) => productListItem(p, categories))}
     />
   );
 }

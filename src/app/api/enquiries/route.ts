@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { createPrivilegedSupabaseClient } from "@/lib/cms/admin";
 import { persistEnquiry } from "@/lib/enquiries/persistence";
 import { deliverEnquiryNotifications } from "@/lib/enquiries/notifications";
@@ -9,6 +9,8 @@ import { enforceEnquiryRateLimit } from "@/lib/http/rate-limit";
 import { assertSameOrigin, readJsonObject } from "@/lib/http/request";
 import { errorResponse, privateJson } from "@/lib/http/responses";
 import { validateEnquiryPayload } from "@/lib/validation/enquiry";
+
+export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   try {
@@ -48,11 +50,23 @@ export async function POST(request: NextRequest) {
       ip,
       idempotencyKey,
     );
-    // A delivery failure never changes a successfully stored enquiry into an error.
+    // The database transaction already queued the alert before acknowledging receipt.
+    // Next keeps this work alive after the response. Cron recovers interrupted work.
     try {
-      await deliverEnquiryNotifications(client, enquiryId);
+      after(async () => {
+        try {
+          await deliverEnquiryNotifications(client, enquiryId);
+        } catch {
+          console.error(
+            "[Notifications] Delivery deferred to the durable queue",
+          );
+        }
+      });
     } catch {
-      console.error("[Notifications] Delivery deferred to the durable queue");
+      // Even if the host cannot schedule background work, the saved receipt is valid.
+      console.error(
+        "[Notifications] Background scheduling unavailable; queued for retry",
+      );
     }
     return privateJson(
       {

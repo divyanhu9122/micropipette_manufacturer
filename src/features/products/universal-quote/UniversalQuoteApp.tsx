@@ -13,6 +13,7 @@ import {
 const PRODUCT_BATCH = 6;
 
 export interface ProductOption {
+  model?: string;
   id: string;
   name: string;
   category: string;
@@ -106,6 +107,7 @@ export default function UniversalQuoteApp({
     const matchesSearch =
       !productSearch ||
       p.name.toLowerCase().includes(productSearch.toLowerCase()) ||
+      p.model?.toLowerCase().includes(productSearch.toLowerCase()) ||
       p.category.toLowerCase().includes(productSearch.toLowerCase());
     return matchesCategory && matchesSearch;
   });

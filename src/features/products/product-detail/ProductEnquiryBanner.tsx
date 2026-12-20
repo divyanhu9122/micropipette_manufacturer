@@ -23,14 +23,14 @@ export default function ProductEnquiryBanner({
       {slug ? (
         <Link
           href={`/products/${slug}/request-quote`}
-          className={styles.actionBtnPrimary}
+          className={`btn primary ${styles.actionBtnPrimary}`}
         >
           Request Quote →
         </Link>
       ) : (
         <button
           type="button"
-          className={styles.actionBtnPrimary}
+          className={`btn primary ${styles.actionBtnPrimary}`}
           onClick={onOpenQuote}
         >
           Request Quote →

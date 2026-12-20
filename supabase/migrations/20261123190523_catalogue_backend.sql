@@ -315,6 +315,12 @@ create policy cms_media_public_read on storage.objects for select to anon using 
   ))
 );
 
--- Existing event trigger is retained; direct API execution is unnecessary.
-revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+-- Some hosted projects install this event-trigger helper. A fresh local stack can omit it.
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end;
+$$;
 commit;

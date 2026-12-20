@@ -14,7 +14,7 @@
     "content:import-drafts": "node --import tsx scripts/import-prototype.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --conditions=react-server --import tsx --test tests/backend.test.ts tests/config.test.mjs tests/database.test.mjs tests/workflows.test.ts && npm run test:ui",
+    "test": "node --conditions=react-server --import tsx --test tests/backend.test.ts tests/config.test.mjs tests/database.test.mjs tests/workflows.test.ts tests/notifications.test.ts && npm run test:ui",
     "test:integration": "node scripts/test-integration.mjs",
     "test:smoke": "node tests/smoke.mjs",
     "test:ui": "node --require ./tests/ui-setup.cjs --import tsx --test tests/ui.test.tsx"
@@ -22,14 +22,21 @@
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm-table": "2.0.1",
+    "mdast-util-mdx-jsx": "3.2.2",
+    "micromark-extension-gfm-table": "2.1.2",
+    "micromark-extension-mdx-jsx": "3.0.2",
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0",
     "@next/env": "16.4.6",
+    "@types/mdast": "4.0.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

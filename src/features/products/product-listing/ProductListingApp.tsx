@@ -1,501 +1,240 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import styles from "./ProductListing.module.css";
 import ProductToolbar from "./ProductToolbar";
 import ProductFilters from "./ProductFilters";
 import ProductGrid from "./ProductGrid";
 import ProductPagination from "./ProductPagination";
-import {
-  type ProductListItem,
-  type ProductBrand,
-  type ProductFamily,
-  type SortValue,
-} from "./product-listing.data";
+import type { ProductListItem, SortValue } from "./product-listing.data";
 
-const FILTERS_ID = "productFilters";
-const ITEMS_PER_PAGE = 6;
+const perPage = 6;
+const filterKeys = [
+  "q",
+  "search",
+  "category",
+  "brand",
+  "channel",
+  "volume",
+  "sort",
+  "page",
+];
+function subscribe(change: () => void) {
+  window.addEventListener("popstate", change);
+  window.addEventListener("catalogue-change", change);
+  return () => {
+    window.removeEventListener("popstate", change);
+    window.removeEventListener("catalogue-change", change);
+  };
+}
+const browserQuery = () => window.location.search.slice(1);
 
-function ProductListingContent({
+export default function ProductListingApp({
   products,
+  initialQuery = "",
 }: {
   products: readonly ProductListItem[];
+  initialQuery?: string;
 }) {
-  const productListItems = products;
-  const productFamilies = Array.from(
-    new Set(products.map((item) => item.family)),
+  const search = useSyncExternalStore(
+    subscribe,
+    browserQuery,
+    () => initialQuery,
   );
-  const productBrands = Array.from(
-    new Set(products.map((item) => item.brandLabel)),
-  );
-  const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category");
-  const initialBrand = searchParams.get("brand");
-  const initialSearch =
-    searchParams.get("q") || searchParams.get("search") || "";
-
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const [sortValue, setSortValue] = useState<SortValue>("featured");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
-
-  const [selectedFamilies, setSelectedFamilies] = useState<ProductFamily[]>(
-    () => {
-      if (
-        initialCategory &&
-        productFamilies.includes(initialCategory as ProductFamily)
-      ) {
-        return [initialCategory as ProductFamily];
-      }
-      return [];
-    },
-  );
-
-  const [selectedBrands, setSelectedBrands] = useState<ProductBrand[]>(() => {
-    if (initialBrand && productBrands.includes(initialBrand as ProductBrand)) {
-      return [initialBrand as ProductBrand];
-    }
-    return [];
-  });
-
-  const [selectedChannels, setSelectedChannels] = useState<string[]>([]);
-  const [selectedVolumeRanges, setSelectedVolumeRanges] = useState<string[]>(
-    [],
-  );
-
-  const resultsHeadRef = useRef<HTMLHeadingElement>(null);
-
-  // Responsive filter panel listener
+  const params = useMemo(() => new URLSearchParams(search), [search]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 861px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setIsFiltersOpen(false);
+    const close = () => {
+      if (desktop.matches) setFiltersOpen(false);
     };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
   }, []);
-
-  // Counts across the dataset
-  const familyCounts = Object.fromEntries(
-    productFamilies.map((family) => [
-      family,
-      products.filter((item) => item.family === family).length,
-    ]),
-  );
-
-  const brandCounts = Object.fromEntries(
-    productBrands.map((brand) => [
-      brand,
-      products.filter((item) => item.brandLabel === brand).length,
-    ]),
-  );
-
-  const handleToggleFamily = (family: ProductFamily) => {
-    setSelectedFamilies((prev) =>
-      prev.includes(family)
-        ? prev.filter((f) => f !== family)
-        : [...prev, family],
+  const facets = useMemo(() => {
+    const families: Record<string, number> = Object.create(null);
+    const brands: Record<string, number> = Object.create(null);
+    const volumes = new Set<string>();
+    for (const p of products) {
+      families[p.family] = (families[p.family] || 0) + 1;
+      if (p.brandLabel) brands[p.brandLabel] = (brands[p.brandLabel] || 0) + 1;
+      if (p.volumeRange && p.volumeRange !== "Not specified")
+        volumes.add(p.volumeRange);
+    }
+    return { families, brands, volumes: [...volumes] };
+  }, [products]);
+  const families = params.getAll("category"),
+    brands = params.getAll("brand"),
+    channels = params.getAll("channel"),
+    volumes = params.getAll("volume");
+  const query = params.get("q") || params.get("search") || "";
+  const sort = params.get("sort");
+  const sortValue: SortValue =
+    sort === "az" || sort === "za" ? sort : "featured";
+  const filtered = useMemo(() => {
+    const queryText = query.trim().toLowerCase();
+    const includes = (key: string, value: string | undefined) =>
+      !params.has(key) || params.getAll(key).includes(value || "");
+    const items = products.filter(
+      (p) =>
+        includes("category", p.family) &&
+        includes("brand", p.brandLabel) &&
+        includes("channel", p.channelType) &&
+        includes("volume", p.volumeRange) &&
+        (!queryText ||
+          [
+            p.title,
+            p.modelNumber,
+            p.description,
+            p.brandLabel,
+            p.family,
+            ...p.specs,
+          ].some((v) => v?.toLowerCase().includes(queryText))),
     );
-    setCurrentPage(1);
-  };
-
-  const handleToggleBrand = (brand: ProductBrand) => {
-    setSelectedBrands((prev) =>
-      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand],
-    );
-    setCurrentPage(1);
-  };
-
-  const handleToggleChannel = (channel: string) => {
-    setSelectedChannels((prev) =>
-      prev.includes(channel)
-        ? prev.filter((c) => c !== channel)
-        : [...prev, channel],
-    );
-    setCurrentPage(1);
-  };
-
-  const handleToggleVolumeRange = (vr: string) => {
-    setSelectedVolumeRanges((prev) =>
-      prev.includes(vr) ? prev.filter((v) => v !== vr) : [...prev, vr],
-    );
-    setCurrentPage(1);
-  };
-
-  const handleClearAll = () => {
-    setSelectedFamilies([]);
-    setSelectedBrands([]);
-    setSelectedChannels([]);
-    setSelectedVolumeRanges([]);
-    setSearchQuery("");
-    setCurrentPage(1);
-  };
-
-  const activeFilterCount =
-    selectedFamilies.length +
-    selectedBrands.length +
-    selectedChannels.length +
-    selectedVolumeRanges.length +
-    (searchQuery.trim() ? 1 : 0);
-
-  // Filtered & Sorted products
-  const filteredProducts = useMemo(() => {
-    let list = [...productListItems];
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q) ||
-          p.brandLabel.toLowerCase().includes(q) ||
-          p.family.toLowerCase().includes(q) ||
-          p.specs.some((s) => s.toLowerCase().includes(q)),
+    if (sortValue !== "featured")
+      items.sort((a, b) =>
+        sortValue === "az"
+          ? a.title.localeCompare(b.title)
+          : b.title.localeCompare(a.title),
       );
-    }
-
-    if (selectedFamilies.length > 0) {
-      list = list.filter((p) => selectedFamilies.includes(p.family));
-    }
-
-    if (selectedBrands.length > 0) {
-      list = list.filter((p) => selectedBrands.includes(p.brandLabel));
-    }
-
-    if (selectedChannels.length > 0) {
-      list = list.filter(
-        (p) => p.channelType && selectedChannels.includes(p.channelType),
-      );
-    }
-
-    if (selectedVolumeRanges.length > 0) {
-      list = list.filter((p) => {
-        if (!p.volumeRange) return false;
-        return selectedVolumeRanges.includes(p.volumeRange);
+    return items;
+  }, [params, products, query, sortValue]);
+  const pages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const requested = Number(params.get("page"));
+  const page = Math.min(
+    pages,
+    Math.max(1, Number.isSafeInteger(requested) ? requested : 1),
+  );
+  function update(
+    change: (next: URLSearchParams) => void,
+    mode: "filter" | "page" | "search" = "filter",
+  ) {
+    const url = new URL(window.location.href);
+    if (mode !== "page") url.searchParams.delete("page");
+    change(url.searchParams);
+    if (url.href === window.location.href) return;
+    if (mode === "search") window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+    window.dispatchEvent(new Event("catalogue-change"));
+    if (mode === "page")
+      requestAnimationFrame(() => {
+        heading.current?.focus({ preventScroll: true });
+        heading.current?.scrollIntoView({ block: "start" });
       });
-    }
-
-    if (sortValue === "az") {
-      list.sort((a, b) => a.title.localeCompare(b.title));
-    } else if (sortValue === "za") {
-      list.sort((a, b) => b.title.localeCompare(a.title));
-    }
-
-    return list;
-  }, [
-    productListItems,
-    searchQuery,
-    selectedFamilies,
-    selectedBrands,
-    selectedChannels,
-    selectedVolumeRanges,
-    sortValue,
-  ]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredProducts.length / ITEMS_PER_PAGE),
-  );
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredProducts, currentPage]);
-
-  const handlePageChange = (page: number) => {
-    const nextPage = Math.max(1, Math.min(page, totalPages));
-    setCurrentPage(nextPage);
-    requestAnimationFrame(() => {
-      resultsHeadRef.current?.focus({ preventScroll: true });
-      resultsHeadRef.current?.scrollIntoView({ block: "start" });
+  }
+  const toggle = (key: string, value: string) =>
+    update((next) => {
+      if (next.getAll(key).includes(value)) next.delete(key, value);
+      else next.append(key, value);
     });
-  };
-
+  const clear = () =>
+    update((next) => filterKeys.forEach((key) => next.delete(key)));
+  const count =
+    families.length +
+    brands.length +
+    channels.length +
+    volumes.length +
+    Number(Boolean(query));
   return (
     <>
       <ProductToolbar
-        filtersId={FILTERS_ID}
-        isFiltersOpen={isFiltersOpen}
-        onToggleFilters={() => setIsFiltersOpen((open) => !open)}
+        filtersId="productFilters"
+        isFiltersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen(!filtersOpen)}
         sortValue={sortValue}
-        onSortChange={(val) => {
-          setSortValue(val);
-          setCurrentPage(1);
-        }}
-        searchQuery={searchQuery}
-        onSearchChange={(val) => {
-          setSearchQuery(val);
-          setCurrentPage(1);
-        }}
+        onSortChange={(v) =>
+          update((next) =>
+            v === "featured" ? next.delete("sort") : next.set("sort", v),
+          )
+        }
+        searchQuery={query}
+        onSearchChange={(v) =>
+          update((next) => {
+            next.delete("search");
+            if (v) next.set("q", v);
+            else next.delete("q");
+          }, "search")
+        }
       />
-
       <div className={styles.layout}>
         <ProductFilters
-          id={FILTERS_ID}
-          isOpen={isFiltersOpen}
-          selectedFamilies={selectedFamilies}
-          onToggleFamily={handleToggleFamily}
-          selectedBrands={selectedBrands}
-          onToggleBrand={handleToggleBrand}
-          selectedChannels={selectedChannels}
-          onToggleChannel={handleToggleChannel}
-          selectedVolumeRanges={selectedVolumeRanges}
-          onToggleVolumeRange={handleToggleVolumeRange}
-          onClearAll={handleClearAll}
-          activeFilterCount={activeFilterCount}
-          familyCounts={familyCounts}
-          brandCounts={brandCounts}
-          volumeOptions={Array.from(
-            new Set(
-              products
-                .map((item) => item.volumeRange)
-                .filter((range): range is string =>
-                  Boolean(range && range !== "Not specified"),
-                ),
-            ),
-          )}
+          id="productFilters"
+          isOpen={filtersOpen}
+          selectedFamilies={families}
+          selectedBrands={brands}
+          selectedChannels={channels}
+          selectedVolumeRanges={volumes}
+          onToggleFamily={(v) => toggle("category", v)}
+          onToggleBrand={(v) => toggle("brand", v)}
+          onToggleChannel={(v) => toggle("channel", v)}
+          onToggleVolumeRange={(v) => toggle("volume", v)}
+          onClearAll={clear}
+          activeFilterCount={count}
+          familyCounts={facets.families}
+          brandCounts={facets.brands}
+          volumeOptions={facets.volumes}
+          hasChannels={products.some((p) => p.channelType)}
         />
-
         <section className={styles.resultsBlock} aria-labelledby="resultTitle">
           <div className={styles.resultsHead}>
-            <h2 id="resultTitle" ref={resultsHeadRef} tabIndex={-1}>
+            <h2 ref={heading} id="resultTitle" tabIndex={-1}>
               Available Products
             </h2>
-            <span>
-              Showing {filteredProducts.length}{" "}
-              {filteredProducts.length === 1 ? "Product" : "Products"}
+            <span aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? "product" : "products"}
             </span>
-          </div>
-
-          {activeFilterCount > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 8,
-                margin: "8px 0 16px",
-              }}
-            >
-              {selectedFamilies.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => handleToggleFamily(f)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "4px 10px",
-                    background: "#eef5ff",
-                    border: "1px solid #c8dcf5",
-                    borderRadius: 999,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "#082f68",
-                    cursor: "pointer",
-                  }}
-                >
-                  Category: {f} ×
-                </button>
-              ))}
-              {selectedBrands.map((b) => (
-                <button
-                  key={b}
-                  type="button"
-                  onClick={() => handleToggleBrand(b)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "4px 10px",
-                    background: "#fff2ee",
-                    border: "1px solid #ffd4c9",
-                    borderRadius: 999,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "#c23013",
-                    cursor: "pointer",
-                  }}
-                >
-                  Brand: {b} ×
-                </button>
-              ))}
-              {selectedChannels.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => handleToggleChannel(c)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "4px 10px",
-                    background: "#f0f4f8",
-                    border: "1px solid #d4e0eb",
-                    borderRadius: 999,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "#334e68",
-                    cursor: "pointer",
-                  }}
-                >
-                  {c} ×
-                </button>
-              ))}
-              {selectedVolumeRanges.map((vr) => (
-                <button
-                  key={vr}
-                  type="button"
-                  onClick={() => handleToggleVolumeRange(vr)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "4px 10px",
-                    background: "#f0f4f8",
-                    border: "1px solid #d4e0eb",
-                    borderRadius: 999,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "#334e68",
-                    cursor: "pointer",
-                  }}
-                >
-                  Volume: {vr} ×
-                </button>
-              ))}
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "4px 10px",
-                    background: "#f0f4f8",
-                    border: "1px solid #d4e0eb",
-                    borderRadius: 999,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: "#334e68",
-                    cursor: "pointer",
-                  }}
-                >
-                  Search: &ldquo;{searchQuery}&rdquo; ×
-                </button>
-              )}
+            {count > 0 && (
               <button
                 type="button"
-                onClick={handleClearAll}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "#d72d2d",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  textDecoration: "underline",
-                  padding: "4px 8px",
-                }}
+                className="btn secondary small"
+                onClick={clear}
               >
-                Clear all filters
+                Clear filters ({count})
               </button>
-            </div>
-          )}
-
-          {filteredProducts.length === 0 ? (
-            <div
-              style={{
-                background: "linear-gradient(180deg, #f8fbff 0%, #ebf4ff 100%)",
-                border: "1px solid #d6e3f2",
-                borderRadius: "18px",
-                padding: "48px 24px",
-                textAlign: "center",
-                margin: "24px 0",
-              }}
-            >
-              <h3
-                style={{
-                  fontSize: "20px",
-                  color: "var(--midnight-navy, #051f44)",
-                  marginBottom: "8px",
-                }}
-              >
+            )}
+          </div>
+          {filtered.length ? (
+            <>
+              <ProductGrid
+                products={filtered.slice((page - 1) * perPage, page * perPage)}
+              />
+              {pages > 1 && (
+                <ProductPagination
+                  currentPage={page}
+                  totalPages={pages}
+                  onPageChange={(n) =>
+                    update((next) => next.set("page", String(n)), "page")
+                  }
+                />
+              )}
+            </>
+          ) : (
+            <div className={styles.emptyResults}>
+              <h3>
                 {products.length
                   ? "No products match your filters"
                   : "Tell us what you need"}
               </h3>
-              <p
-                style={{
-                  color: "#62758d",
-                  fontSize: "14px",
-                  maxWidth: "480px",
-                  margin: "0 auto 20px",
-                }}
-              >
+              <p>
                 {products.length
-                  ? "Try another search or clear your category and brand filters."
+                  ? "Try another search or clear the filters."
                   : "Our catalogue is being updated. Send your product requirements, volume range and quantity for assistance."}
               </p>
               <Link href="/request-quote" className="btn primary">
                 Request product information
               </Link>
-              {products.length > 0 && (
-                <button
-                  type="button"
-                  className="btn secondary"
-                  onClick={handleClearAll}
-                  style={{ display: "inline-flex", margin: "0 auto" }}
-                >
-                  Reset All Filters
-                </button>
-              )}
             </div>
-          ) : (
-            <>
-              <ProductGrid products={paginatedProducts} />
-              {totalPages > 1 && (
-                <ProductPagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={handlePageChange}
-                />
-              )}
-            </>
           )}
         </section>
       </div>
     </>
-  );
-}
-
-function ProductListingWrapper({
-  products,
-}: {
-  products: readonly ProductListItem[];
-}) {
-  const searchParams = useSearchParams();
-  return (
-    <ProductListingContent key={searchParams.toString()} products={products} />
-  );
-}
-
-export default function ProductListingApp({
-  products,
-}: {
-  products: readonly ProductListItem[];
-}) {
-  return (
-    <Suspense
-      fallback={
-        <div style={{ padding: "40px", textAlign: "center" }}>
-          Loading products...
-        </div>
-      }
-    >
-      <ProductListingWrapper products={products} />
-    </Suspense>
   );
 }

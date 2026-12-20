@@ -6,8 +6,8 @@
 .app {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: var(--sidebar, 276px) minmax(0, 1fr);
-  background: var(--bg-light, #f5f9fe);
+  grid-template-columns: var(--sidebar, 248px) minmax(0, 1fr);
+  background: #f4f6f9;
   color: var(--midnight-navy, #051f44);
   font-family:
     var(--font-inter),
@@ -18,7 +18,7 @@
 
 /* Sidebar */
 .sidebar {
-  height: 100vh;
+  height: 100dvh;
   position: sticky;
   top: 0;
   background: var(--midnight-navy, #051f44);
@@ -39,38 +39,12 @@
 }
 
 .brandLogo {
-  width: 44px;
-  height: 40px;
-  border-radius: 9px;
-  background: #fff;
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  overflow: hidden;
-  flex-shrink: 0;
+  width: min(100%, 196px);
+  height: 48px;
+  object-fit: contain;
 }
-
-.brandCopy {
-  min-width: 0;
-}
-
-.brandCopy strong {
-  display: block;
-  color: #fff;
-  font-family: var(--font-manrope), "Manrope", sans-serif;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.brandCopy span {
-  display: block;
-  margin-top: 3px;
-  color: #91abc8;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+.nav + .nav {
+  margin-top: 12px;
 }
 
 .sideScroll {
@@ -81,7 +55,7 @@
 
 .navLabel {
   padding: 10px 10px 6px;
-  color: #7793b2;
+  color: #a1b7d0;
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
@@ -90,7 +64,7 @@
 
 .nav {
   display: grid;
-  gap: 3px;
+  gap: 6px;
 }
 
 .navBtn {
@@ -169,16 +143,14 @@
   height: clamp(64px, 10vw, 76px);
   position: sticky;
   top: 0;
-  z-index: 40;
-  background: rgba(251, 253, 255, 0.96);
+  z-index: var(--layer-sticky);
+  background: #fff;
   border-bottom: 1px solid var(--border-light, #d9e5f2);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 0 28px;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 
 .topbarLeft {
@@ -248,7 +220,7 @@
   align-items: center;
   gap: 10px;
   padding-left: 14px;
-  border-left: 1px solid var(--border-light, #d9e5f2);
+  min-width: 0;
 }
 
 .avatar {
@@ -269,23 +241,24 @@
 }
 .profileInfo strong {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
   display: block;
   font-size: 12px;
   color: var(--midnight-navy, #051f44);
 }
 
 .profileInfo span {
+  text-transform: capitalize;
   display: block;
   color: #62758d;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .workspace {
   container-type: inline-size;
   padding: 26px 28px 40px;
-  max-width: 1600px;
+  max-width: 1440px;
   width: 100%;
   margin: 0 auto;
 }
@@ -434,9 +407,10 @@
 .pageHead {
   display: flex;
   justify-content: space-between;
-  gap: 24px;
-  align-items: flex-start;
-  margin-bottom: 22px;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 24px;
 }
 
 .eyebrow {
@@ -452,7 +426,7 @@
   text-wrap: balance;
   margin: 0;
   font-family: var(--font-manrope), "Manrope", sans-serif;
-  font-size: 28px;
+  font-size: clamp(24px, 2.4vw, 30px);
   font-weight: 800;
   color: var(--midnight-navy, #051f44);
   line-height: 1.15;
@@ -463,8 +437,8 @@
   margin: 6px 0 0;
   color: #62758d;
   max-width: 760px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .prototypeBanner {
@@ -485,7 +459,7 @@
 /* KPI Cards */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   margin-bottom: 22px;
 }
@@ -495,10 +469,25 @@
   border: 1px solid var(--border-light, #d9e5f2);
   border-radius: 14px;
   padding: 16px;
-  min-height: 124px;
-  box-shadow: 0 6px 18px rgba(5, 31, 68, 0.04);
+  min-height: 116px;
 }
 
+.kpi:hover,
+.kpi:focus-visible {
+  border-color: #7ba6d5;
+  background: #fafdff;
+}
+.kpi small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #4c6279;
+}
+.kpiLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
 .kpiTop {
   display: flex;
   justify-content: space-between;
@@ -506,9 +495,9 @@
 }
 
 .kpiLabel {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 750;
-  color: #62758d;
+  color: #4c6279;
 }
 
 .kpiIcon {
@@ -524,7 +513,8 @@
 }
 
 .kpiValue {
-  margin-top: 12px;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-manrope), "Manrope", sans-serif;
   font-size: 28px;
   font-weight: 800;
@@ -564,7 +554,7 @@
   background: #fff;
   border: 1px solid var(--border-light, #d9e5f2);
   border-radius: 14px;
-  box-shadow: 0 7px 22px rgba(5, 31, 68, 0.045);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -613,12 +603,10 @@
   padding: 10px 14px;
   background: #f7fafe;
   border-bottom: 1px solid var(--border-light, #d9e5f2);
-  color: #6c8199;
+  color: #52677f;
   text-align: left;
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -634,7 +622,7 @@
 }
 
 .dataTable tbody tr:hover {
-  background: #fbfdff;
+  background: #f4f7fb;
 }
 
 .primaryCell {
@@ -655,8 +643,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 24px;
-  padding: 3px 8px;
+  min-height: 26px;
+  padding: 4px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -684,7 +672,7 @@
 .statusInactive,
 .statusDraft {
   background: #f5f7fa;
-  color: #6d7c8e;
+  color: #526174;
   border-color: #dce3eb;
 }
 
@@ -802,7 +790,7 @@
   position: fixed;
   inset: 0;
   background: rgba(5, 31, 68, 0.48);
-  z-index: 90;
+  z-index: var(--layer-backdrop);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -868,7 +856,7 @@
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 20px;
 }
 
 .formGroup {
@@ -881,22 +869,38 @@
 }
 
 .formLabel {
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 650;
   color: var(--deep-navy-blue, #082f68);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .field {
+  display: block;
   width: 100%;
-  height: 38px;
-  padding: 8px 10px;
-  border: 1px solid #c5d7ea;
-  border-radius: 9px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #aebfd3;
+  border-radius: 8px;
   background: #fff;
-  font-size: 13px;
-  outline: none;
+  color: var(--midnight-navy);
+  font-size: 16px;
+  line-height: 1.5;
+}
+textarea.field {
+  height: auto;
+  min-height: 120px;
+  resize: vertical;
+}
+.field:disabled {
+  background: #f4f6f9;
+  color: #526174;
+}
+.field[aria-invalid="true"] {
+  border-color: #a32030;
+}
+.dataTable a:not(:global(.btn)) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .field:focus,
@@ -1614,6 +1618,8 @@
   }
 
   .sidebar {
+    z-index: var(--layer-drawer);
+    height: 100dvh;
     position: fixed;
     left: 0;
     top: 0;
@@ -1659,7 +1665,7 @@
   }
 
   .kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .formGrid {
@@ -1707,20 +1713,28 @@
   }
 }
 
+.navLayer {
+  display: contents;
+}
+.drawerClose {
+  align-self: flex-end;
+  min-height: 44px;
+  margin: 12px 12px 0;
+  background: transparent;
+  color: white;
+  padding: 10px 14px;
+  border: 1px solid #8fa8c4;
+  border-radius: 9px;
+  cursor: pointer;
+}
 .workspace {
-  min-width: 0;
+  min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-.app .field {
-  min-width: 0;
-  min-height: 44px;
-  max-width: 100%;
-  height: auto;
-  font-size: 16px;
+.field {
+  max-inline-size: 100%;
+  scroll-margin-block: 90px 20px;
 }
 .formGroup {
-  min-width: 0;
-}
-.app textarea.field {
-  min-height: 120px;
+  min-inline-size: 0;
 }

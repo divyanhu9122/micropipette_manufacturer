@@ -1,3 +1,4 @@
+import ArticleBody from "@/features/blog/ArticleBody";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -80,7 +81,9 @@ export default async function ContentPreview({
               style={{ padding: 20, marginTop: 16 }}
             >
               <h2>{field.label}</h2>
-              {field.upload ? (
+              {entity === "blog" && field.key === "content" ? (
+                <ArticleBody source={String(value)} preview />
+              ) : field.upload ? (
                 values.map((url: string) => {
                   const prefix = `/api/media/${field.upload}/`;
                   const href = url.startsWith(prefix)

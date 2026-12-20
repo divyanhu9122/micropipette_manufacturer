@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import Link from "next/link";
 import Carousel from "@/components/ui/carousel/Carousel";
 import type { Category, Brand } from "@/types/cms";
@@ -54,9 +54,8 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
               >
                 <div className="brand-tagline">{brand.tagline}</div>
                 {brand.logo_url && (
-                  <Image
-                    unoptimized
-                    loading="lazy"
+                  <CatalogueImage
+                    sizes="240px"
                     src={brand.logo_url}
                     width={240}
                     height={100}
@@ -104,9 +103,8 @@ export function CmsFeaturedProducts({
                 >
                   <div className={`${shared.media} ${featured.media}`}>
                     {product.imageUrl ? (
-                      <Image
-                        unoptimized
-                        loading="lazy"
+                      <CatalogueImage
+                        sizes="(max-width: 640px) 90vw, 320px"
                         src={product.imageUrl}
                         alt={product.title}
                         width={360}

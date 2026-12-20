@@ -20,6 +20,9 @@ export default function ProductEnquiryForm({
   product,
 }: ProductEnquiryFormProps) {
   const navigation = useSiteNavigation();
+  const productLabel = product.productCode
+    ? `${product.title} (Model ${product.productCode})`
+    : product.title;
   const preferredBrands = Array.from(
     new Set([
       product.brand,
@@ -27,7 +30,7 @@ export default function ProductEnquiryForm({
       "No preference",
     ]),
   ).filter(Boolean);
-  const [submitted, setSubmitted] = useState(false);
+  const [receipt, setReceipt] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
   const [formData, setFormData] = useState<{
@@ -71,7 +74,7 @@ export default function ProductEnquiryForm({
     setSubmitting(true);
     setSubmissionError("");
     try {
-      await submitEnquiry(
+      const reference = await submitEnquiry(
         {
           name: formData.contactPerson,
           company: formData.companyName,
@@ -81,7 +84,7 @@ export default function ProductEnquiryForm({
             : undefined,
           country: formData.country || "Not specified",
           type: "Product Quote",
-          product: `${product.title} (${product.productCode || product.slug})`,
+          product: productLabel,
           productSlug: product.slug,
           quantity: formData.quantity,
           message: [
@@ -91,7 +94,7 @@ export default function ProductEnquiryForm({
         },
         referenceFile,
       );
-      setSubmitted(true);
+      setReceipt(reference);
     } catch (cause) {
       setSubmissionError(
         cause instanceof Error
@@ -103,7 +106,7 @@ export default function ProductEnquiryForm({
     }
   };
 
-  if (submitted) {
+  if (receipt) {
     return (
       <section className={styles.rqFormCard}>
         <div className={styles.submittedCard}>
@@ -117,6 +120,9 @@ export default function ProductEnquiryForm({
             commercial sales team will review your specifications and respond
             shortly.
           </p>
+          <p>
+            Enquiry reference <strong>{receipt}</strong>
+          </p>
           <div
             style={{
               display: "flex",
@@ -128,7 +134,7 @@ export default function ProductEnquiryForm({
             <button
               type="button"
               className={styles.btnPrimary}
-              onClick={() => setSubmitted(false)}
+              onClick={() => setReceipt("")}
             >
               Submit Another Request
             </button>
@@ -271,7 +277,7 @@ export default function ProductEnquiryForm({
             <span>Selected Product</span>
             <input
               type="text"
-              value={`${product.title} (SKU: ${product.productCode})`}
+              value={productLabel}
               readOnly
             />
           </label>

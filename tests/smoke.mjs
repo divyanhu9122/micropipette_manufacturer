@@ -180,6 +180,12 @@ assert.equal(response.status, 401);
 assert.match(response.headers.get("cache-control"), /private.*no-store/);
 checks++;
 
+response = await fetch(base + "/api/health");
+// CI runs without a database, where the check must report unavailable.
+assert.ok([200, 503].includes(response.status));
+assert.match(response.headers.get("cache-control"), /private.*no-store/);
+checks++;
+
 response = await fetch(base + "/sitemap.xml");
 assert.equal(response.status, 200);
 const sitemap = await response.text();

@@ -14,28 +14,8 @@ export default async function Dashboard() {
     "resources",
     "enquiries",
   ];
-  const contentTables = tables.filter((table) => table !== "enquiries");
-  const [results, published, contact, audit] = await Promise.all([
-    Promise.all(
-      tables.map((table) =>
-        client.from(table).select("id", { count: "exact", head: true }),
-      ),
-    ),
-    Promise.all(
-      contentTables.map((table) =>
-        client
-          .from(table)
-          .select("id", { count: "exact", head: true })
-          .eq(
-            table === "blog_articles"
-              ? "is_published"
-              : table === "resources"
-                ? "is_public"
-                : "is_active",
-            true,
-          ),
-      ),
-    ),
+  const [counts, contact, audit, notifications] = await Promise.all([
+    client.rpc("staff_catalogue_counts"),
     client
       .from("settings")
       .select("value")
@@ -47,6 +27,7 @@ export default async function Dashboard() {
       .select("id,table_name,operation,record_id,actor_id,created_at")
       .order("created_at", { ascending: false })
       .limit(15),
+    client.rpc("staff_notification_status"),
   ]);
   const recordNames = new Map<string, string>();
   const sections: Record<string, { path: string; name: string }> = {
@@ -76,9 +57,24 @@ export default async function Dashboard() {
       }
     }),
   );
-  const failed =
-    [...results, ...published].some((result) => result.error) ||
-    Boolean(audit.error || contact.error);
+  type Counts = { section: string; total: number; published: number | null };
+  const byTable = new Map(
+    (counts.data as Counts[] | null)?.map((row) => [row.section, row]),
+  );
+  const failed = Boolean(counts.error || audit.error || contact.error);
+  const queue = notifications.error
+    ? null
+    : (notifications.data?.[0] as
+        | {
+            pending: number;
+            exhausted: number;
+            accepted: number;
+            oldest_pending_at: string | null;
+          }
+        | undefined);
+  const alertsConfigured = Boolean(notificationConfig());
+  const productCount = byTable.get("products")?.published;
+  const documentCount = byTable.get("resources")?.published;
   return (
     <div className={styles.workspace}>
       <div className={styles.pageHead}>
@@ -94,52 +90,121 @@ export default async function Dashboard() {
         </Link>
       </div>
       {failed && (
-        <p className={css.error}>
+        <p role="alert" className={css.error}>
           Some dashboard data could not load. Refresh to try again.
         </p>
       )}
-      <div className={styles.kpis}>
-        {tables.map((table, index) => (
-          <article className={styles.kpi} key={table}>
-            <div className={styles.kpiLabel}>{table.replaceAll("_", " ")}</div>
-            <div className={styles.kpiValue}>
-              {results[index].error
-                ? "Unavailable"
-                : (results[index].count ?? 0)}
-            </div>
-            {index < published.length && (
-              <p className={css.help}>
-                {published[index].error
-                  ? "Publication counts unavailable"
-                  : `${published[index].count ?? 0} published · ${(results[index].count ?? 0) - (published[index].count ?? 0)} drafts`}
+      <section
+        className={`${styles.panel} ${styles.panelBody}`}
+        aria-labelledby="notification-heading"
+      >
+        <h2 id="notification-heading">Enquiry email alerts</h2>
+        <p>
+          {alertsConfigured
+            ? "Email sending is configured. Provider acceptance does not confirm inbox delivery."
+            : "Email alerts are off. Review saved enquiries here until a sender is configured."}
+        </p>
+        {queue ? (
+          <>
+            <p>
+              Waiting to send {queue.pending} · Needs attention{" "}
+              {queue.exhausted} · Accepted by provider {queue.accepted}
+            </p>
+            {queue.oldest_pending_at && (
+              <p>
+                Oldest unfinished alert received{" "}
+                {new Date(queue.oldest_pending_at).toLocaleString("en-GB", {
+                  timeZone: "Asia/Kolkata",
+                })}{" "}
+                IST.
               </p>
             )}
-          </article>
-        ))}
+            {Number(queue.exhausted) > 0 && (
+              <p role="alert" className={css.error}>
+                Some alerts reached the retry limit. Review those enquiries and
+                investigate delivery before retrying.
+              </p>
+            )}
+          </>
+        ) : (
+          <p role="status">
+            Queue status is unavailable. Enquiries can still be reviewed.
+          </p>
+        )}
+      </section>
+      <div className={styles.kpis}>
+        {tables.map((table) => {
+          const row = byTable.get(table);
+          return (
+            <Link
+              className={styles.kpi}
+              key={table}
+              href={`/admin/${sections[table].path}`}
+            >
+              <div className={styles.kpiLabel}>
+                {table === "blog_articles"
+                  ? "Articles"
+                  : table === "resources"
+                    ? "Documents"
+                    : table[0].toUpperCase() + table.slice(1)}
+                <span aria-hidden="true">→</span>
+              </div>
+              {row ? (
+                <>
+                  <div className={styles.kpiValue}>{row.total}</div>
+                  <small>
+                    {row.published !== null
+                      ? `${row.published} published · ${row.total - row.published} ${row.total - row.published === 1 ? "draft" : "drafts"}`
+                      : "All requests"}
+                  </small>
+                </>
+              ) : (
+                <small>Count unavailable</small>
+              )}
+            </Link>
+          );
+        })}
       </div>
-      <p className={css.notice}>
-        {notificationConfig()
-          ? "Email alerts are configured. Enquiries are always available in the sales workspace."
-          : "Email alerts need a sending provider. Enquiries are stored and available in the sales workspace."}
-      </p>
-      <p className={css.help}>
-        Launch checks:{" "}
-        {published[0].count
-          ? "Published products available."
-          : "No products are published yet."}{" "}
-        {published[4].count
-          ? "Published resources available; verify their files before launch."
-          : "Upload and publish approved PDFs."}{" "}
-        {contact.data?.value?.email || contact.data?.value?.phone
-          ? "Public contact details are set."
-          : "Add approved public contact details in Settings."}{" "}
-        Product images, specifications and business claims still need an
-        editorial review.
-      </p>
+      <section className={css.readiness} aria-labelledby="readiness-title">
+        <h2 id="readiness-title">Website checks</h2>
+        <p className={alertsConfigured ? css.notice : css.warning}>
+          <strong>
+            {alertsConfigured
+              ? "Email alerts configured."
+              : "Email alerts are off."}
+          </strong>{" "}
+          {alertsConfigured
+            ? "You can also review requests in Enquiries."
+            : "Add a sending provider to receive alerts. New requests are saved in Enquiries."}
+        </p>
+        <ul>
+          <li>
+            <Link href="/admin/products">Products</Link> —{" "}
+            {productCount == null
+              ? "Publication count unavailable."
+              : productCount
+                ? "Review photos and specifications for published products."
+                : "Publish your first product."}
+          </li>
+          <li>
+            <Link href="/admin/resources">Documents</Link> —{" "}
+            {documentCount == null
+              ? "Publication count unavailable."
+              : documentCount
+                ? "Check the published PDF links."
+                : "Upload and publish approved PDFs."}
+          </li>
+          <li>
+            <Link href="/admin/settings">Contact details</Link> —{" "}
+            {contact.error
+              ? "Settings unavailable."
+              : contact.data?.value?.email || contact.data?.value?.phone
+                ? "Public contact details are set."
+                : "Add a public email address or phone number."}
+          </li>
+        </ul>
+      </section>
       <div className={styles.pageActions}>
-        <Link className="btn secondary" href="/admin/products">
-          Manage products
-        </Link>
         <Link className="btn secondary" href="/admin/pages">
           Edit website pages
         </Link>
@@ -147,11 +212,16 @@ export default async function Dashboard() {
           Manage staff
         </Link>
       </div>
-      <article className={styles.panel}>
+      <article className={`${styles.panel} ${css.activity}`}>
         <div className={styles.panelHead}>
           <h2>Recent changes</h2>
         </div>
-        <div className={styles.tableWrap}>
+        <div
+          className={styles.tableWrap}
+          role="region"
+          aria-label="Recent changes"
+          tabIndex={0}
+        >
           <table className={styles.dataTable}>
             <thead>
               <tr>
