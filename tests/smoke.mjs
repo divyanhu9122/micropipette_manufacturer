@@ -37,7 +37,7 @@ for (const route of [
   );
   assert.match(
     response.headers.get("content-security-policy") || "",
-    /frame-ancestors 'none'/,
+    /default-src 'self'.*frame-ancestors 'none'/,
     route,
   );
   if (

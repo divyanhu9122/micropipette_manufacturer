@@ -5,9 +5,10 @@ import { createHash, timingSafeEqual } from "node:crypto";
 export async function POST(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const secret =
-      request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1] ||
-      searchParams.get("secret");
+    // Header only: secrets in an address end up in access logs.
+    const secret = request.headers
+      .get("authorization")
+      ?.match(/^Bearer (.+)$/i)?.[1];
     const tag = searchParams.get("tag");
     const path = searchParams.get("path");
 

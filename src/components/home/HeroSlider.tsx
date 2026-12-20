@@ -74,6 +74,8 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
       <div className="hero-slider-full">
         {slides.map((slide, index) => {
           const isActive = index === current;
+          // One main heading per page; the other slides are sections of it.
+          const Heading = index === 0 ? "h1" : "h2";
           return (
             <article
               key={slide.id}
@@ -100,7 +102,7 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
                   ) : (
                     <span className="slide-label">{slide.eyebrow}</span>
                   )}
-                  <h1>{slide.title}</h1>
+                  <Heading>{slide.title}</Heading>
                   <p>{slide.description}</p>
                   <div className="hero-actions">
                     {slide.primaryAction === "quote" ? (

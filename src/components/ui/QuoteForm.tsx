@@ -72,9 +72,12 @@ export default function QuoteForm({
         type: "Product Quote",
         product: formData.productInterest,
         quantity: formData.quantity || undefined,
-        message:
-          formData.message ||
+        message: [
+          formData.message.trim(),
           `Quote request for ${formData.productInterest}. Estimated quantity: ${formData.quantity}.`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
       });
       setReceipt(reference);
       setSubmitted(true);

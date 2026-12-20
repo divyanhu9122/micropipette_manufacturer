@@ -54,4 +54,4 @@ Separate editor/sales production accounts, real published product/PDF journeys, 
 4. Enable Supabase leaked-password protection where the project plan supports it. The connected database tools do not expose Auth configuration changes. See [Supabase password security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 5. Replace the authenticator setup secret previously shared in chat if it is still active. The account owner must perform credential/MFA changes; no password, factor or staff permission was changed by these fixes.
 
-The framing-hardening item OPS-02 is implemented with `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies. This is a limited CSP; it does not claim nonce-based script protection.
+The framing-hardening item OPS-02 is implemented with `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies, and a Content-Security-Policy that allows scripts from this site only and limits page connections to this site and Supabase. Pages are prerendered, so inline scripts are allowed and nonces are not used.
