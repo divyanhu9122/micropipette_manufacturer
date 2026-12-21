@@ -61,7 +61,12 @@ function CatalogueModalContent({
         country: formData.country || "Not specified",
         type: "Technical Resource",
         product: catalogueTitle,
-        message: formData.message || `Catalogue request for ${catalogueTitle}`,
+        message: [
+          formData.message.trim(),
+          `Catalogue request for ${catalogueTitle}`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
       });
       setReceipt(reference);
       setSubmitted(true);

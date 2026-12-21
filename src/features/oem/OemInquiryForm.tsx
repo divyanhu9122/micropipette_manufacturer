@@ -14,7 +14,7 @@ const CUSTOMIZATION_OPTIONS = [
 ];
 
 export default function OemInquiryForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const [receipt, setReceipt] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
   const [formData, setFormData] = useState({
@@ -47,7 +47,7 @@ export default function OemInquiryForm() {
     setSubmitting(true);
     setSubmissionError("");
     try {
-      await submitEnquiry({
+      const reference = await submitEnquiry({
         name: formData.contactName,
         company: formData.companyName,
         email: formData.email,
@@ -55,12 +55,15 @@ export default function OemInquiryForm() {
         country: formData.country || "Not specified",
         type: "OEM / Private Label",
         quantity: formData.annualVolume,
-        message:
-          formData.message ||
+        message: [
+          formData.message.trim(),
           `OEM proposal request for ${formData.productFamily}.`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
         oemSpecifications: `Product family: ${formData.productFamily}. Customizations: ${formData.customizations.join(", ")}.`,
       });
-      setSubmitted(true);
+      setReceipt(reference);
     } catch (cause) {
       setSubmissionError(
         cause instanceof Error
@@ -92,11 +95,15 @@ export default function OemInquiryForm() {
         </div>
 
         <div className={styles.inquiryCard}>
-          {submitted ? (
-            <div className={styles.formSuccessAlert}>
+          {receipt ? (
+            <div className={styles.formSuccessAlert} role="status">
               <h3 className={styles.formSuccessTitle}>
                 OEM Inquiry Received Successfully
               </h3>
+              <p>
+                Your reference: <strong>{receipt}</strong>. Keep it when
+                following up.
+              </p>
               <p>
                 Thank you for contacting our OEM division,{" "}
                 <strong>{formData.contactName || "Partner"}</strong>. Our

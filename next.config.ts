@@ -19,6 +19,25 @@ if (privilegedPublicKey)
     "A Supabase server secret must never be configured as a NEXT_PUBLIC key.",
   );
 
+// Pages are prerendered, so inline scripts cannot carry a per-request nonce.
+// The policy still stops outside scripts and limits where a page can send data.
+const backend = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const backendOrigin =
+  backend && URL.canParse(backend) ? ` ${new URL(backend).origin}` : "";
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  // Staff may enter an HTTPS image address, such as a brand logo.
+  `img-src 'self' data: blob: https:${backendOrigin}`,
+  "font-src 'self' data:",
+  `connect-src 'self'${backendOrigin}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   async headers() {
     return [
@@ -27,8 +46,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Content-Security-Policy",
-            value:
-              "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+            value: contentSecurityPolicy,
           },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },

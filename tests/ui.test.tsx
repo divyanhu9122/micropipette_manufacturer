@@ -508,3 +508,8 @@ test("legal pages use the saved business name and contact instead of a guessed d
     );
   }
 });
+
+test("the home page slides share one main heading", () => {
+  const html = renderToStaticMarkup(<HeroSlider onOpenQuote={() => {}} />);
+  assert.equal(html.match(/<h1[ >]/g)?.length, 1);
+});
