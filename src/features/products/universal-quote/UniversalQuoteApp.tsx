@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
 import Link from "next/link";
+import CatalogueImage from "@/components/products/CatalogueImage";
 import styles from "./UniversalQuote.module.css";
 import {
   COUNTRIES,
@@ -18,6 +19,7 @@ export interface ProductOption {
   name: string;
   category: string;
   brand: string;
+  image?: string;
 }
 
 export default function UniversalQuoteApp({
@@ -115,6 +117,11 @@ export default function UniversalQuoteApp({
   const selectedProductList = AVAILABLE_PRODUCTS.filter(
     (p) => selectedProducts[p.id] !== undefined,
   );
+  // Selections keep the order they were made in, so the newest is last.
+  const summaryImage = Object.keys(selectedProducts)
+    .map((id) => selectedProductList.find((p) => p.id === id)?.image)
+    .filter(Boolean)
+    .pop();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -227,7 +234,19 @@ export default function UniversalQuoteApp({
 
                   <div className={styles.uqSummaryProduct}>
                     <div className={styles.uqSummaryVisual} aria-hidden="true">
-                      <div className={styles.uqSummaryVisualPipette} />
+                      {summaryImage ? (
+                        <CatalogueImage
+                          key={summaryImage}
+                          className={styles.uqSummaryPhoto}
+                          src={summaryImage}
+                          alt=""
+                          width={54}
+                          height={62}
+                          sizes="54px"
+                        />
+                      ) : (
+                        <div className={styles.uqSummaryVisualPipette} />
+                      )}
                     </div>
                     <div className={styles.uqSummaryProductCopy}>
                       <span>{preferredBrand || "Any Brand / Multi"}</span>
@@ -254,6 +273,16 @@ export default function UniversalQuoteApp({
                               key={p.id}
                               className={styles.uqSummaryProductRow}
                             >
+                              {p.image && selectedProductList.length > 1 && (
+                                <CatalogueImage
+                                  className={styles.uqSummaryThumb}
+                                  src={p.image}
+                                  alt=""
+                                  width={32}
+                                  height={32}
+                                  sizes="32px"
+                                />
+                              )}
                               <span>{p.name}</span>
                               <strong>Qty: {selectedProducts[p.id]}</strong>
                             </div>

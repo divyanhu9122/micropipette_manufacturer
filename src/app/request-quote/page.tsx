@@ -29,6 +29,7 @@ export default async function RequestQuotePage() {
           model: product.model_number || undefined,
           category: product.categories?.name || "",
           brand: product.brands?.name || "",
+          image: product.images?.[0],
         }))}
         categories={categories.map((category) => category.name)}
         brands={brands.map((brand) => brand.name)}
