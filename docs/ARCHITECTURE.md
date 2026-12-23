@@ -26,7 +26,7 @@ The server secret is isolated in server-only modules. Exceptions to user-scoped 
 
 Public schema: staff_members, brands, categories, products, blog_articles, resources, pages, settings, enquiries, audit_events. All have RLS and explicit grants. backend_private contains permission helpers, request_limits and notification_jobs. Its two operational tables intentionally have no ordinary-user policies. Security-definer helpers have a fixed search_path and restricted execution privileges; public RPC wrappers are security invoker.
 
-Products reference one brand and one category; category parents form a checked acyclic hierarchy. Product images/datasheet and resource file URLs reference uploaded files. This implementation does not include the earlier proposed many-to-many application/resource graph. Active migrations are the schema authority; CMS_DATA_ARCHITECTURE.md contains historical design proposals.
+Products reference one brand and one category; category parents form a checked acyclic hierarchy. Product images/datasheet and resource file URLs reference uploaded files. This implementation does not include the earlier proposed many-to-many application/resource graph. Active migrations are the schema authority.
 
 Storage buckets are private: images (5 MB), documents (16 MB PDF) and enquiry-attachments (3 MB PDF/PNG/JPEG/WebP). Staff media uploads use their own UUID folder. Public media access is granted only when a published record references that exact object; /api/media issues short-lived URLs. Private enquiry downloads require enquiry permission and use short-lived forced-download links. File type checks are not antivirus scanning.
 

@@ -28,3 +28,6 @@ micropipette manufacturer/
 micropipette_codex_context_pack/
 scratch/
 
+
+# Local reference material. Never commit; see AGENTS.md.
+/archive/

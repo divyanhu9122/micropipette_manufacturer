@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "micropipette manufacturer/**",
     "micropipette_codex_context_pack/**",
     "scratch/**",
+    "archive/**",
   ]),
 ]);
 

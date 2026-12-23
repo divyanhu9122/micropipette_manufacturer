@@ -2,10 +2,6 @@ import BlogListingApp from "@/features/blog/BlogListingApp";
 import { BLOG_POSTS } from "@/features/blog/blog.data";
 import BrandListingApp from "@/features/brands/BrandListingApp";
 import ResourcesApp from "@/features/resources/ResourcesApp";
-import SubcategoryProductCard from "@/features/products/subcategory/SubcategoryProductCard";
-import { subcategoryConfigs } from "@/features/products/subcategory/subcategory.data";
-import VariableVolumeProductCard from "@/features/products/variable-volume/VariableVolumeProductCard";
-import { initialVariableVolumeProducts } from "@/features/products/variable-volume/variable-volume.data";
 import ProductHeroSummary from "@/features/products/product-detail/ProductHeroSummary";
 import HeroSlider from "@/components/home/HeroSlider";
 import { CmsFeaturedProducts } from "@/features/home/CmsHomeSections";
@@ -85,31 +81,6 @@ test("a placeholder brand without a destination never acquires a link", () => {
   const card = html.match(/<article\b[\s\S]*?<\/article>/)?.[0] ?? "";
   assert.match(card, /Details coming soon/);
   assert.doesNotMatch(card, /<a\b|linked-card/);
-});
-
-test("product variations have one details link and an independent quote button", () => {
-  const product = Object.values(subcategoryConfigs).flatMap(
-    (item) => item.products,
-  )[0];
-  const cards = [
-    <SubcategoryProductCard
-      key="sub"
-      product={product}
-      onOpenQuote={() => {}}
-    />,
-    <VariableVolumeProductCard
-      key="variable"
-      product={initialVariableVolumeProducts[0]}
-      onOpenQuote={() => {}}
-    />,
-  ];
-  for (const card of cards) {
-    const html = renderToStaticMarkup(card);
-    assert.equal(html.match(/<a\b/g)?.length, 1);
-    assert.match(html, /<a\b[^>]*card-link/);
-    assert.match(html, /<button\b[^>]*card-action/);
-    assert.doesNotMatch(html, /<a\b[^>]*>[^<]*<button/);
-  }
 });
 
 test("the initial banner loads only the visible slide image", () => {
