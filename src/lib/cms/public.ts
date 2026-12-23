@@ -120,11 +120,14 @@ export const getSearchProducts = collection<SearchProduct>(
   "id,title,slug,short_description,description,model_number,brands(name),categories(name)",
 );
 export const getQuoteOptions = collection<
-  Pick<Product, "slug" | "title" | "model_number" | "categories" | "brands">
+  Pick<
+    Product,
+    "slug" | "title" | "model_number" | "images" | "categories" | "brands"
+  >
 >(
   "products",
   "is_active",
-  "slug,title,model_number,categories(name),brands(name)",
+  "slug,title,model_number,images,categories(name),brands(name)",
 );
 export const getBrands = collection<Brand>("brands", "is_active");
 export const getCategories = collection<Category>("categories", "is_active");

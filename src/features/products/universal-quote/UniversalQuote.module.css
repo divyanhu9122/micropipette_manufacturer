@@ -172,6 +172,25 @@
   overflow: hidden;
 }
 
+.uqSummaryPhoto,
+.uqSummaryThumb {
+  object-fit: contain;
+  background: #fff;
+}
+
+.uqSummaryPhoto {
+  width: 100%;
+  height: 100%;
+}
+
+.uqSummaryThumb {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 1px solid rgba(8, 47, 104, 0.12);
+  border-radius: 6px;
+}
+
 .uqSummaryVisualPipette {
   width: 12px;
   height: 40px;
@@ -277,6 +296,7 @@
 }
 
 .uqSummaryProductRow span {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
