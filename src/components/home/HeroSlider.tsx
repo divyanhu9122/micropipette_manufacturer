@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -8,10 +7,14 @@ interface HeroSliderProps {
   onOpenQuote?: () => void;
 }
 
+const heroWidths = [768, 1280, 1920];
+const heroImage = (name: string, width: number) =>
+  `/images/hero/${name}-${width}.webp`;
+
 const slides = [
   {
     id: 1,
-    image: "/images/hero/Micropipette%20DuraX%20%20banner.webp",
+    image: "durax-banner",
     eyebrow: "PRECISION ENGINEERED. GLOBALLY TRUSTED.",
     isEyebrow: true,
     title: "Global Micropipette Manufacturing & Laboratory Solutions",
@@ -24,7 +27,7 @@ const slides = [
   },
   {
     id: 2,
-    image: "/images/hero/Micropipette%20DuraX%20%20banner.webp",
+    image: "durax-banner",
     eyebrow: "PRODUCT PORTFOLIO",
     isEyebrow: false,
     title: "One Portal for Micropipettes, Tips, Controllers and More",
@@ -37,7 +40,7 @@ const slides = [
   },
   {
     id: 3,
-    image: "/images/hero/all%20micropipette.webp",
+    image: "micropipette-range",
     eyebrow: "OUR BRANDS",
     isEyebrow: false,
     title: "LABXE, SSCIENCES and DANWER Under One Strong B2B Structure",
@@ -50,7 +53,7 @@ const slides = [
   },
   {
     id: 4,
-    image: "/images/hero/Bottle%20Top%20Dispenser%20PurFlow.webp",
+    image: "purflo-dispenser",
     eyebrow: "OEM / PRIVATE LABEL",
     isEyebrow: false,
     title: "Build Your Own Micropipette Brand With Custom Printing",
@@ -84,12 +87,17 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
               inert={!isActive}
             >
               {isActive && (
-                <Image
+                // eslint-disable-next-line @next/next/no-img-element -- Prepared sizes are served as files, with no resizing step on a first visit.
+                <img
                   className="hero-slide-image"
-                  src={slide.image}
+                  src={heroImage(slide.image, 1920)}
+                  srcSet={heroWidths
+                    .map(
+                      (width) => `${heroImage(slide.image, width)} ${width}w`,
+                    )
+                    .join(", ")}
+                  sizes="100vw"
                   alt=""
-                  fill
-                  unoptimized
                   loading="eager"
                   fetchPriority="high"
                 />

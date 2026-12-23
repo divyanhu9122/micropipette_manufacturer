@@ -13,6 +13,8 @@ let checks = 0;
 for (const route of [
   "/",
   "/products",
+  "/products/micropipettes",
+  "/products/micropipettes/variable-volume",
   "/resources",
   "/contact",
   "/about",
@@ -48,6 +50,8 @@ for (const route of [
       "/about",
       "/request-quote",
       "/faq",
+      "/products/micropipettes",
+      "/products/micropipettes/variable-volume",
     ].includes(route)
   ) {
     const canonicals = [
@@ -64,6 +68,11 @@ for (const route of [
       );
     }
   }
+  assert.match(html, /<meta property="og:image" content="https?:/, route);
+  const hidden = /<meta name="robots" content="noindex/.test(html);
+  if (route === "/search") assert.ok(hidden, "/search must stay unindexed");
+  if (["/", "/products", "/contact"].includes(route))
+    assert.ok(!hidden, `${route} must be indexable`);
   checks++;
 }
 

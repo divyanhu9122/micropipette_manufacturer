@@ -69,7 +69,7 @@
   border-radius: 999px;
   background: rgba(240, 74, 42, 0.09);
   border: 1px solid rgba(240, 74, 42, 0.2);
-  color: var(--vermilion, #F04A2A);
+  color: var(--action-primary-hover);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -133,7 +133,7 @@
 }
 
 .uqSummaryToggleIcon {
-  color: var(--vermilion, #F04A2A);
+  color: var(--action-primary);
   font-size: 20px;
   line-height: 1;
   transition: transform 180ms ease;
@@ -303,7 +303,7 @@
 
 .uqSummaryProductRow strong {
   flex: 0 0 auto;
-  color: var(--vermilion, #F04A2A);
+  color: var(--action-primary);
   font-size: 11px;
 }
 
@@ -340,7 +340,7 @@
 }
 
 .uqSummaryNote strong {
-  color: var(--vermilion, #F04A2A);
+  color: var(--action-primary);
 }
 
 .uqFormPanel {
@@ -369,7 +369,7 @@
   justify-content: center;
   border-radius: 50%;
   background: rgba(240, 74, 42, 0.09);
-  color: var(--vermilion, #F04A2A);
+  color: var(--action-primary);
   font-size: 12px;
   font-weight: 900;
 }
@@ -621,7 +621,7 @@
   border-radius: 8px;
   background: #fff3ef;
   border: none;
-  color: var(--vermilion, #F04A2A);
+  color: var(--action-primary);
   font-size: 16px;
   cursor: pointer;
   padding: 4px;
@@ -718,7 +718,7 @@
   padding: 13px 26px;
   border: none;
   border-radius: 16px;
-  background: var(--vermilion, #F04A2A);
+  background: var(--action-primary);
   color: #fff;
   font-family: "Inter", Arial, sans-serif;
   font-size: 14px;
@@ -731,7 +731,7 @@
 
 .btnPrimary:hover {
   transform: translateY(-1px);
-  background: #d83d1f;
+  background: var(--action-primary-hover);
   box-shadow: 0 10px 22px rgba(240, 74, 42, 0.35);
 }
 

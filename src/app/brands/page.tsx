@@ -5,6 +5,8 @@ import { brandCard } from "@/lib/cms/presentation";
 export const revalidate = 300;
 export const metadata = {
   title: "Our brands",
+  description:
+    "See the laboratory equipment brands we supply, the products published for each one, and how to request a quotation.",
   alternates: { canonical: "/brands" },
 };
 export default async function BrandsPage() {

@@ -13,11 +13,7 @@ export default function OEMSection() {
           <h2 id="oem-title" className={styles.title}>
             OEM / PRIVATE LABEL SOLUTIONS
           </h2>
-          <Link
-            href="/oem"
-            className={`card-surface ${styles.grid}`}
-            aria-label="Explore OEM solutions"
-          >
+          <Link href="/oem" className={`card-surface ${styles.grid}`}>
             <div className={styles.panel}>
               <h3 className={styles.panelTitle}>
                 Build Your Brand With Confidence

@@ -158,7 +158,7 @@
   border: 1px solid #d9e6f4;
   border-radius: 20px;
   background: linear-gradient(180deg, #f8fbff, #e8f2ff);
-  color: #7890aa;
+  color: var(--slate-blue-gray);
   font-size: 12px;
   font-weight: 800;
   text-align: center;

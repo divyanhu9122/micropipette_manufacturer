@@ -302,7 +302,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  color: #62758d;
+  color: var(--slate-blue-gray);
   font-size: 13px;
   font-weight: 700;
   text-align: center;

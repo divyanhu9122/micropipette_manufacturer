@@ -502,7 +502,7 @@
   height: 32px;
   border-radius: 50%;
   background: rgba(240, 74, 42, 0.1);
-  color: var(--action-primary);
+  color: var(--action-primary-hover);
   font-weight: 900;
   font-size: 12px;
 }

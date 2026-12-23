@@ -180,7 +180,8 @@ export default function Header({ onOpenQuote }: HeaderProps) {
               className="logo-image"
               sizes="(max-width: 640px) 160px, 240px"
               src={
-                site.logo || "/images/brand/micropipette-manufacturer-logo.png"
+                site.logo ||
+                "/images/brand/micropipette-manufacturer-logo-480.webp"
               }
               alt={site.name || "Micropipette Manufacturer logo"}
               width={866}

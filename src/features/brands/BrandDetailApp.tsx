@@ -179,7 +179,7 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
                 ))}
               </div>
             ) : (
-              <p style={{ color: "#62758d", margin: "16px 0" }}>
+              <p style={{ color: "var(--slate-blue-gray)", margin: "16px 0" }}>
                 Verified product listings for {brand.name} are currently being
                 updated. Contact our sales team for available models and custom
                 inquiries.
@@ -239,7 +239,7 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
                 ))}
               </div>
             ) : (
-              <p style={{ color: "#62758d", margin: "16px 0" }}>
+              <p style={{ color: "var(--slate-blue-gray)", margin: "16px 0" }}>
                 Technical datasheets and documentation for {brand.name} are
                 available upon request through our engineering support desk.
               </p>

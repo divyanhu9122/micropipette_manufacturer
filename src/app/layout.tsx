@@ -39,6 +39,16 @@ const baseMetadata: Metadata = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings, name } = await getSiteIdentity();
+  const images = settings.seo?.image
+    ? [settings.seo.image]
+    : [
+        {
+          url: "/images/brand/social-preview.png",
+          width: 1200,
+          height: 630,
+          alt: name,
+        },
+      ];
   return {
     ...baseMetadata,
     metadataBase: new URL(getSiteOrigin()),
@@ -50,11 +60,12 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: { icon: settings.site?.favicon || "/favicon.ico" },
     openGraph: {
       siteName: name,
-      images: settings.seo?.image ? [settings.seo.image] : undefined,
+      type: "website",
+      images,
     },
     twitter: {
       card: "summary_large_image",
-      images: settings.seo?.image ? [settings.seo.image] : undefined,
+      images,
     },
     authors: [{ name }],
     creator: name,

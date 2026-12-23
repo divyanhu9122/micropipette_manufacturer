@@ -8,7 +8,12 @@ import { getCatalogueProducts, getCategories } from "@/lib/cms/public";
 import ProductListing from "@/components/products/ProductListing";
 import { productListItem } from "@/lib/cms/presentation";
 export const revalidate = 300;
-export const metadata = { title: "Variable volume micropipettes" };
+export const metadata = {
+  title: "Variable volume micropipettes",
+  description:
+    "Adjustable-volume micropipettes for routine liquid handling. Compare models and volume ranges, then request a quotation.",
+  alternates: { canonical: "/products/micropipettes/variable-volume" },
+};
 export default async function CataloguePage({
   searchParams,
 }: {

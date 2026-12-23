@@ -17,7 +17,7 @@ export function CmsCategories({ categories }: { categories: Category[] }) {
             {categories.map((category) => (
               <Link
                 href={`/products?category=${encodeURIComponent(category.slug === "micropipettes" ? "Micropipette" : category.name)}`}
-                aria-label={`Explore ${category.name} products`}
+
                 className={`${shared.card} card-surface`}
                 key={category.id}
               >
@@ -47,7 +47,6 @@ export function CmsBrands({ brands }: { brands: Brand[] }) {
           >
             {brands.map((brand) => (
               <Link
-                aria-label={`Explore brand ${brand.name}`}
                 href={`/brands/${brand.slug}`}
                 key={brand.id}
                 className={`brand-card ${brandStyles.card} card-surface`}
@@ -98,7 +97,7 @@ export function CmsFeaturedProducts({
               >
                 <Link
                   className={featured.productLink}
-                  aria-label={`View details for ${product.title}`}
+
                   href={`/products/${product.slug}`}
                 >
                   <div className={`${shared.media} ${featured.media}`}>

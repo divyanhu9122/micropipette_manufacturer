@@ -170,7 +170,7 @@
   border-radius: 999px;
   background: rgba(240, 74, 42, 0.09);
   border: 1px solid rgba(240, 74, 42, 0.2);
-  color: var(--vermilion, #F04A2A);
+  color: var(--action-primary-hover);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -427,7 +427,7 @@
   padding: 12px 24px;
   border: none;
   border-radius: 16px;
-  background: var(--vermilion, #F04A2A);
+  background: var(--action-primary);
   color: #fff;
   font-family: "Inter", Arial, sans-serif;
   font-size: 14px;
@@ -440,7 +440,7 @@
 
 .btnPrimary:hover {
   transform: translateY(-1px);
-  background: #d83d1f;
+  background: var(--action-primary-hover);
   box-shadow: 0 10px 22px rgba(240, 74, 42, 0.35);
 }
 

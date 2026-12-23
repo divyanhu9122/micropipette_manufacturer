@@ -24,6 +24,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import { productJsonLd } from "@/features/products/product-detail/product-json-ld";
 import PrivacyPolicyApp from "@/features/legal/PrivacyPolicyApp";
 import TermsApp from "@/features/legal/TermsApp";
+import { metaDescription } from "@/lib/seo/text";
+import { organizationJsonLd } from "@/lib/seo/organization-json-ld";
 
 test("article cards link the title, summary and action together", () => {
   const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
@@ -483,4 +485,25 @@ test("legal pages use the saved business name and contact instead of a guessed d
 test("the home page slides share one main heading", () => {
   const html = renderToStaticMarkup(<HeroSlider onOpenQuote={() => {}} />);
   assert.equal(html.match(/<h1[ >]/g)?.length, 1);
+});
+
+test("search descriptions stay short and end at a whole word", () => {
+  assert.equal(metaDescription("  Short\n text. "), "Short text.");
+  assert.equal(metaDescription(" "), undefined);
+  assert.equal(metaDescription(null), undefined);
+  const long = metaDescription("Controlled volume setting, ".repeat(20))!;
+  assert.ok(long.length <= 160);
+  assert.match(long, /(Controlled|volume|setting)…$/);
+});
+
+test("company search data contains only approved details", () => {
+  const origin = "https://example.com";
+  const [company] = organizationJsonLd(origin, "Example", {
+    contact: { email: "sales@example.com" },
+  })["@graph"];
+  const data = JSON.parse(JSON.stringify(company));
+  assert.equal(data.email, "sales@example.com");
+  assert.match(data.logo, /^https:\/\/example\.com\/images\//);
+  for (const key of ["telephone", "address", "sameAs", "description"])
+    assert.equal(key in data, false, key);
 });

@@ -8,8 +8,9 @@ import ProductListing from "@/components/products/ProductListing";
 import { productListItem } from "@/lib/cms/presentation";
 export const revalidate = 300;
 export const metadata = {
-  title: "Scientific products",
-  description: "Explore our published laboratory product catalogue.",
+  title: "Laboratory products",
+  description:
+    "Browse micropipettes and other laboratory products by category, brand and volume range. Compare specifications and request a quotation.",
   alternates: { canonical: "/products" },
 };
 export default async function ProductsPage({
