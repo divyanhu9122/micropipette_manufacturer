@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/search",
   },
+  // Result lists repeat catalogue pages, which are indexed themselves.
+  robots: { index: false },
 };
 
 export default function SearchPage() {

@@ -142,14 +142,12 @@ export const getResources = collection<Resource>(
   "*,brands(name,slug)",
 );
 export const getPageSummaries = collection<
-  Pick<CmsPage, "id" | "title" | "slug" | "description">
->("pages", "is_active", "id,slug,title,description");
+  Pick<CmsPage, "id" | "title" | "slug" | "description" | "updated_at">
+>("pages", "is_active", "id,slug,title,description,updated_at");
 export const getSettings = collection<CmsSetting>("settings", "is_public");
-export const getProductLinks = collection<Pick<Product, "slug" | "title">>(
-  "products",
-  "is_active",
-  "slug,title",
-);
+export const getProductLinks = collection<
+  Pick<Product, "slug" | "title" | "updated_at">
+>("products", "is_active", "slug,title,updated_at");
 const brandLinks = collection<Pick<Brand, "slug" | "name">>(
   "brands",
   "is_active",

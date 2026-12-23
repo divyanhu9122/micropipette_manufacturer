@@ -19,7 +19,7 @@ export default function ProductCard({ product }: { product: ProductListItem }) {
             style={{ width: "100%", height: "100%", objectFit: "contain" }}
           />
         ) : (
-          <span style={{ fontSize: 13, color: "#62758d" }}>
+          <span style={{ fontSize: 13, color: "var(--slate-blue-gray)" }}>
             {product.brandLabel} • {product.family}
           </span>
         )}

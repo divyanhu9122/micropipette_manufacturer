@@ -96,7 +96,13 @@ export default function ProductFilters({
                   view page ↗
                 </Link>
               )}
-              <span style={{ fontSize: 11, color: "#62758d", marginLeft: 4 }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  color: "var(--slate-blue-gray)",
+                  marginLeft: 4,
+                }}
+              >
                 ({count})
               </span>
             </label>
@@ -119,7 +125,9 @@ export default function ProductFilters({
                 aria-label={`Filter by ${brand} (${count} items)`}
               />{" "}
               <span style={{ flex: 1 }}>{brand}</span>
-              <span style={{ fontSize: 11, color: "#62758d" }}>({count})</span>
+              <span style={{ fontSize: 11, color: "var(--slate-blue-gray)" }}>
+                ({count})
+              </span>
             </label>
           );
         })}

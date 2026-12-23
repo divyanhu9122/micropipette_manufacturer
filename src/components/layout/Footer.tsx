@@ -22,7 +22,7 @@ export default function Footer({ onOpenCatalogue }: FooterProps) {
                 sizes="240px"
                 src={
                   site.logo ||
-                  "/images/brand/micropipette-manufacturer-logo.png"
+                  "/images/brand/micropipette-manufacturer-logo-480.webp"
                 }
                 alt={site.name || "Micropipette Manufacturer"}
                 width={866}
@@ -36,7 +36,7 @@ export default function Footer({ onOpenCatalogue }: FooterProps) {
           </div>
 
           <div>
-            <h4>COMPANY</h4>
+            <h2>COMPANY</h2>
             <Link href="/about">About Us</Link>
             <Link href="/products">Products</Link>
             <Link href="/brands">Our Brands</Link>
@@ -45,7 +45,7 @@ export default function Footer({ onOpenCatalogue }: FooterProps) {
           </div>
 
           <div>
-            <h4>SUPPORT</h4>
+            <h2>SUPPORT</h2>
             <Link href="/resources">Downloads & Manuals</Link>
             <Link href="/faq">FAQs</Link>
             <Link href="/contact">Technical Support</Link>
@@ -54,7 +54,7 @@ export default function Footer({ onOpenCatalogue }: FooterProps) {
           </div>
 
           <div id="resources">
-            <h4>RESOURCES</h4>
+            <h2>RESOURCES</h2>
             <Link href="/blog">Technical Blog</Link>
             <Link href="/resources">Documentation Hub</Link>
             {onOpenCatalogue ? (
@@ -103,7 +103,7 @@ export default function Footer({ onOpenCatalogue }: FooterProps) {
           </div>
 
           <div>
-            <h4>CONNECT WITH US</h4>
+            <h2>CONNECT WITH US</h2>
             <div className="socials">
               {contact.linkedin && (
                 <a

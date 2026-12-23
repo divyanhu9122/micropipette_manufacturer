@@ -89,7 +89,7 @@
 .largeClearBtn {
   background: transparent;
   border: none;
-  color: #8aa0ba;
+  color: var(--slate-blue-gray);
   font-size: 16px;
   padding: 4px 8px;
   cursor: pointer;
@@ -101,7 +101,7 @@
 }
 
 .largeSubmitBtn {
-  background: var(--vermilion, #f04a2a);
+  background: var(--action-primary);
   border: none;
   color: #ffffff;
   font-weight: 700;
@@ -116,7 +116,7 @@
 }
 
 .largeSubmitBtn:hover {
-  background: #ff5e3f;
+  background: var(--action-primary-hover);
 }
 
 /* Tabs */
@@ -261,7 +261,7 @@
 }
 
 .emptyText {
-  color: #62758d;
+  color: var(--slate-blue-gray);
   font-size: 14px;
   max-width: 520px;
   margin: 0 auto 24px;

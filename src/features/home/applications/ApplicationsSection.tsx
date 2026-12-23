@@ -28,7 +28,6 @@ export default function ApplicationsSection() {
                 key={application.id}
                 href={application.href}
                 className={`card-surface ${shared.card}`}
-                aria-label={`Explore ${application.title} applications`}
               >
                 <div className={shared.media} aria-hidden="true">
                   <div className={styles.icon}>{application.icon}</div>

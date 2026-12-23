@@ -11,6 +11,8 @@ import { productDetail } from "@/lib/cms/presentation";
 import JsonLd from "@/components/seo/JsonLd";
 import { productJsonLd } from "@/features/products/product-detail/product-json-ld";
 import { getSiteOrigin } from "@/lib/config/site";
+import { sharedImage } from "@/lib/cms/page-metadata";
+import { metaDescription } from "@/lib/seo/text";
 export const revalidate = 300;
 type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
@@ -22,9 +24,11 @@ export async function generateMetadata({ params }: Props) {
   if (!product) notFound();
   return {
     title: product.meta_title || product.title,
-    description:
-      product.meta_description || product.short_description || undefined,
+    description: metaDescription(
+      product.meta_description || product.short_description,
+    ),
     alternates: { canonical: `/products/${slug}` },
+    ...(await sharedImage(product.images?.[0], product.title)),
   };
 }
 export default async function ProductPage({ params }: Props) {

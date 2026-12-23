@@ -227,7 +227,7 @@ function SearchPageContent() {
                       </span>
                     )}
                   </div>
-                  <h3 className={styles.cardTitle}>{item.title}</h3>
+                  <h2 className={styles.cardTitle}>{item.title}</h2>
                   <p className={styles.cardDesc}>{item.description}</p>
                   <div className={styles.cardLinkRow}>
                     <span>View Destination</span>

@@ -8,6 +8,10 @@ import ManagedPage from "@/components/layout/ManagedPage";
 import { productListItem } from "@/lib/cms/presentation";
 import { managedPageMetadata } from "@/lib/cms/page-metadata";
 import HomePageApp from "@/features/home/HomePageApp";
+import JsonLd from "@/components/seo/JsonLd";
+import { getSiteIdentity } from "@/lib/cms/site-identity";
+import { getSiteOrigin } from "@/lib/config/site";
+import { organizationJsonLd } from "@/lib/seo/organization-json-ld";
 
 export const revalidate = 300;
 export function generateMetadata() {
@@ -19,18 +23,33 @@ export function generateMetadata() {
   });
 }
 export default async function Home() {
-  const managed = await getPublishedPage("home");
-  if (managed) return <ManagedPage page={managed} />;
+  const [managed, { settings, name }] = await Promise.all([
+    getPublishedPage("home"),
+    getSiteIdentity(),
+  ]);
+  const organization = (
+    <JsonLd data={organizationJsonLd(getSiteOrigin(), name, settings)} />
+  );
+  if (managed)
+    return (
+      <>
+        {organization}
+        <ManagedPage page={managed} />
+      </>
+    );
   const [categories, brands, products] = await Promise.all([
     getCategories(),
     getBrands(),
     getFeaturedCatalogue(),
   ]);
   return (
-    <HomePageApp
-      categories={categories}
-      brands={brands}
-      products={products.map((p) => productListItem(p, categories))}
-    />
+    <>
+      {organization}
+      <HomePageApp
+        categories={categories}
+        brands={brands}
+        products={products.map((p) => productListItem(p, categories))}
+      />
+    </>
   );
 }

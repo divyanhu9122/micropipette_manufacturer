@@ -499,7 +499,7 @@
   justify-content: center;
   background: linear-gradient(180deg, #f8fbff, #eaf3ff);
   border-bottom: 1px solid #dbe7f4;
-  color: #748aa6;
+  color: var(--slate-blue-gray);
   font-size: 12px;
   font-weight: 800;
   padding: 16px;
