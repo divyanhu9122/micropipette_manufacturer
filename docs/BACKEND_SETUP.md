@@ -10,7 +10,7 @@ Applied migrations, in order:
 2. 20261123194628_editorial_fields.sql — product features/applications, managed pages, private attachments, category cycles and exact storage policy correlations.
 3. 20261123200158_session_membership_guard.sql — current-session checks for initial membership and staff authorization.
 
-The older staff_foundation draft is preserved under supabase/reference and must not be applied. Do not edit already applied migrations or run database reset against this project. Create subsequent migrations with the Supabase CLI, review/test them, apply via the authorized database workflow and compare recorded migration versions. Backups/recovery, plan quotas and Auth settings remain the project owner's operational responsibility.
+Do not edit already applied migrations or run database reset against this project. Create subsequent migrations with the Supabase CLI, review/test them, apply via the authorized database workflow and compare recorded migration versions. Backups/recovery, plan quotas and Auth settings remain the project owner's operational responsibility.
 
 ## Private configuration
 

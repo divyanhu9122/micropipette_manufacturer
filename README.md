@@ -2,7 +2,7 @@
 
 A Next.js catalogue and quote enquiry website backed by Supabase PostgreSQL, Auth and private Storage. Customers do not need accounts. Approved staff use password sign-in and a TOTP authenticator at /staff/login.
 
-The maintained application is src/app at the repository root. Preserved design archives, former prototype components and scratch material are reference material, not additional deployed applications. Keep the existing LABXE, SSCIENCES and DANWER brand scope; LABAIDS remains excluded. Technical specifications and compliance claims must be verified by the business before publication.
+The maintained application is src/app at the repository root. Older designs, prototype components and test output are kept only in a local, untracked `archive/` folder and are not part of the application. Keep the existing LABXE, SSCIENCES and DANWER brand scope; LABAIDS remains excluded. Technical specifications and compliance claims must be verified by the business before publication.
 
 ## Current implementation
 
@@ -78,4 +78,4 @@ Do not expose that simulated server to the network. Do not set VERCEL=1 on an ar
 
 The application is live at https://micropipette-manufacturer.vercel.app/ in the existing Vercel project. [Pull request #1](https://github.com/divyanhu9122/micropipette_manufacturer/pull/1) is merged into `main`, and the merge automatically deployed to Production. The public routes, backend data and signed-in admin were verified after release. Follow the [release procedure](docs/BACKEND_SETUP.md#existing-vercel-deployment) for subsequent updates. Branch previews currently lack a separate Supabase backend; they are not proof of working production forms or staff access. Do not provide production secrets to untrusted preview builds.
 
-See [project status and owner actions](PROJECT_STATUS.md), [QA fixes](docs/QA_REMEDIATION.md), [architecture](docs/ARCHITECTURE.md), [operations and connection](docs/BACKEND_SETUP.md), and [current change report](docs/CHANGE_REPORT.md).
+See [project status and owner actions](PROJECT_STATUS.md), [QA fixes](docs/QA_REMEDIATION.md), [architecture](docs/ARCHITECTURE.md), and [operations and connection](docs/BACKEND_SETUP.md).
