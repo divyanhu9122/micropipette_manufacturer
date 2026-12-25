@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { showResult } from "@/components/motion/motion";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
 import styles from "./Oem.module.css";
 
@@ -96,7 +97,11 @@ export default function OemInquiryForm() {
 
         <div className={styles.inquiryCard}>
           {receipt ? (
-            <div className={styles.formSuccessAlert} role="status">
+            <div
+              ref={showResult}
+              className={styles.formSuccessAlert}
+              role="status"
+            >
               <h3 className={styles.formSuccessTitle}>
                 OEM Inquiry Received Successfully
               </h3>
@@ -116,7 +121,11 @@ export default function OemInquiryForm() {
           ) : (
             <form onSubmit={handleSubmit}>
               {submissionError && (
-                <p role="alert" style={{ color: "#b42318", padding: "12px 0" }}>
+                <p
+                  ref={showResult}
+                  role="alert"
+                  style={{ color: "#b42318", padding: "12px 0" }}
+                >
                   {submissionError}
                 </p>
               )}

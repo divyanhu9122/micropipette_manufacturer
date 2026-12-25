@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { showResult } from "@/components/motion/motion";
 import { useSiteNavigation } from "@/features/site/SiteSettings";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
 
@@ -93,8 +94,13 @@ export default function QuoteForm({
   };
 
   return submitted ? (
-    <div style={{ textAlign: "center", padding: "30px 10px" }}>
+    <div
+      ref={showResult}
+      role="status"
+      style={{ textAlign: "center", padding: "30px 10px" }}
+    >
       <div
+        className="success-tick"
         style={{
           width: 60,
           height: 60,
@@ -330,12 +336,14 @@ export default function QuoteForm({
                   {option}
                 </option>
               ))}
+              {!titles && !unavailable && (
+                <option disabled>Loading product names…</option>
+              )}
             </select>
-            {!titles && (
+            {unavailable && (
               <small role="status">
-                {unavailable
-                  ? "Product names are unavailable. Choose a category or describe your product below."
-                  : "Loading product names…"}
+                Product names are unavailable. Choose a category or describe
+                your product below.
               </small>
             )}
           </div>
@@ -408,7 +416,11 @@ export default function QuoteForm({
         </div>
 
         {submissionError && (
-          <p role="alert" style={{ color: "#b42318", padding: "12px 0" }}>
+          <p
+            ref={showResult}
+            role="alert"
+            style={{ color: "#b42318", padding: "12px 0" }}
+          >
             {submissionError}
           </p>
         )}

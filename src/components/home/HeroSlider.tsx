@@ -68,11 +68,25 @@ const slides = [
 
 export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
   const [current, setCurrent] = useState(0);
+  // Which side the last change came from; empty until the visitor moves.
+  const [from, setFrom] = useState<"next" | "previous">();
+  // The first picture loads alone. The rest follow once someone reaches for
+  // the controls, so a slide never fades in before its picture.
+  const [prepared, setPrepared] = useState(false);
+  const prepare = () => setPrepared(true);
+
+  function show(index: number, side: "next" | "previous") {
+    if (index === current) return;
+    setPrepared(true);
+    setFrom(side);
+    setCurrent(index);
+  }
 
   return (
     <section
       className="hero hero-full-slider hero-lab-background"
       aria-label="Micropipette Manufacturing Hero Slideshow"
+      data-from={from}
     >
       <div className="hero-slider-full">
         {slides.map((slide, index) => {
@@ -86,7 +100,7 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
               aria-hidden={!isActive}
               inert={!isActive}
             >
-              {isActive && (
+              {(isActive || prepared) && (
                 // eslint-disable-next-line @next/next/no-img-element -- Prepared sizes are served as files, with no resizing step on a first visit.
                 <img
                   className="hero-slide-image"
@@ -99,7 +113,7 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
                   sizes="100vw"
                   alt=""
                   loading="eager"
-                  fetchPriority="high"
+                  fetchPriority={isActive ? "high" : "low"}
                 />
               )}
               <div className="hero-image-overlay" aria-hidden="true" />
@@ -149,8 +163,10 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
         <button
           className="hero-slider-nav hero-prev"
           type="button"
+          onPointerEnter={prepare}
+          onFocus={prepare}
           onClick={() =>
-            setCurrent((i) => (i + slides.length - 1) % slides.length)
+            show((current + slides.length - 1) % slides.length, "previous")
           }
           aria-label="Previous slide"
         >
@@ -159,20 +175,26 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
         <button
           className="hero-slider-nav hero-next"
           type="button"
-          onClick={() => setCurrent((i) => (i + 1) % slides.length)}
+          onPointerEnter={prepare}
+          onFocus={prepare}
+          onClick={() => show((current + 1) % slides.length, "next")}
           aria-label="Next slide"
         >
           ›
         </button>
 
-        <div className="hero-slider-dots">
+        <div
+          className="hero-slider-dots"
+          onPointerEnter={prepare}
+          onFocus={prepare}
+        >
           {slides.map((slide, index) => (
             <button
               key={slide.id}
               className={`hero-dot ${index === current ? "active" : ""}`}
               type="button"
               aria-pressed={index === current}
-              onClick={() => setCurrent(index)}
+              onClick={() => show(index, index > current ? "next" : "previous")}
               aria-label={`Go to slide ${index + 1}`}
             />
           ))}

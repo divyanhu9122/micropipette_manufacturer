@@ -176,14 +176,14 @@
 .faqSideLinks button:focus-visible {
   border-color: rgba(240, 74, 42, 0.24);
   background: rgba(240, 74, 42, 0.07);
-  color: var(--vermilion);
+  color: var(--action-primary);
   outline: none;
 }
 
 .faqSideLinks button.isActive {
   border-color: var(--vermilion);
   background: rgba(240, 74, 42, 0.12);
-  color: var(--vermilion);
+  color: var(--action-primary);
 }
 
 .faqHelpBox {
@@ -319,28 +319,12 @@
   color: var(--vermilion);
 }
 
-.faqAnswer {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 220ms ease;
-}
-
 .faqAnswerContent {
-  overflow: hidden;
   margin: 0;
-  padding: 0 16px;
+  padding: 0 16px 16px;
   color: var(--slate-blue-gray);
   font-size: 12.5px;
   line-height: 1.65;
-  transition: padding 220ms ease;
-}
-
-.faqItem.isOpen .faqAnswer {
-  grid-template-rows: 1fr;
-}
-
-.faqItem.isOpen .faqAnswerContent {
-  padding: 0 16px 16px;
 }
 
 .faqNoMatch {
@@ -405,11 +389,7 @@
     padding: 14px;
     font-size: 13px;
   }
-  .faqItem.isOpen .faqAnswerContent {
+  .faqAnswerContent {
     padding: 0 14px 14px;
   }
-}
-
-.faqAnswer[hidden] {
-  display: none;
 }

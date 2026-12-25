@@ -3,11 +3,13 @@ import { getSiteIdentity } from "@/lib/cms/site-identity";
 import { getSiteOrigin } from "@/lib/config/site";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
 import BrandIntro from "@/components/brand/BrandIntro";
+import PageMotion from "@/components/motion/PageMotion";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Manrope } from "next/font/google";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
+import "@/styles/motion.css";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -89,6 +91,8 @@ export default async function RootLayout({
         <SiteSettingsProvider value={settings} navigation={navigation}>
           {children}
         </SiteSettingsProvider>
+        {/* Last, so a new page is in place and scrolled before it is measured. */}
+        <PageMotion />
       </body>
     </html>
   );

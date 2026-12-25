@@ -3,6 +3,7 @@
 import CatalogueImage from "@/components/products/CatalogueImage";
 import { useState } from "react";
 import Link from "next/link";
+import { useNewItemMotion } from "@/components/motion/motion";
 import InnerPageHero from "@/components/layout/InnerPageHero";
 import InnerPageHeroVisual from "@/components/layout/InnerPageHeroVisual";
 import styles from "./Blog.module.css";
@@ -43,6 +44,7 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
     ...Array.from(new Set(posts.map((post) => post.category))),
   ];
   const [activeCategory, setActiveCategory] = useState("All");
+  const grid = useNewItemMotion<HTMLDivElement>();
 
   const filteredPosts =
     activeCategory === "All"
@@ -98,7 +100,7 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
           {featuredPost && activeCategory === "All" && (
             <Link
               href={`/blog/${featuredPost.slug}`}
-              className={styles.featuredCard}
+              className={`card-surface ${styles.featuredCard}`}
               id={`featured-post-${featuredPost.slug}`}
             >
               <div className={styles.featuredVisual}>
@@ -131,7 +133,7 @@ export default function BlogListingApp({ posts = [] }: { posts?: BlogPost[] }) {
 
           {/* Blog Post Grid */}
           {regularPosts.length > 0 ? (
-            <div className={styles.blogGrid}>
+            <div className={styles.blogGrid} ref={grid}>
               {regularPosts.map((post) => (
                 <Link
                   key={post.id}

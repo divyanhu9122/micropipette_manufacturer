@@ -51,7 +51,7 @@ export default function ProductFilters({
   const productBrands = Object.keys(brandCounts);
   return (
     <aside
-      className={`${styles.filter} ${isOpen ? styles.filterOpen : ""}`}
+      className={`${styles.filter} ${isOpen ? `${styles.filterOpen} drop-in` : ""}`}
       id={id}
       aria-label="Product filter options"
     >

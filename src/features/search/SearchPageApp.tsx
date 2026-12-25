@@ -3,6 +3,7 @@
 import { Suspense, useMemo, useState, type FormEvent } from "react";
 import { useSearchResults } from "./use-search-results";
 import Link from "next/link";
+import { useNewItemMotion } from "@/components/motion/motion";
 import { useSiteNavigation } from "@/features/site/SiteSettings";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./SearchPage.module.css";
@@ -38,6 +39,7 @@ function SearchPageContent() {
     setInputVal(initialQuery);
   }
   const [activeTab, setActiveTab] = useState<"All" | SearchContentType>("All");
+  const grid = useNewItemMotion<HTMLDivElement>();
 
   const {
     items: allMatching,
@@ -216,9 +218,13 @@ function SearchPageContent() {
             </div>
           ) : (
             /* Active Results Grid */
-            <div className={styles.resultsGrid}>
+            <div className={styles.resultsGrid} ref={grid}>
               {filteredResults.map((item: SearchItem) => (
-                <Link key={item.id} href={item.href} className={styles.card}>
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={`card-surface ${styles.card}`}
+                >
                   <div className={styles.cardTop}>
                     <span className={styles.cardTypeBadge}>{item.type}</span>
                     {item.isComingSoon && (

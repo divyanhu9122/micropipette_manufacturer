@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { showResult } from "@/components/motion/motion";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
 import { useSiteNavigation } from "@/features/site/SiteSettings";
 import Link from "next/link";
@@ -109,8 +110,11 @@ export default function ProductEnquiryForm({
   if (receipt) {
     return (
       <section className={styles.rqFormCard}>
-        <div className={styles.submittedCard}>
-          <div className={styles.submittedIcon} aria-hidden="true">
+        <div ref={showResult} className={styles.submittedCard} role="status">
+          <div
+            className={`${styles.submittedIcon} success-tick`}
+            aria-hidden="true"
+          >
             ✓
           </div>
           <h3>Enquiry Submitted Successfully</h3>
@@ -140,7 +144,7 @@ export default function ProductEnquiryForm({
             </button>
             <Link
               href={`/products/${product.slug}`}
-              className={styles.btnSecondary}
+              className={`${styles.btnSecondary} pressable`}
               style={{ color: "var(--midnight-navy)", borderColor: "#d5e1f0" }}
             >
               Back to Product Details
@@ -164,7 +168,11 @@ export default function ProductEnquiryForm({
 
       <form className={styles.rqForm} onSubmit={handleSubmit}>
         {submissionError && (
-          <p role="alert" style={{ color: "#b42318", padding: "12px 0" }}>
+          <p
+            ref={showResult}
+            role="alert"
+            style={{ color: "#b42318", padding: "12px 0" }}
+          >
             {submissionError}
           </p>
         )}
@@ -378,6 +386,7 @@ export default function ProductEnquiryForm({
             className={styles.btnPrimary}
             type="submit"
             disabled={submitting}
+            aria-busy={submitting}
           >
             {submitting ? "Submitting..." : "Submit Enquiry →"}
           </button>

@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import CatalogueImage from "@/components/products/CatalogueImage";
 import { usePathname, useRouter } from "next/navigation";
+import { usePresence } from "@/components/motion/motion";
 import { useSiteSettings } from "@/features/site/SiteSettings";
 import UniversalSearchBar from "@/features/search/UniversalSearchBar";
 
@@ -22,6 +23,8 @@ export default function Header({ onOpenQuote }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const menuPresent = usePresence(mobileMenuOpen);
+  const searchPresent = usePresence(searchOpen);
   const [headerHidden, setHeaderHidden] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
@@ -323,10 +326,11 @@ export default function Header({ onOpenQuote }: HeaderProps) {
         </div>
 
         {/* Search Panel (opens directly below header for both desktop and mobile) */}
-        {searchOpen && (
+        {searchPresent && (
           <div
             className="header-search-panel"
             id="header-search-panel"
+            inert={!searchOpen}
             role="region"
             aria-label="Site Search"
             onBlur={(event) => {
@@ -367,8 +371,12 @@ export default function Header({ onOpenQuote }: HeaderProps) {
         )}
 
         {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="mobile-menu-drawer" id="mobile-navigation">
+        {menuPresent && (
+          <div
+            className="mobile-menu-drawer"
+            id="mobile-navigation"
+            inert={!mobileMenuOpen}
+          >
             <Link href="/" onClick={() => setMobileMenuOpen(false)}>
               Home
             </Link>

@@ -325,7 +325,6 @@ textarea {
   z-index: 54;
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: mobileSearchSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .header-search-inner-wrap {
@@ -363,12 +362,6 @@ textarea {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .header-search-panel {
-    animation: none;
-  }
-}
-
 @keyframes navSearchFade {
   from {
     opacity: 0;
@@ -377,17 +370,6 @@ textarea {
   to {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-
-@keyframes mobileSearchSlide {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -607,14 +589,20 @@ a.card-surface .btn {
     100vh - var(--topbar-height, 40px) - var(--navbar-height, 86px)
   );
   min-height: max(620px, calc(100vh - 126px));
+  background: inherit;
 }
 
 .hero-full-slide {
   position: absolute;
   inset: 0;
+  z-index: 0;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 180ms ease-out;
+  background: inherit;
+  /* The old slide stays solid underneath until the new one has faded in. */
+  transition:
+    opacity 0s 420ms,
+    visibility 0s 420ms;
   display: flex;
   align-items: center;
 }
@@ -630,8 +618,10 @@ a.card-surface .btn {
 }
 
 .hero-full-slide.active {
+  z-index: 1;
   opacity: 1;
   visibility: visible;
+  transition: opacity 420ms ease-out;
 }
 
 .hero-lab-background {
@@ -837,7 +827,6 @@ a.card-surface .btn {
   min-height: 44px;
   max-width: 100%;
   text-align: center;
-  transition: transform 140ms ease-out;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -850,10 +839,6 @@ a.card-surface .btn {
 .hero-actions .btn:hover,
 .linked-card .btn:hover {
   box-shadow: 0 3px 10px rgba(24, 51, 79, 0.12);
-}
-.hero-actions .btn:active,
-.linked-card .card-action:active {
-  transform: translateY(1px);
 }
 
 @media (max-width: 520px) {
@@ -878,11 +863,6 @@ a.card-surface .btn {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 150ms ease-out;
-}
-
-.hero-slider-nav:active {
-  transform: translateY(-50%) scale(0.95);
 }
 
 .hero-prev {
@@ -899,9 +879,6 @@ a.card-surface .btn {
     top: auto;
     bottom: 20px;
     transform: none;
-  }
-  .hero-slider-nav:active {
-    transform: scale(0.95);
   }
 }
 
@@ -1001,7 +978,6 @@ a.card-surface .btn {
    CARDS & HOVER ANIMATION
    ============================================================ */
 .card,
-.brand-card,
 .app-card,
 .featured-card,
 .testimonial-card,
@@ -1014,7 +990,6 @@ a.card-surface .btn {
 }
 
 .card:hover,
-.brand-card:hover,
 .app-card:hover,
 .featured-card:hover,
 .testimonial-card:hover {
@@ -1369,20 +1344,7 @@ a.card-surface .btn {
   border-radius: var(--radius-card);
   padding: 22px 18px;
   text-align: center;
-  box-shadow: var(--shadow-card);
-}
-
-:is(.linked-card, .card-surface).brand-card {
-  will-change: auto;
   box-shadow: 0 4px 12px rgba(24, 51, 79, 0.09);
-  transform: none;
-  transition: transform 150ms ease-out;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.linked-card, .card-surface).brand-card:hover {
-    transform: translateY(-2px);
-    border-color: #90aed4;
-  }
 }
 
 .brand-logo-text {
@@ -2266,6 +2228,10 @@ footer a:hover {
   .quality-bar {
     grid-template-columns: 1fr repeat(3, 1fr);
   }
+}
+
+.mobile-menu-drawer {
+  display: none;
 }
 
 /* The full menu needs about 1210px plus a scrollbar. Header.tsx uses the same width. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
 export function catalogueHref(id?: string) {
   return id ? `#document-${encodeURIComponent(id)}` : "#catalogue";
@@ -33,6 +33,11 @@ export function useCatalogueDialog<T extends { id: string }>(
   const resource = hash
     ? items.find((item) => catalogueHref(item.id) === hash)
     : undefined;
+  const isOpen = Boolean(resource) || hash === catalogueHref();
+
+  // The popup still names its document while it closes.
+  const [shown, setShown] = useState(resource);
+  if (isOpen && shown?.id !== resource?.id) setShown(resource);
 
   function close() {
     if (openedHere.current) {
@@ -50,8 +55,8 @@ export function useCatalogueDialog<T extends { id: string }>(
   }
 
   return {
-    resource,
-    isOpen: Boolean(resource) || hash === catalogueHref(),
+    resource: isOpen ? resource : shown,
+    isOpen,
     close,
   };
 }

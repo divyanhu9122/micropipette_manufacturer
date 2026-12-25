@@ -103,7 +103,6 @@
   cursor: pointer;
   font-size: 24px;
   font-weight: 900;
-  transition: transform 150ms ease-out;
 }
 
 .arrow[aria-disabled="true"] {
@@ -163,9 +162,5 @@
 @media (prefers-reduced-motion: reduce) {
   .track {
     scroll-behavior: auto;
-  }
-
-  .arrow {
-    transition: none;
   }
 }

@@ -95,19 +95,9 @@
   padding: 16px 14px 18px;
   text-align: center;
   box-shadow: 0 4px 12px rgba(24, 51, 79, 0.09);
-  transition: transform 150ms ease-out;
 }
 .card:focus-within {
   border-color: var(--corporate-blue);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:hover {
-    transform: translateY(-2px);
-    border-color: #90aed4;
-  }
-  .card:active {
-    transform: translateY(0);
-  }
 }
 .categoryGrid {
   display: grid;
@@ -175,7 +165,6 @@
   cursor: pointer;
   padding: 0;
   box-shadow: 0 3px 10px rgba(24, 51, 79, 0.12);
-  transition: transform 150ms ease-out;
 }
 .arrow[aria-disabled="true"] {
   opacity: 0.48;
@@ -183,9 +172,6 @@
 }
 .arrow:not([aria-disabled="true"]):hover {
   background: #e8f2ff;
-}
-.arrow:not([aria-disabled="true"]):active {
-  transform: translateY(-50%) scale(0.95);
 }
 .previous {
   left: -12px;
@@ -376,9 +362,6 @@
     height: 44px;
     transform: none;
   }
-  .arrow:not([aria-disabled="true"]):active {
-    transform: scale(0.95);
-  }
   .previous {
     justify-self: end;
   }
@@ -386,9 +369,5 @@
 @media (prefers-reduced-motion: reduce) {
   .track {
     scroll-behavior: auto;
-  }
-  .card,
-  .arrow {
-    transition: none;
   }
 }

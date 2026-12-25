@@ -7,6 +7,7 @@ import {
   useSiteSettings,
   useSiteNavigation,
 } from "@/features/site/SiteSettings";
+import { showResult } from "@/components/motion/motion";
 import InnerPageHero from "@/components/layout/InnerPageHero";
 import styles from "./Contact.module.css";
 import CatalogueModal from "@/components/ui/CatalogueModal";
@@ -134,7 +135,15 @@ export default function ContactPageApp() {
       selectedReference instanceof File && selectedReference.size
         ? selectedReference
         : undefined;
-    if (isSubmitting || !validate()) return;
+    if (isSubmitting) return;
+    if (!validate()) {
+      // Once the messages are on the page, go to the first field that needs one.
+      const form = event.currentTarget;
+      requestAnimationFrame(() =>
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      );
+      return;
+    }
     setIsSubmitting(true);
     setSubmissionError("");
     try {
@@ -324,8 +333,11 @@ export default function ContactPageApp() {
             </div>
 
             {isSubmitted ? (
-              <div className={styles.successBox} role="status">
-                <div className={styles.successIcon} aria-hidden="true">
+              <div ref={showResult} className={styles.successBox} role="status">
+                <div
+                  className={`${styles.successIcon} success-tick`}
+                  aria-hidden="true"
+                >
                   ✓
                 </div>
                 <h3>Enquiry Submitted Successfully</h3>
@@ -354,6 +366,7 @@ export default function ContactPageApp() {
               >
                 {submissionError && (
                   <p
+                    ref={showResult}
                     role="alert"
                     style={{ color: "#b42318", padding: "12px 0" }}
                   >
@@ -630,6 +643,7 @@ export default function ContactPageApp() {
                     className="btn primary"
                     type="submit"
                     disabled={isSubmitting}
+                    aria-busy={isSubmitting}
                   >
                     {isSubmitting
                       ? "Submitting Enquiry..."

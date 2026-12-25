@@ -11,16 +11,6 @@
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   z-index: var(--layer-dialog);
-  animation: fadeIn 180ms ease forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 .catalogModal {
@@ -31,18 +21,6 @@
   background: var(--cool-white, #fbfdff);
   border: 1px solid rgba(188, 211, 238, 0.9);
   box-shadow: 0 28px 70px rgba(5, 31, 68, 0.34);
-  animation: slideUp 200ms ease forwards;
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(16px);
-    opacity: 0.9;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 .catalogModalHead {
@@ -100,7 +78,7 @@
   border-radius: 999px;
   background: rgba(240, 74, 42, 0.09);
   border: 1px solid rgba(240, 74, 42, 0.2);
-  color: var(--vermilion, #f04a2a);
+  color: var(--action-primary);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -130,7 +108,7 @@
   border-radius: 14px;
   background: rgba(240, 74, 42, 0.09);
   border: 1px solid rgba(240, 74, 42, 0.17);
-  color: var(--vermilion, #f04a2a);
+  color: var(--action-primary-hover);
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.05em;
@@ -230,7 +208,7 @@
   padding: 12px 24px;
   border: none;
   border-radius: 16px;
-  background: var(--vermilion, #f04a2a);
+  background: var(--action-primary);
   color: #fff;
   font-family: "Inter", Arial, sans-serif;
   font-size: 14px;
@@ -247,7 +225,7 @@
 
 .btnPrimary:hover {
   transform: translateY(-1px);
-  background: #d83d1f;
+  background: var(--action-primary-hover);
   box-shadow: 0 10px 22px rgba(240, 74, 42, 0.35);
 }
 

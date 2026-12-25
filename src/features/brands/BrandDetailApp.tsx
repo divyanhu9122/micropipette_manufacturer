@@ -296,7 +296,7 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
         catalogueTitle={catalogue.resource?.title}
         fileSize={catalogue.resource?.size}
         categoryOrBrand={brand.name}
-        isOpen={Boolean(catalogue.resource)}
+        isOpen={catalogue.isOpen && Boolean(catalogue.resource)}
         onClose={catalogue.close}
       />
     </div>

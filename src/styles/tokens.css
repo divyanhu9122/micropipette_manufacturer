@@ -40,6 +40,13 @@
   --transition-hero: 0.7s ease;
   --transition-dot: 0.25s ease;
 
+  /* Motion used by styles/motion.css. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-exit: 160ms;
+  --motion-fast: 160ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
+
   --layer-sticky: 40;
   --layer-header: 50;
   --layer-backdrop: 70;

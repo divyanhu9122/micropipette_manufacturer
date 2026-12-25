@@ -278,20 +278,9 @@
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  transition: transform 150ms ease-out;
 }
 .productCard:focus-within {
   border-color: var(--corporate-blue);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .productCard:hover {
-    transform: translateY(-2px);
-    border-color: #9db7d6;
-    box-shadow: 0 4px 14px rgba(24, 51, 79, 0.08);
-  }
-  .productCard:active {
-    transform: translateY(0);
-  }
 }
 .media {
   width: 100%;

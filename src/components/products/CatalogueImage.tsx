@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactEventHandler } from "react";
 import { catalogueWidths } from "@/lib/cms/media";
 
 type Props = {
@@ -11,6 +11,8 @@ type Props = {
   className?: string;
   loading?: "lazy" | "eager";
   fetchPriority?: "high" | "auto" | "low";
+  onLoad?: ReactEventHandler<HTMLImageElement>;
+  onError?: ReactEventHandler<HTMLImageElement>;
 };
 
 export default function CatalogueImage({

@@ -22,7 +22,10 @@ export default function ProductEnquiryHelp() {
           Use our universal quotation workflow for technical guidance, bulk institutional purchase, distributor requirements, or OEM / private-label discussions.
         </p>
       </div>
-      <Link className={styles.btnSecondary} href="/request-quote">
+      <Link
+        className={`${styles.btnSecondary} pressable`}
+        href="/request-quote"
+      >
         Universal Quote →
       </Link>
     </section>

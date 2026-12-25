@@ -93,7 +93,7 @@ export function CmsFeaturedProducts({
             {products.map((product) => (
               <article
                 key={product.id}
-                className={`${shared.card} ${featured.card}`}
+                className={`${shared.card} ${featured.card} linked-card`}
               >
                 <Link
                   className={featured.productLink}
