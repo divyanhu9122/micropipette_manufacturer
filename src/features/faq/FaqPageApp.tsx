@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Collapse from "@/components/motion/Collapse";
+import { useNewItemMotion } from "@/components/motion/motion";
 import styles from "./Faq.module.css";
 import { FAQ_ITEMS, FAQ_CATEGORIES } from "./faq.data";
 
 export default function FaqPageApp() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [openItemIds, setOpenItemIds] = useState<Record<string, boolean>>({});
+  const list = useNewItemMotion<HTMLDivElement>();
 
   const handleToggleItem = (id: string) => {
     setOpenItemIds((prev) => ({
@@ -119,7 +122,7 @@ export default function FaqPageApp() {
                     </p>
                   </div>
                 ) : (
-                  <div className={styles.faqList}>
+                  <div className={styles.faqList} ref={list}>
                     {visibleItems.map((item) => {
                       const isOpen = !!openItemIds[item.id];
                       return (
@@ -140,18 +143,16 @@ export default function FaqPageApp() {
                             <span>{item.question}</span>
                             <b aria-hidden="true">+</b>
                           </button>
-                          <div
+                          <Collapse
+                            open={isOpen}
                             id={`faq-answer-${item.id}`}
                             role="region"
-                            hidden={!isOpen}
-                            aria-hidden={!isOpen}
                             aria-labelledby={`faq-question-${item.id}`}
-                            className={styles.faqAnswer}
                           >
                             <p className={styles.faqAnswerContent}>
                               {item.answer}
                             </p>
-                          </div>
+                          </Collapse>
                         </article>
                       );
                     })}

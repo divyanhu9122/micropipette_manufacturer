@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Collapse from "@/components/motion/Collapse";
 import { oemFaqs } from "./oem.data";
 import styles from "./Oem.module.css";
 
@@ -38,14 +39,14 @@ export default function OemFaq() {
                 >
                   <span>{faq.question}</span>
                   <span className={styles.faqToggle} aria-hidden="true">
-                    {isOpen ? "−" : "+"}
+                    +
                   </span>
                 </button>
-                {isOpen && (
+                <Collapse open={isOpen}>
                   <div className={styles.faqAnswer}>
                     <p>{faq.answer}</p>
                   </div>
-                )}
+                </Collapse>
               </div>
             );
           })}

@@ -88,10 +88,9 @@
 
 .pdMainImage {
   min-height: 480px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
   border-radius: 22px;
   background: linear-gradient(180deg, #f8fbff, #e8f2ff);
   border: 1px solid #dbe7f4;
@@ -102,6 +101,16 @@
   overflow: hidden;
   position: relative;
   padding: 24px;
+}
+
+/* Chosen photos share one place, so the new one fades in over the last. */
+.pdPhoto {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity var(--motion-slow) ease;
+}
+.pdPhotoShown {
+  opacity: 1;
 }
 
 .pipetteGraphic {
@@ -163,7 +172,6 @@
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 140ms ease-out;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -180,9 +188,6 @@
   .pdThumb:hover {
     transform: translateY(-2px);
     border-color: #90aed4;
-  }
-  .pdThumb:active {
-    transform: translateY(0);
   }
 }
 
@@ -261,6 +266,22 @@
   line-height: 1.65;
 }
 
+/* Browsers without ::details-content open and close this at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .moreCopy {
+    interpolate-size: allow-keywords;
+  }
+  .moreCopy::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--motion-base) var(--ease-out),
+      content-visibility var(--motion-base) allow-discrete;
+  }
+  .moreCopy[open]::details-content {
+    block-size: auto;
+  }
+}
 .moreCopy summary {
   width: fit-content;
   min-height: 44px;
@@ -687,9 +708,6 @@
   border: 1px solid #d6e3f2;
   border-radius: 16px;
   background: white;
-}
-.pdRelatedCard:hover {
-  border-color: #9db7d6;
 }
 .pdRelatedMedia {
   position: relative;

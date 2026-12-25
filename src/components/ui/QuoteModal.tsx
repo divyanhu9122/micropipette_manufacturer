@@ -1,10 +1,22 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { usePresence } from "@/components/motion/motion";
+import type QuoteForm from "./QuoteForm";
 import { useDialog } from "./use-dialog";
 
-const QuoteForm = dynamic(() => import("./QuoteForm"), {
-  loading: () => <p role="status">Loading quote form…</p>,
+// Kept once it has arrived, so later popups open without a loading step.
+let loadedForm: typeof QuoteForm | undefined;
+const loadForm = () =>
+  import("./QuoteForm").then((module) => (loadedForm = module.default));
+const LoadingForm = dynamic(loadForm, {
+  // As tall as the form, so the popup keeps its size when the form arrives.
+  loading: () => (
+    <p role="status" style={{ minHeight: 520 }}>
+      Loading quote form…
+    </p>
+  ),
 });
 
 interface QuoteModalProps {
@@ -14,17 +26,30 @@ interface QuoteModalProps {
 }
 
 export default function QuoteModal(props: QuoteModalProps) {
-  if (!props.isOpen) return null;
+  // Fetch the form once the page has settled, so the popup opens complete.
+  // If that fails, opening the popup asks for it again.
+  useEffect(() => {
+    const timer = window.setTimeout(() => loadForm().catch(() => {}), 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const present = usePresence(props.isOpen);
+  if (!present) return null;
   return (
     <QuoteModalContent key={props.defaultProduct || "general"} {...props} />
   );
 }
 
-function QuoteModalContent({ onClose, defaultProduct = "" }: QuoteModalProps) {
-  const dialogRef = useDialog<HTMLDivElement>(true, onClose);
+function QuoteModalContent({
+  isOpen,
+  onClose,
+  defaultProduct = "",
+}: QuoteModalProps) {
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
+  // Chosen once: changing it while open would clear what the visitor typed.
+  const [Form] = useState(() => loadedForm ?? LoadingForm);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" inert={!isOpen} onClick={onClose}>
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -43,7 +68,7 @@ function QuoteModalContent({ onClose, defaultProduct = "" }: QuoteModalProps) {
           ✕
         </button>
 
-        <QuoteForm defaultProduct={defaultProduct} onClose={onClose} />
+        <Form defaultProduct={defaultProduct} onClose={onClose} />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { showResult, usePresence } from "@/components/motion/motion";
 import { useDialog } from "./use-dialog";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
 import styles from "@/features/resources/catalogue-modal/CatalogueModal.module.css";
@@ -16,7 +17,8 @@ interface CatalogueModalProps {
 }
 
 export default function CatalogueModal(props: CatalogueModalProps) {
-  if (!props.isOpen) return null;
+  const present = usePresence(props.isOpen);
+  if (!present) return null;
   return (
     <CatalogueModalContent
       key={`${props.catalogueTitle || "catalogue"}:${props.downloadUrl || "request"}`}
@@ -47,8 +49,6 @@ function CatalogueModalContent({
   });
 
   const dialogRef = useDialog<HTMLElement>(isOpen, onClose);
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -89,7 +89,8 @@ function CatalogueModalContent({
 
   return (
     <div
-      className={styles.catalogModalBackdrop}
+      className={`modal-backdrop ${styles.catalogModalBackdrop}`}
+      inert={!isOpen}
       onClick={handleBackdropClick}
       role="presentation"
     >
@@ -141,7 +142,11 @@ function CatalogueModalContent({
           {!submitted ? (
             <form onSubmit={handleSubmit}>
               {submissionError && (
-                <p role="alert" style={{ color: "#b42318", padding: "12px 0" }}>
+                <p
+                  ref={showResult}
+                  role="alert"
+                  style={{ color: "#b42318", padding: "12px 0" }}
+                >
                   {submissionError}
                 </p>
               )}
@@ -247,8 +252,15 @@ function CatalogueModalContent({
               </div>
             </form>
           ) : (
-            <div className={styles.catalogSuccess}>
-              <div className={styles.catalogSuccessIcon} aria-hidden="true">
+            <div
+              ref={showResult}
+              className={styles.catalogSuccess}
+              role="status"
+            >
+              <div
+                className={`${styles.catalogSuccessIcon} success-tick`}
+                aria-hidden="true"
+              >
                 ✓
               </div>
               <h3>
@@ -274,7 +286,11 @@ function CatalogueModalContent({
                   Your reference: <strong>{receipt}</strong>
                 </p>
                 {downloadUrl && (
-                  <a className={styles.btnPrimary} href={downloadUrl} download>
+                  <a
+                    className={`${styles.btnPrimary} pressable`}
+                    href={downloadUrl}
+                    download
+                  >
                     Download Catalogue ↓
                   </a>
                 )}

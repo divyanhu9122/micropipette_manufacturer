@@ -73,13 +73,9 @@
 .productLink :global(.btn) {
   margin-top: auto;
   min-height: 44px;
-  transition: transform 140ms ease-out;
 }
 .productLink:is(:hover, :focus-visible) :global(.btn) {
   background: #edf5ff;
-}
-.productLink:active :global(.btn) {
-  transform: translateY(1px);
 }
 .section .card h3,
 .section .card h4 {

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { useNewItemMotion } from "@/components/motion/motion";
 import InnerPageHero from "@/components/layout/InnerPageHero";
 import InnerPageHeroVisual from "@/components/layout/InnerPageHeroVisual";
 import styles from "./Resources.module.css";
@@ -28,6 +29,7 @@ export default function ResourcesApp({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
+  const grid = useNewItemMotion<HTMLDivElement>();
   const {
     resource: activeModalResource,
     isOpen: isModalOpen,
@@ -171,7 +173,7 @@ export default function ResourcesApp({
 
           {/* Cards Grid */}
           {filteredResources.length > 0 ? (
-            <div className={styles.resourceGrid}>
+            <div className={styles.resourceGrid} ref={grid}>
               {filteredResources.map((item) => (
                 <a
                   key={item.id}

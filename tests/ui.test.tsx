@@ -27,6 +27,12 @@ import TermsApp from "@/features/legal/TermsApp";
 import { metaDescription } from "@/lib/seo/text";
 import { organizationJsonLd } from "@/lib/seo/organization-json-ld";
 import BrandIntro from "@/components/brand/BrandIntro";
+import OemFaq from "@/features/oem/OemFaq";
+import FaqPageApp from "@/features/faq/FaqPageApp";
+import { oemFaqs } from "@/features/oem/oem.data";
+import ProductGallery from "@/features/products/product-detail/ProductGallery";
+import CatalogueModal from "@/components/ui/CatalogueModal";
+import QuoteModal from "@/components/ui/QuoteModal";
 
 test("article cards link the title, summary and action together", () => {
   const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
@@ -552,4 +558,34 @@ test("the opening animation plays once a visit and never for staff or reduced mo
   assert.equal(run("/", { reduced: true }).state, undefined);
   assert.equal(run("/admin/products", {}).state, undefined);
   assert.equal(run("/staff/login", {}).state, undefined);
+});
+
+test("closed answers stay in the page for search engines, with one OEM answer open", () => {
+  const oem = renderToStaticMarkup(<OemFaq />);
+  assert.equal(oem.match(/data-open="true"/g)?.length, 1);
+  assert.equal(oem.match(/data-open="false"/g)?.length, oemFaqs.length - 1);
+
+  const faq = renderToStaticMarkup(<FaqPageApp />);
+  const questions = faq.match(/aria-expanded="false"/g)?.length;
+  assert.ok(questions);
+  assert.equal(faq.match(/data-open="false"/g)?.length, questions);
+  // A hidden attribute would remove the answer at once instead of closing it.
+  assert.doesNotMatch(faq, /role="region"[^>]*\shidden/);
+});
+
+test("a product page starts with one large photo, whatever the gallery holds", () => {
+  const html = renderToStaticMarkup(
+    <ProductGallery title="Example" images={["/a.webp", "/b.webp"]} />,
+  );
+  assert.equal(html.match(/alt="Example"/g)?.length, 1);
+  assert.equal(html.match(/<img[^>]*fetchPriority="high"/gi)?.length, 1);
+});
+
+test("popups add nothing to the page until they open", () => {
+  for (const Modal of [CatalogueModal, QuoteModal]) {
+    const render = (isOpen: boolean) =>
+      renderToStaticMarkup(<Modal isOpen={isOpen} onClose={() => {}} />);
+    assert.equal(render(false), "");
+    assert.match(render(true), /role="dialog"[^>]*aria-modal="true"/);
+  }
 });

@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import Collapse from "@/components/motion/Collapse";
+import { showResult, useNewItemMotion } from "@/components/motion/motion";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
 import Link from "next/link";
 import CatalogueImage from "@/components/products/CatalogueImage";
@@ -50,7 +52,8 @@ export default function UniversalQuoteApp({
 
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [preferredBrand, setPreferredBrand] = useState("");
-  const choices = useRef<HTMLDivElement>(null);
+  const choices = useNewItemMotion<HTMLDivElement>();
+  const quantities = useNewItemMotion<HTMLDivElement>();
   const [visibleCount, setVisibleCount] = useState(PRODUCT_BATCH);
   const [productSearch, setProductSearch] = useState("");
   const [selectedProducts, setSelectedProducts] = useState<
@@ -226,7 +229,7 @@ export default function UniversalQuoteApp({
                 </span>
               </button>
 
-              {summaryOpen && (
+              <Collapse open={summaryOpen}>
                 <div className={styles.uqSummaryContent}>
                   <p className={styles.uqSummaryIntro}>
                     Review your selections before sending your request.
@@ -331,14 +334,21 @@ export default function UniversalQuoteApp({
                     </p>
                   </div>
                 </div>
-              )}
+              </Collapse>
             </aside>
 
             {/* Form Panel */}
             <section className={styles.uqFormPanel}>
               {submitted ? (
-                <div className={styles.submittedCard}>
-                  <div className={styles.submittedIcon} aria-hidden="true">
+                <div
+                  ref={showResult}
+                  className={styles.submittedCard}
+                  role="status"
+                >
+                  <div
+                    className={`${styles.submittedIcon} success-tick`}
+                    aria-hidden="true"
+                  >
                     ✓
                   </div>
                   <h3>Quote Request Received</h3>
@@ -370,7 +380,7 @@ export default function UniversalQuoteApp({
                     </button>
                     <Link
                       href="/products"
-                      className={styles.btnPrimary}
+                      className={`${styles.btnPrimary} pressable`}
                       style={{
                         background: "var(--deep-navy-blue)",
                         borderColor: "var(--deep-navy-blue)",
@@ -384,6 +394,7 @@ export default function UniversalQuoteApp({
                 <form onSubmit={handleSubmit} className={styles.uqForm}>
                   {submissionError && (
                     <p
+                      ref={showResult}
                       role="alert"
                       style={{ color: "#b42318", padding: "12px 0" }}
                     >
@@ -626,7 +637,7 @@ export default function UniversalQuoteApp({
                             <span>Quantity</span>
                             <span>Action</span>
                           </div>
-                          <div className={styles.uqQtyList}>
+                          <div className={styles.uqQtyList} ref={quantities}>
                             {selectedProductList.length > 0 ? (
                               selectedProductList.map((p) => (
                                 <div key={p.id} className={styles.uqQtyRow}>
@@ -781,6 +792,7 @@ export default function UniversalQuoteApp({
                       className={styles.btnPrimary}
                       type="submit"
                       disabled={submitting}
+                      aria-busy={submitting}
                     >
                       {submitting ? "Submitting..." : "Submit Quote Request →"}
                     </button>

@@ -26,7 +26,10 @@ export default function OemHero({ onOpenInquiry }: OemHeroProps) {
           >
             Request OEM Proposal →
           </button>
-          <a href="#capabilities" className={styles.btnSecondary}>
+          <a
+            href="#capabilities"
+            className={`${styles.btnSecondary} pressable`}
+          >
             Explore OEM Capabilities ↓
           </a>
         </>
