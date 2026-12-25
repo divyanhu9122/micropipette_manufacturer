@@ -1,0 +1,158 @@
+.intro {
+  --drop-line: var(--corporate-blue, #0d418a);
+  --drop-ground: #ffffff;
+  --icon-height: min(44svh, 270px);
+  --words-width: min(54vw, 560px);
+  --gap: clamp(20px, 3vw, 44px);
+  /* From its place in the logo to the middle of the screen. */
+  --to-centre: translateX(calc((var(--words-width) + var(--gap)) / 2));
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  overflow: hidden;
+  background: var(--drop-ground);
+  cursor: pointer;
+}
+
+.intro[data-state="play"],
+.intro[data-state="skip"] {
+  display: flex;
+}
+
+.intro[data-state="play"] {
+  animation: lift 380ms 2950ms cubic-bezier(0.7, 0, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+.intro[data-state="skip"] {
+  animation: skip 180ms ease-out forwards;
+}
+
+/* Everything happens in the middle, then the hand glides aside for the name. */
+.icon {
+  flex: none;
+  animation: glide 560ms 1750ms cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+
+.art {
+  height: var(--icon-height);
+  width: auto;
+}
+
+.words {
+  flex: none;
+  width: var(--words-width);
+  height: auto;
+  overflow: visible;
+  fill: var(--drop-line);
+}
+
+.letterLine {
+  fill: none;
+  stroke: var(--drop-line);
+  stroke-width: 17;
+}
+
+.accent {
+  fill: var(--vermilion);
+}
+
+.name path {
+  animation: letterIn 380ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.maker {
+  animation: wipe 420ms 2200ms ease-out both;
+}
+
+.arrowLeft,
+.arrowRight {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: shoot 360ms 2330ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.arrowRight {
+  transform-origin: 0 50%;
+}
+
+.tagline {
+  font-family: var(--font-manrope), Arial, sans-serif;
+  font-size: 54px;
+  font-weight: 700;
+  animation: appear 300ms 2430ms ease-out both;
+}
+
+/* A narrow screen has no room beside the hand, so the name goes below it. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .intro {
+    --icon-height: min(32svh, 230px);
+    --words-width: min(80vw, 380px);
+    --gap: 28px;
+    --to-centre: translateY(
+      calc((var(--words-width) * 0.224 + var(--gap)) / 2)
+    );
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .intro {
+    display: none !important;
+  }
+}
+
+@keyframes glide {
+  from {
+    /* The drop sits left of the artwork's middle, so shift it to centre stage. */
+    transform: var(--to-centre) translateX(calc(var(--icon-height) * 0.11))
+      scale(1.75);
+  }
+}
+
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    transform: translate(-70px, 0);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(-5% 50%);
+  }
+  to {
+    clip-path: inset(-5% -2%);
+  }
+}
+
+@keyframes shoot {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lift {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+@keyframes skip {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

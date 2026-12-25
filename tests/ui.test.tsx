@@ -26,6 +26,7 @@ import PrivacyPolicyApp from "@/features/legal/PrivacyPolicyApp";
 import TermsApp from "@/features/legal/TermsApp";
 import { metaDescription } from "@/lib/seo/text";
 import { organizationJsonLd } from "@/lib/seo/organization-json-ld";
+import BrandIntro from "@/components/brand/BrandIntro";
 
 test("article cards link the title, summary and action together", () => {
   const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
@@ -506,4 +507,49 @@ test("company search data contains only approved details", () => {
   assert.match(data.logo, /^https:\/\/example\.com\/images\//);
   for (const key of ["telephone", "address", "sameAs", "description"])
     assert.equal(key in data, false, key);
+});
+
+test("the opening animation plays once a visit and never for staff or reduced motion", () => {
+  const html = renderToStaticMarkup(<BrandIntro />);
+  assert.match(html, /<div id="brand-intro"[^>]*aria-hidden="true"/);
+  // Hidden until its script starts it, so the page is never covered without one.
+  assert.doesNotMatch(html.split("<script>")[0], /data-state/);
+  const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1];
+  assert.ok(script);
+
+  const run = (
+    path: string,
+    options: { reduced?: boolean; seen?: boolean },
+  ) => {
+    const state: Record<string, string> = {};
+    const saved = new Map(options.seen ? [["brand-intro", "1"]] : []);
+    const screen = {
+      setAttribute: (name: string, value: string) => (state[name] = value),
+      addEventListener: () => {},
+    };
+    new Function(
+      "document",
+      "location",
+      "matchMedia",
+      "sessionStorage",
+      "addEventListener",
+      script,
+    )(
+      { getElementById: () => screen },
+      { pathname: path },
+      () => ({ matches: Boolean(options.reduced) }),
+      {
+        getItem: (key: string) => saved.get(key) ?? null,
+        setItem: (key: string, value: string) => saved.set(key, value),
+      },
+      () => {},
+    );
+    return { state: state["data-state"], saved: saved.has("brand-intro") };
+  };
+
+  assert.deepEqual(run("/", {}), { state: "play", saved: true });
+  assert.equal(run("/products", { seen: true }).state, undefined);
+  assert.equal(run("/", { reduced: true }).state, undefined);
+  assert.equal(run("/admin/products", {}).state, undefined);
+  assert.equal(run("/staff/login", {}).state, undefined);
 });

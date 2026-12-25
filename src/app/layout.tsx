@@ -2,6 +2,7 @@ import { getNavigation } from "@/lib/cms/public";
 import { getSiteIdentity } from "@/lib/cms/site-identity";
 import { getSiteOrigin } from "@/lib/config/site";
 import { SiteSettingsProvider } from "@/features/site/SiteSettings";
+import BrandIntro from "@/components/brand/BrandIntro";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Manrope } from "next/font/google";
@@ -84,6 +85,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <body>
+        <BrandIntro />
         <SiteSettingsProvider value={settings} navigation={navigation}>
           {children}
         </SiteSettingsProvider>
