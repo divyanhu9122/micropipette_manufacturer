@@ -893,6 +893,18 @@ a.card-surface .btn {
   right: 24px;
 }
 
+/* Below this width the side margin is too narrow to hold an arrow beside the text. */
+@media (max-width: 1400px) {
+  .hero-slider-nav {
+    top: auto;
+    bottom: 20px;
+    transform: none;
+  }
+  .hero-slider-nav:active {
+    transform: scale(0.95);
+  }
+}
+
 .hero-slider-dots {
   position: absolute;
   bottom: 22px;
@@ -2251,18 +2263,13 @@ footer a:hover {
     padding-top: 48px;
     padding-bottom: 96px;
   }
-  .hero-slider-nav {
-    top: auto;
-    bottom: 20px;
-    transform: none;
-  }
-  .hero-slider-nav:active {
-    transform: scale(0.95);
-  }
   .quality-bar {
     grid-template-columns: 1fr repeat(3, 1fr);
   }
+}
 
+/* The full menu needs about 1210px plus a scrollbar. Header.tsx uses the same width. */
+@media (max-width: 1240px) {
   .nav-shell {
     display: none;
   }

@@ -7,6 +7,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSiteSettings } from "@/features/site/SiteSettings";
 import UniversalSearchBar from "@/features/search/UniversalSearchBar";
 
+// Keep in step with the header's max-width: 1240px rule in globals.css.
+const DESKTOP_MENU = "(min-width: 1241px)";
+
 interface HeaderProps {
   onOpenQuote?: () => void;
 }
@@ -27,7 +30,7 @@ export default function Header({ onOpenQuote }: HeaderProps) {
   const mobileSearchTriggerRef = useRef<HTMLButtonElement>(null);
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
-    const trigger = window.matchMedia("(min-width: 1101px)").matches
+    const trigger = window.matchMedia(DESKTOP_MENU).matches
       ? searchTriggerRef.current
       : mobileSearchTriggerRef.current;
     trigger?.focus();
@@ -72,7 +75,7 @@ export default function Header({ onOpenQuote }: HeaderProps) {
 
   // Responsive listener for closing mobile menu on desktop resize
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1101px)");
+    const desktop = window.matchMedia(DESKTOP_MENU);
     const closeOnDesktop = () => {
       if (desktop.matches) {
         setMobileMenuOpen(false);
