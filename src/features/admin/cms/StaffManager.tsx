@@ -26,6 +26,7 @@ export default function StaffManager({
   const busy = pending !== null;
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
+  const [notice, setNotice] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     cmsRequest<{ items: Member[]; hasMore: boolean }>(
@@ -49,12 +50,21 @@ export default function StaffManager({
     setPending("create");
     setError("");
     setLink("");
+    setNotice("");
     try {
-      const result = await cmsRequest<{ onboardingUrl: string }>(
-        "/api/admin/staff",
-        { method: "POST", body: JSON.stringify({ email, role }) },
-      );
+      const result = await cmsRequest<{
+        onboardingUrl: string;
+        existingMember: boolean;
+        member: Member;
+      }>("/api/admin/staff", {
+        method: "POST",
+        body: JSON.stringify({ email, role }),
+      });
       setLink(result.onboardingUrl);
+      if (result.existingMember)
+        setNotice(
+          `${result.member.email || "This person"} is already on your staff. Their role is still ${result.member.role}. This link only sets a new password.`,
+        );
       setEmail("");
       setRevision((value) => value + 1);
     } catch (cause) {
@@ -140,8 +150,14 @@ export default function StaffManager({
         </button>
         <p className={css.help}>
           No email is sent. Share the one-time link privately with this staff
-          member. Existing accounts receive a password recovery link.
+          member. Someone already on your staff gets a link for a new password.
+          Their role does not change. Use the list below to change it.
         </p>
+        {notice && (
+          <p role="status" className={css.help}>
+            {notice}
+          </p>
+        )}
         {link && (
           <label>
             Private one-time link

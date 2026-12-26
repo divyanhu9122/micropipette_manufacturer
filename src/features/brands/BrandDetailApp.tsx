@@ -188,26 +188,30 @@ export default function BrandDetailApp({ brand }: BrandDetailAppProps) {
           </section>
 
           {/* Capabilities & Support Panel */}
-          <section className={styles.bdPanel} id="capabilities">
-            <div className={styles.bdSectionHead}>
-              <h2 className={styles.bdSectionTitle}>CAPABILITIES & SUPPORT</h2>
-            </div>
+          {brand.capabilities.length > 0 && (
+            <section className={styles.bdPanel} id="capabilities">
+              <div className={styles.bdSectionHead}>
+                <h2 className={styles.bdSectionTitle}>
+                  CAPABILITIES & SUPPORT
+                </h2>
+              </div>
 
-            <div className={styles.bdCapabilityGrid}>
-              {brand.capabilities.map((cap) => (
-                <Link
-                  key={cap.num}
-                  className={`card-surface ${styles.bdCapabilityCard}`}
-                  href="/contact"
-                  aria-label={`Contact us about ${cap.title}`}
-                >
-                  <span className={styles.bdCapabilityNum}>{cap.num}</span>
-                  <h3>{cap.title}</h3>
-                  <p>{cap.desc}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
+              <div className={styles.bdCapabilityGrid}>
+                {brand.capabilities.map((cap) => (
+                  <Link
+                    key={cap.num}
+                    className={`card-surface ${styles.bdCapabilityCard}`}
+                    href="/contact"
+                    aria-label={`Contact us about ${cap.title}`}
+                  >
+                    <span className={styles.bdCapabilityNum}>{cap.num}</span>
+                    <h3>{cap.title}</h3>
+                    <p>{cap.desc}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Catalogues & Resources Panel */}
           <section className={styles.bdPanel} id="resources">

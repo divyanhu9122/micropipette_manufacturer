@@ -25,6 +25,7 @@ import {
 import { GET as getEnquiries } from "@/app/api/admin/enquiries/route";
 import { PATCH as patchEnquiry } from "@/app/api/admin/enquiries/[id]/route";
 import { DELETE as discardMedia } from "@/app/api/admin/media/route";
+import { POST as postStaff } from "@/app/api/admin/staff/route";
 import { pendingMediaLocation } from "@/lib/cms/pending-media";
 import { parseBannerInput, parseSettingsInput } from "@/lib/validation/admin";
 import { GET as getSession } from "@/app/api/auth/session/route";
@@ -43,6 +44,7 @@ import { validateEnquiryPayload } from "@/lib/validation/enquiry";
 const userId = "11111111-1111-4111-8111-111111111111";
 const recordId = "22222222-2222-4222-8222-222222222222";
 const environmentNames = [
+  "NEXT_PUBLIC_SITE_URL",
   "VERCEL_ENV",
   "PREVIEW_CATALOGUE_URL",
   "PREVIEW_CATALOGUE_PUBLISHABLE_KEY",
@@ -516,6 +518,7 @@ test("enquiry validation preserves requirements and rejects malformed optional f
     validEnquiry.oemSpecifications,
   );
   for (const extra of [
+    { name: "x".repeat(101) },
     { company: "x".repeat(151) },
     { country: "x".repeat(81) },
     { email: "invalid" },
@@ -527,6 +530,16 @@ test("enquiry validation preserves requirements and rejects malformed optional f
       validateEnquiryPayload({ ...validEnquiry, ...extra }).isValid,
       false,
     );
+});
+
+test("the longest accepted customer name fits the database column", () => {
+  const check = (length: number) =>
+    validateEnquiryPayload({ ...validEnquiry, name: "x".repeat(length) });
+  assert.equal(check(100).isValid, true);
+  assert.equal(
+    check(101).errors?.name,
+    "Full name cannot exceed 100 characters.",
+  );
 });
 
 test("unconfigured enquiry submission returns unavailable, never a receipt", async () => {
@@ -1029,4 +1042,65 @@ test("the health check reports database availability without private details", a
 
   delete process.env.NEXT_PUBLIC_SUPABASE_URL;
   assert.equal((await getHealth()).status, 503);
+});
+
+test("a new password link keeps an existing staff member's role and status", async () => {
+  const person = {
+    user_id: recordId,
+    email: "sales@example.com",
+    role: "sales",
+    is_active: true,
+    created_at: "2026-12-01T00:00:00Z",
+  };
+  for (const { member, status } of [
+    { member: person, status: 201 },
+    { member: { ...person, is_active: false }, status: 409 },
+    { member: null, status: 201 },
+  ]) {
+    const calls = fakeSupabase();
+    const transport = globalThis.fetch;
+    let links = 0;
+    globalThis.fetch = async (input, init) => {
+      const url = new URL(new Request(input, init).url);
+      if (url.pathname === "/rest/v1/rpc/find_staff_auth_user")
+        return Response.json([{ user_id: recordId, email: person.email }]);
+      if (url.pathname === "/auth/v1/admin/generate_link") {
+        links += 1;
+        return Response.json({
+          id: recordId,
+          email: person.email,
+          hashed_token: "test-token",
+          verification_type: "recovery",
+        });
+      }
+      if (
+        url.pathname === "/rest/v1/staff_members" &&
+        url.searchParams.get("user_id") === `eq.${recordId}`
+      )
+        return Response.json(member ? [member] : []);
+      return transport(input, init);
+    };
+    process.env.NEXT_PUBLIC_SITE_URL = "https://site.example";
+    const response = await postStaff(
+      request(
+        "/api/admin/staff",
+        "POST",
+        { email: person.email, role: "editor" },
+        jwt(),
+      ),
+    );
+    assert.equal(response.status, status);
+    const result = await response.json();
+    const saves = calls.filter(
+      (call) => call.path === "/rest/v1/rpc/set_staff_member",
+    );
+    if (member?.is_active) {
+      assert.equal(result.existingMember, true);
+      assert.equal(result.member.role, "sales");
+      assert.match(result.onboardingUrl, /type=recovery/);
+    }
+    if (member) assert.equal(saves.length, 0);
+    else assert.equal(saves[0].body?.p_role, "editor");
+    assert.equal(links, member && !member.is_active ? 0 : 1);
+  }
 });
