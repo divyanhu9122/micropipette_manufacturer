@@ -1,6 +1,8 @@
 import BlogListingApp from "@/features/blog/BlogListingApp";
 import { BLOG_POSTS } from "@/features/blog/blog.data";
 import BrandListingApp from "@/features/brands/BrandListingApp";
+import BrandDetailApp from "@/features/brands/BrandDetailApp";
+import { brandDetail } from "@/lib/cms/presentation";
 import ResourcesApp from "@/features/resources/ResourcesApp";
 import ProductHeroSummary from "@/features/products/product-detail/ProductHeroSummary";
 import HeroSlider from "@/components/home/HeroSlider";
@@ -12,6 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import CatalogueImage from "@/components/products/CatalogueImage";
 import ProductListingApp from "@/features/products/product-listing/ProductListingApp";
 import UniversalQuoteApp from "@/features/products/universal-quote/UniversalQuoteApp";
+import ProductEnquiryApp from "@/features/products/product-enquiry/ProductEnquiryApp";
 import ProductEnquiryForm from "@/features/products/product-enquiry/ProductEnquiryForm";
 import { productCatalog } from "@/features/products/product-detail/product-detail.data";
 import ContactPageApp from "@/features/contact/ContactPageApp";
@@ -404,6 +407,45 @@ test("product quotes show the saved model and omit the label when it is missing"
     );
     assert.doesNotMatch(html, /SKU:/);
   }
+});
+
+test("a product quote page follows the selected product's own category", () => {
+  const html = renderToStaticMarkup(
+    <ProductEnquiryApp
+      product={{
+        ...Object.values(productCatalog)[0],
+        title: "PurFlo",
+        category: "Bottle Top Dispensers",
+        categoryFilter: "Bottle Top Dispensers",
+      }}
+    />,
+  );
+  assert.match(
+    html,
+    /href="\/products\?category=Bottle%20Top%20Dispensers">Bottle Top Dispensers</,
+  );
+  assert.doesNotMatch(html, /Variable Volume<|Which Micropipette|CMS-ready/);
+});
+
+test("a brand page hides the capabilities section when it has none", () => {
+  const brand = {
+    id: "b",
+    name: "DANWER",
+    slug: "danwer",
+    description: "Laboratory instruments.",
+    is_active: true,
+  } as unknown as Brand;
+  const detail = brandDetail(brand, [], []);
+  const render = (value: typeof detail) =>
+    renderToStaticMarkup(<BrandDetailApp brand={value} />);
+  assert.doesNotMatch(render(detail), /CAPABILITIES/);
+  assert.match(
+    render({
+      ...detail,
+      capabilities: [{ num: "01", title: "Calibration", desc: "Service" }],
+    }),
+    /CAPABILITIES[\s\S]*Calibration/,
+  );
 });
 
 test("staff menus only offer destinations for the signed-in role", () => {

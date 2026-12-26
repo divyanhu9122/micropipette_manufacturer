@@ -380,7 +380,6 @@ export default function ProductEnquiryForm({
           <div className={styles.rqTrust}>
             <span>✓ Product pre-selected</span>
             <span>✓ B2B enquiry workflow</span>
-            <span>✓ CMS-ready structure</span>
           </div>
           <button
             className={styles.btnPrimary}

@@ -5,6 +5,7 @@ import styles from "./ProductEnquiry.module.css";
 import ProductEnquirySidebar from "./ProductEnquirySidebar";
 import ProductEnquiryForm from "./ProductEnquiryForm";
 import ProductEnquiryHelp from "./ProductEnquiryHelp";
+import { categoryHref } from "../product-detail/category-href";
 import type { ProductDetailItem } from "../product-detail/product-detail.data";
 
 interface ProductEnquiryAppProps {
@@ -26,16 +27,14 @@ export default function ProductEnquiryApp({ product }: ProductEnquiryAppProps) {
             <span className={styles.chevron} aria-hidden="true">
               ›
             </span>
-            <Link href="/products/micropipettes">Micropipettes</Link>
-            <span className={styles.chevron} aria-hidden="true">
-              ›
-            </span>
-            <Link href="/products/micropipettes/variable-volume">
-              Variable Volume
-            </Link>
-            <span className={styles.chevron} aria-hidden="true">
-              ›
-            </span>
+            {product.category && (
+              <>
+                <Link href={categoryHref(product)}>{product.category}</Link>
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </>
+            )}
             <Link href={`/products/${product.slug}`}>
               {product.title}
             </Link>

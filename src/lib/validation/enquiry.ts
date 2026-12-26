@@ -49,7 +49,8 @@ export function validateEnquiryPayload(
       errors[field] = `${label} cannot exceed ${max} characters.`;
     return trimmed;
   };
-  const name = read("name", "Full name", 120, 2);
+  // The enquiries table stores names of up to 100 characters.
+  const name = read("name", "Full name", 100, 2);
   const email = read("email", "Email address", 254, 1).toLowerCase();
   if (email && !EMAIL_REGEX.test(email))
     errors.email = "Please provide a valid email address.";

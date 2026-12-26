@@ -17,7 +17,7 @@ export default function ProductEnquiryHelp() {
         >
           NEED HELP?
         </span>
-        <h2>Not Sure Which Micropipette to Select?</h2>
+        <h2>Not Sure Which Product to Select?</h2>
         <p>
           Use our universal quotation workflow for technical guidance, bulk institutional purchase, distributor requirements, or OEM / private-label discussions.
         </p>
