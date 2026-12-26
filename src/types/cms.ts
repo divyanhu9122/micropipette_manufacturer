@@ -14,6 +14,20 @@ export interface Brand {
   updated_at: string;
 }
 
+// ─── Home page banner ────────────────────────────────────────────────────────
+
+export interface Banner {
+  id: string;
+  title: string;
+  label: string | null;
+  description: string | null;
+  image_url: string | null;
+  button_text: string | null;
+  button_link: string | null;
+  second_button_text: string | null;
+  second_button_link: string | null;
+}
+
 // ─── Category ────────────────────────────────────────────────────────────────
 
 export interface Category {

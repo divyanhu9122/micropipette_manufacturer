@@ -124,6 +124,7 @@ const contracts = {
   blog_articles: "id,slug,title,is_published,published_at",
   resources: "id,title,type,file_url,is_public",
   pages: "id,title,slug,body,is_active",
+  banners: "id,title,image_url,sort_order,is_active",
   settings: "*",
   enquiries:
     "id,enquiry_id,name,email,phone,company,country,message,quantity,oem_specifications,internal_notes,product_slug,product_title,enquiry_type,status,ip_address,created_at",

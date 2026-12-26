@@ -46,7 +46,7 @@ npm run content:import-drafts
 
 Onboarding links are written to ignored .tmp/staff-onboarding.txt and never printed. Open the link while the application is running, choose a password and enroll an authenticator. Other staff are managed from /admin/staff. No shared/default password is created. Recovery links do not bypass MFA; factor recovery requires the trusted Supabase administrator.
 
-Publish verified brands/categories before their products, then upload real images/PDFs and publish the products/resources. Website settings expose public presentation fields only; provider credentials belong in environment settings. Managed pages can replace home, about, oem, applications and faq bodies, or appear at /pages/your-slug. Theme/layout changes remain code changes.
+Publish verified brands/categories before their products, then upload real images/PDFs and publish the products/resources. Website settings expose public presentation fields only; provider credentials belong in environment settings. Managed pages can replace home, about, oem, applications and faq bodies, or appear at /pages/your-slug. Home page banners are edited under Home page banners in the staff area; the four standard banners show when none are published. Theme/layout changes remain code changes.
 
 ## Verification
 

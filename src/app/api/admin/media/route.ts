@@ -59,6 +59,7 @@ export async function DELETE(request: NextRequest) {
           ["brands", "logo_url"],
           ["blog_articles", "cover_image"],
           ["pages", "image_url"],
+          ["banners", "image_url"],
           ["resources", "file_url"],
         ].map(([table, field]) =>
           client.from(table).select("id").eq(field, file.url).limit(1),

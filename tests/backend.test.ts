@@ -26,7 +26,7 @@ import { GET as getEnquiries } from "@/app/api/admin/enquiries/route";
 import { PATCH as patchEnquiry } from "@/app/api/admin/enquiries/[id]/route";
 import { DELETE as discardMedia } from "@/app/api/admin/media/route";
 import { pendingMediaLocation } from "@/lib/cms/pending-media";
-import { parseSettingsInput } from "@/lib/validation/admin";
+import { parseBannerInput, parseSettingsInput } from "@/lib/validation/admin";
 import { GET as getSession } from "@/app/api/auth/session/route";
 import { POST as postEnquiry } from "@/app/api/enquiries/route";
 import { submitEnquiry } from "@/features/enquiries/submit-enquiry";
@@ -111,7 +111,7 @@ interface FakeOptions {
   insertError?: boolean;
   noReceipt?: boolean;
   emptyProducts?: boolean;
-  mediaReference?: "products" | "settings";
+  mediaReference?: "products" | "banners" | "settings";
   mediaReferenceError?: boolean;
 }
 
@@ -201,8 +201,8 @@ function fakeSupabase(options: FakeOptions = {}) {
         { value: { logo: `/api/media/images/${userId}/${recordId}.png` } },
       ]);
     if (
-      url.pathname === "/rest/v1/products" &&
-      options.mediaReference === "products"
+      ["products", "banners"].includes(options.mediaReference ?? "") &&
+      url.pathname === "/rest/v1/" + options.mediaReference
     )
       return json([{ id: recordId }]);
     if (url.pathname.startsWith("/rest/v1/"))
@@ -721,7 +721,7 @@ test("unreferenced uploads can be removed through the restricted staff endpoint"
   );
   assert.deepEqual(deletion?.body, { prefixes: [`${userId}/${recordId}.png`] });
 });
-for (const mediaReference of ["products", "settings"] as const)
+for (const mediaReference of ["products", "banners", "settings"] as const)
   test(`cleanup preserves uploads referenced by ${mediaReference}`, async () => {
     const calls = fakeSupabase({ mediaReference });
     assert.equal(
@@ -778,6 +778,22 @@ test("contact settings validate email and support verified business hours", () =
     (error: unknown) =>
       error instanceof HttpError && Boolean(error.fieldErrors?.value),
   );
+});
+test("banner buttons need both text and a safe link", () => {
+  const banner = { title: "New range", button_text: null, button_link: null };
+  assert.equal(parseBannerInput(banner, true).title, "New range");
+  for (const [change, field] of [
+    [{ button_text: "See more" }, "button_link"],
+    [{ button_link: "/products" }, "button_text"],
+    [{ button_text: "Go", button_link: "javascript:alert(1)" }, "button_link"],
+    [{ button_text: "Go", button_link: "//evil.example" }, "button_link"],
+    [{ title: " " }, "title"],
+  ] as const)
+    assert.throws(
+      () => parseBannerInput({ ...banner, ...change }, true),
+      (error: unknown) =>
+        error instanceof HttpError && Boolean(error.fieldErrors?.[field]),
+    );
 });
 test("product validation identifies the field that needs correction", () => {
   assert.throws(

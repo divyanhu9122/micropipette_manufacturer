@@ -119,7 +119,7 @@ test("remote probes use HEAD with bounded requests and never follow redirects", 
     calls.push({ url: new URL(url), init });
     return new Response(null, { status: 200 });
   });
-  assert.equal(checks.length, 10);
+  assert.equal(checks.length, 11);
   assert.equal(
     checks.every((check) => check.status === "PASS"),
     true,

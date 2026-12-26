@@ -123,6 +123,36 @@ test("the initial banner loads only the visible slide image", () => {
   assert.equal(html.match(/aria-pressed="true"/g)?.length, 1);
 });
 
+test("published banners replace the standard ones and upload sizes stay sharp", () => {
+  const banner = {
+    id: "one",
+    title: "New dispenser range",
+    label: null,
+    description: null,
+    image_url: "/api/media/images/user/photo.png",
+    button_text: "Get a price",
+    button_link: "/request-quote",
+    second_button_text: "Details",
+    second_button_link: null,
+  };
+  const html = renderToStaticMarkup(
+    <HeroSlider banners={[banner]} onOpenQuote={() => {}} />,
+  );
+  assert.match(html, /<h1>New dispenser range<\/h1>/);
+  assert.match(html, /photo\.png\?width=1920 1920w/);
+  assert.match(html, /<button[^>]*>Get a price<\/button>/);
+  // One banner has nothing to slide to, and a button without a link is left out.
+  assert.doesNotMatch(
+    html,
+    /Next slide|Go to slide|Details|Global Micropipette/,
+  );
+  // Without the pop-up form, the same button opens the quote page.
+  assert.match(
+    renderToStaticMarkup(<HeroSlider banners={[banner]} />),
+    /<a[^>]*href="\/request-quote"[^>]*>Get a price/,
+  );
+});
+
 test("a featured product has one link containing the lazy image and title", () => {
   const html = renderToStaticMarkup(
     <CmsFeaturedProducts
@@ -392,6 +422,7 @@ test("staff menus only offer destinations for the signed-in role", () => {
     "/admin/categories",
     "/admin/blog",
     "/admin/pages",
+    "/admin/banners",
     "/admin/resources",
   ];
   assert.deepEqual(destinations("sales"), ["/", "/admin/enquiries"]);

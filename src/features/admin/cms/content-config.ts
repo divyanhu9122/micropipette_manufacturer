@@ -5,6 +5,7 @@ export type ContentEntity =
   | "blog"
   | "resources"
   | "pages"
+  | "banners"
   | "settings";
 export type ContentField = {
   key: string;
@@ -343,6 +344,60 @@ export const CONTENT_DEFINITIONS: Record<ContentEntity, ContentDefinition> = {
       },
       publication("is_active"),
       ...seo,
+    ],
+  },
+  banners: {
+    title: "Home page banners",
+    table: "banners",
+    nameField: "title",
+    publication: "is_active",
+    fields: [
+      { key: "title", label: "Main heading", required: true },
+      {
+        key: "label",
+        label: "Small text above the heading",
+        nullable: true,
+        hint: "For example NEW PRODUCT.",
+      },
+      {
+        key: "description",
+        label: "Short description",
+        type: "textarea",
+        nullable: true,
+        hint: "One or two sentences, up to 400 characters.",
+      },
+      {
+        key: "image_url",
+        label: "Banner photo",
+        upload: "images",
+        nullable: true,
+        hint: "Best size is 1920 × 1080 (wide). Keep the product on the right side, because the text covers the left side.",
+      },
+      {
+        key: "button_text",
+        label: "First button text",
+        nullable: true,
+        hint: "Leave the text and link empty for no button.",
+      },
+      {
+        key: "button_link",
+        label: "First button link",
+        nullable: true,
+        hint: "Use /request-quote to open the quote form, a page such as /products, or a full https:// address.",
+      },
+      {
+        key: "second_button_text",
+        label: "Second button text",
+        nullable: true,
+      },
+      {
+        key: "second_button_link",
+        label: "Second button link",
+        nullable: true,
+        hint: "For example /resources.",
+      },
+      { ...order, hint: "The lowest number shows first." },
+      publication("is_active"),
     ],
   },
   settings: {

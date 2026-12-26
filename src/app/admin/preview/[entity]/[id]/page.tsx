@@ -1,3 +1,4 @@
+import HeroSlider from "@/components/home/HeroSlider";
 import ArticleBody from "@/features/blog/ArticleBody";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -7,9 +8,17 @@ import {
   CONTENT_DEFINITIONS,
   isContentEntity,
 } from "@/features/admin/cms/content-config";
+import type { Banner } from "@/types/cms";
 import { parseRecordId } from "@/lib/validation/admin";
 import styles from "@/features/admin/Admin.module.css";
 import css from "@/features/admin/cms/Cms.module.css";
+
+function staffMediaUrl(url: string, bucket = "images") {
+  const prefix = `/api/media/${bucket}/`;
+  return url.startsWith(prefix)
+    ? `/api/admin/media?bucket=${bucket}&path=${encodeURIComponent(url.slice(prefix.length))}`
+    : url;
+}
 
 export const metadata = { title: "Private content preview" };
 
@@ -35,6 +44,35 @@ export default async function ContentPreview({
   if (error)
     throw new Error("The saved preview could not load. Please try again.");
   if (!data) notFound();
+  const notice = (
+    <>
+      <p className={css.notice}>
+        Private staff preview of the saved record.{" "}
+        {data[definition.publication]
+          ? "This record is published."
+          : "This draft is not visible to visitors."}{" "}
+        Save your editor to preview new changes.
+      </p>
+      <Link href={`/admin/${entity}`}>← Back to {definition.title}</Link>
+    </>
+  );
+  // A banner is shown the way visitors see it.
+  if (entity === "banners")
+    return (
+      <div className={styles.workspace}>
+        {notice}
+        <div style={{ marginTop: 16 }}>
+          <HeroSlider
+            banners={[
+              {
+                ...(data as Banner),
+                image_url: data.image_url && staffMediaUrl(data.image_url),
+              },
+            ]}
+          />
+        </div>
+      </div>
+    );
   const linkedNames = new Map<string, string>();
   await Promise.all(
     definition.fields
@@ -50,14 +88,7 @@ export default async function ContentPreview({
   );
   return (
     <div className={styles.workspace}>
-      <p className={css.notice}>
-        Private staff preview of the saved record.{" "}
-        {data[definition.publication]
-          ? "This record is published."
-          : "This draft is not visible to visitors."}{" "}
-        Save your editor to preview new changes.
-      </p>
-      <Link href={`/admin/${entity}`}>← Back to {definition.title}</Link>
+      {notice}
       <h1>{String(data[definition.nameField])}</h1>
       {definition.fields
         .filter(
@@ -85,10 +116,7 @@ export default async function ContentPreview({
                 <ArticleBody source={String(value)} preview />
               ) : field.upload ? (
                 values.map((url: string) => {
-                  const prefix = `/api/media/${field.upload}/`;
-                  const href = url.startsWith(prefix)
-                    ? `/api/admin/media?bucket=${field.upload}&path=${encodeURIComponent(url.slice(prefix.length))}`
-                    : url;
+                  const href = staffMediaUrl(url, field.upload);
                   return (
                     <div key={url}>
                       {field.upload === "images" && (

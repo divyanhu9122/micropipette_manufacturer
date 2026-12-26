@@ -108,6 +108,17 @@ const navigation = [
         ),
       },
       {
+        href: "/admin/banners",
+        label: "Home page banners",
+        id: "admin-nav-banners",
+        icon: (
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="11" rx="2" />
+            <path d="m6 16 4-5 3 3 2-2 4 4M8 20h.01M12 20h.01M16 20h.01" />
+          </svg>
+        ),
+      },
+      {
         href: "/admin/pages",
         label: "Website pages",
         id: "admin-nav-pages",

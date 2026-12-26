@@ -57,6 +57,7 @@ export default function ContentManager({
     blog: "article",
     resources: "document",
     pages: "page",
+    banners: "banner",
     settings: "setting",
   }[entity];
   const router = useRouter();
@@ -536,7 +537,7 @@ export default function ContentManager({
     ) : (
       <div
         key={field.key}
-        className={`${styles.formGroup} ${field.type === "checkbox" ? css.checkboxField : ""} ${field.type === "textarea" || field.type === "json" || field.type === "lines" ? css.wide : ""}`}
+        className={`${styles.formGroup} ${field.type === "checkbox" ? css.checkboxField : ""} ${field.type === "textarea" || field.type === "json" || field.type === "lines" || (entity === "banners" && field.upload) ? css.wide : ""}`}
       >
         {field.type !== "json" && (
           <label htmlFor={`field-${field.key}`} className={styles.formLabel}>
@@ -860,6 +861,13 @@ export default function ContentManager({
           Create <Link href="/admin/brands">brands</Link> and{" "}
           <Link href="/admin/categories">categories</Link> before adding
           products.
+        </p>
+      )}
+      {entity === "banners" && editing === undefined && (
+        <p className={css.help}>
+          Published banners slide at the top of the home page, lowest display
+          order first. If none are published, the website shows its four
+          standard banners.
         </p>
       )}
       {editing !== undefined ? (
