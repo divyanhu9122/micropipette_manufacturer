@@ -60,7 +60,12 @@ export async function generateMetadata(): Promise<Metadata> {
       settings.seo?.description ||
       settings.site?.description ||
       baseMetadata.description,
-    icons: { icon: settings.site?.favicon || "/favicon.ico" },
+    icons: settings.site?.favicon
+      ? { icon: settings.site.favicon }
+      : {
+          icon: { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+          apple: "/apple-touch-icon.png",
+        },
     openGraph: {
       siteName: name,
       type: "website",
