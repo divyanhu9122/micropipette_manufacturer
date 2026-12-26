@@ -282,6 +282,49 @@ export function parsePageInput(
   );
 }
 
+const link: Validator = (value) => {
+  try {
+    return url(typeof value === "string" ? value.trim() : value);
+  } catch {
+    return invalid(
+      "Start the link with / for a page on this website, or https:// for another website.",
+    );
+  }
+};
+
+export function parseBannerInput(
+  body: Record<string, unknown>,
+  creating = false,
+) {
+  const result = parseFields(
+    body,
+    {
+      title: text(160),
+      label: text(80, true),
+      description: text(400, true),
+      image_url: nullable(url),
+      button_text: text(40, true),
+      button_link: nullable(link),
+      second_button_text: text(40, true),
+      second_button_link: nullable(link),
+      sort_order: number(0, 1_000_000, true),
+      is_active: boolean,
+    },
+    creating ? ["title"] : [],
+  );
+  for (const name of ["button", "second_button"]) {
+    const [label, target] = [name + "_text", name + "_link"];
+    if (!Object.hasOwn(result, label) || !Object.hasOwn(result, target))
+      continue;
+    if (Boolean(result[label]) === Boolean(result[target])) continue;
+    const message = "A button needs both its text and its link.";
+    throw new HttpError(400, "INVALID_INPUT", message, {
+      [result[label] ? target : label]: message,
+    });
+  }
+  return result;
+}
+
 export function parseSettingsInput(
   body: Record<string, unknown>,
   creating = false,
@@ -345,6 +388,7 @@ export const contentParsers = {
   categories: parseCategoryInput,
   resources: parseResourceInput,
   pages: parsePageInput,
+  banners: parseBannerInput,
   settings: parseSettingsInput,
 };
 

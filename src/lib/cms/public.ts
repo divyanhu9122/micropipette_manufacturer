@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import { createPublicSupabaseClient } from "./client";
 import { getCatalogueConfig } from "@/lib/config/supabase";
 import type {
+  Banner,
   Brand,
   Category,
   Product,
@@ -53,10 +54,12 @@ async function publishedRows<T>(
   for (let start = 0; ; start += 500) {
     let query = client.from(table).select(selection).eq(flag, true);
     if (featured) query = query.eq("is_featured", true);
-    query = ["products", "brands", "categories"].includes(table)
+    query = ["products", "brands", "categories", "banners"].includes(table)
       ? query.order("sort_order")
       : query.order("created_at", { ascending: false });
     const { data, error } = await query.order("id").range(start, start + 499);
+    // Until the banner table is set up, the home page keeps its standard banners.
+    if (table === "banners" && error?.code === "PGRST205") return [];
     if (error) throw new Error("Public content is temporarily unavailable.");
     rows.push(...(data as unknown as T[]));
     if (data.length < 500) break;
@@ -128,6 +131,11 @@ export const getQuoteOptions = collection<
   "products",
   "is_active",
   "slug,title,model_number,images,categories(name),brands(name)",
+);
+export const getBanners = collection<Banner>(
+  "banners",
+  "is_active",
+  "id,title,label,description,image_url,button_text,button_link,second_button_text,second_button_link",
 );
 export const getBrands = collection<Brand>("brands", "is_active");
 export const getCategories = collection<Category>("categories", "is_active");

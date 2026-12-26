@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { defaultBanners } from "../src/components/home/default-banners.ts";
 
 const ids = {
   admin: "11111111-1111-4111-8111-111111111111",
@@ -493,6 +494,71 @@ test("publication validates the summary and published references without blockin
     await tx.exec(
       "update public.products set is_active=false where slug='draft-product'",
     );
+  });
+});
+test("banners start with the four current ones and follow the draft and publish rules", async () => {
+  const count = "select count(*)::int n from public.banners";
+  await actor("anon", async (tx) => {
+    const { rows } = await tx.query(
+      "select title,image_url from public.banners order by sort_order",
+    );
+    assert.deepEqual(
+      rows,
+      defaultBanners.map(({ title, image_url }) => ({ title, image_url })),
+    );
+  });
+  const path = `${ids.editor}/banner.png`;
+  await db.query(
+    "insert into storage.objects(bucket_id,name) values('images',$1)",
+    [path],
+  );
+  const visible = `select count(*)::int n from storage.objects where name='${path}'`;
+  await actor("editor", (tx) =>
+    tx.query("insert into public.banners(title,image_url) values('Draft',$1)", [
+      `/api/media/images/${path}`,
+    ]),
+  );
+  await actor("anon", async (tx) => {
+    assert.equal(await scalar(tx, count), 4);
+    assert.equal(await scalar(tx, visible), 0);
+  });
+  await denied(
+    "editor",
+    "insert into public.banners(title,is_active) values('Live',true)",
+  );
+  await denied(
+    "editor",
+    "update public.banners set is_active=true where title='Draft'",
+  );
+  await actor("editor", async (tx) => {
+    const { rows } = await tx.query(
+      "update public.banners set title='Changed' where is_active returning id",
+    );
+    assert.equal(rows.length, 0);
+  });
+  for (const role of ["anon", "sales", "outsider"])
+    await denied(role, "insert into public.banners(title) values('No')");
+  await actor("sales", async (tx) => assert.equal(await scalar(tx, count), 4));
+  await denied(
+    "admin",
+    "insert into public.banners(title) values('Weak session')",
+    "aal1",
+  );
+  for (const link of [
+    "javascript:alert(1)",
+    "//evil.example",
+    "/\\evil.example",
+  ])
+    await denied(
+      "admin",
+      `insert into public.banners(title,button_link) values('Bad','${link}')`,
+    );
+  await actor("admin", (tx) =>
+    tx.exec("update public.banners set is_active=true where title='Draft'"),
+  );
+  await actor("anon", async (tx) => {
+    assert.equal(await scalar(tx, count), 5);
+    assert.equal(await scalar(tx, visible), 1);
   });
 });
 test("dashboard totals require an MFA-verified administrator", async () => {

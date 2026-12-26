@@ -2,71 +2,35 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { bannerWidths } from "@/lib/cms/media";
+import type { Banner } from "@/types/cms";
+import { defaultBanners } from "./default-banners";
 
 interface HeroSliderProps {
+  banners?: Banner[];
   onOpenQuote?: () => void;
 }
 
-const heroWidths = [768, 1280, 1920];
-const heroImage = (name: string, width: number) =>
-  `/images/hero/${name}-${width}.webp`;
+const preparedImage = /^(\/images\/hero\/[a-z0-9-]+)-1920\.webp$/;
 
-const slides = [
-  {
-    id: 1,
-    image: "durax-banner",
-    eyebrow: "PRECISION ENGINEERED. GLOBALLY TRUSTED.",
-    isEyebrow: true,
-    title: "Global Micropipette Manufacturing & Laboratory Solutions",
-    description:
-      "Advanced micropipettes and lab instruments for distributors, laboratories, institutions and OEM partners worldwide.",
-    primaryCta: "Get Quote →",
-    primaryAction: "quote",
-    secondaryCta: "Catalogues & Documents →",
-    secondaryHref: "/resources",
-  },
-  {
-    id: 2,
-    image: "durax-banner",
-    eyebrow: "PRODUCT PORTFOLIO",
-    isEyebrow: false,
-    title: "One Portal for Micropipettes, Tips, Controllers and More",
-    description:
-      "Explore organized product categories, technical information and faster enquiry paths from one unified manufacturer platform.",
-    primaryCta: "Explore Products →",
-    primaryAction: "categories",
-    secondaryCta: "Catalogues & Documents →",
-    secondaryHref: "/resources",
-  },
-  {
-    id: 3,
-    image: "micropipette-range",
-    eyebrow: "OUR BRANDS",
-    isEyebrow: false,
-    title: "LABXE, SSCIENCES and DANWER Under One Strong B2B Structure",
-    description:
-      "Three focused brands connected through one global platform for product discovery, OEM enquiries and distributor partnerships.",
-    primaryCta: "Browse Brands →",
-    primaryAction: "brands",
-    secondaryCta: "Catalogues & Documents →",
-    secondaryHref: "/resources",
-  },
-  {
-    id: 4,
-    image: "purflo-dispenser",
-    eyebrow: "OEM / PRIVATE LABEL",
-    isEyebrow: false,
-    title: "Build Your Own Micropipette Brand With Custom Printing",
-    description:
-      "Custom company-name printing, logo branding, private-label packaging and structured OEM support for global buyers.",
-    primaryCta: "OEM Inquiries →",
-    primaryAction: "quote",
-    secondaryCta: "Catalogues & Documents →",
-    secondaryHref: "/resources",
-  },
-];
+function imageSizes(src: string) {
+  // The original pictures are ready-made files; uploads are resized on request.
+  const prepared = src.match(preparedImage)?.[1];
+  if (prepared)
+    return [768, 1280, 1920]
+      .map((width) => `${prepared}-${width}.webp ${width}w`)
+      .join(", ");
+  if (src.startsWith("/api/media/images/") && !src.includes("?"))
+    return bannerWidths
+      .map((width) => `${src}?width=${width} ${width}w`)
+      .join(", ");
+}
 
-export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
+export default function HeroSlider({
+  banners = [],
+  onOpenQuote,
+}: HeroSliderProps) {
+  const slides = banners.length ? banners : defaultBanners;
   const [current, setCurrent] = useState(0);
   // Which side the last change came from; empty until the visitor moves.
   const [from, setFrom] = useState<"next" | "previous">();
@@ -100,16 +64,12 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
               aria-hidden={!isActive}
               inert={!isActive}
             >
-              {(isActive || prepared) && (
-                // eslint-disable-next-line @next/next/no-img-element -- Prepared sizes are served as files, with no resizing step on a first visit.
+              {slide.image_url && (isActive || prepared) && (
+                // eslint-disable-next-line @next/next/no-img-element -- Prepared files and the public media route already provide each size.
                 <img
                   className="hero-slide-image"
-                  src={heroImage(slide.image, 1920)}
-                  srcSet={heroWidths
-                    .map(
-                      (width) => `${heroImage(slide.image, width)} ${width}w`,
-                    )
-                    .join(", ")}
+                  src={slide.image_url}
+                  srcSet={imageSizes(slide.image_url)}
                   sizes="100vw"
                   alt=""
                   loading="eager"
@@ -119,40 +79,38 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
               <div className="hero-image-overlay" aria-hidden="true" />
               <div className="wrap hero-image-content">
                 <div className="hero-image-copy">
-                  {slide.isEyebrow ? (
-                    <div className="eyebrow hero-eyebrow">{slide.eyebrow}</div>
-                  ) : (
-                    <span className="slide-label">{slide.eyebrow}</span>
-                  )}
-                  <Heading>{slide.title}</Heading>
-                  <p>{slide.description}</p>
-                  <div className="hero-actions">
-                    {slide.primaryAction === "quote" ? (
-                      <button
-                        type="button"
-                        className="btn primary"
-                        onClick={onOpenQuote}
-                      >
-                        {slide.primaryCta}
-                      </button>
+                  {slide.label &&
+                    (index === 0 ? (
+                      <div className="eyebrow hero-eyebrow">{slide.label}</div>
                     ) : (
+                      <span className="slide-label">{slide.label}</span>
+                    ))}
+                  <Heading>{slide.title}</Heading>
+                  {slide.description && <p>{slide.description}</p>}
+                  <div className="hero-actions">
+                    {slide.button_text &&
+                      slide.button_link &&
+                      (slide.button_link === "/request-quote" && onOpenQuote ? (
+                        <button
+                          type="button"
+                          className="btn primary"
+                          onClick={onOpenQuote}
+                        >
+                          {slide.button_text}
+                        </button>
+                      ) : (
+                        <Link className="btn primary" href={slide.button_link}>
+                          {slide.button_text}
+                        </Link>
+                      ))}
+                    {slide.second_button_text && slide.second_button_link && (
                       <Link
-                        className="btn primary"
-                        href={
-                          slide.primaryAction === "categories"
-                            ? "/products"
-                            : "/brands"
-                        }
+                        className="btn hero-catalog"
+                        href={slide.second_button_link}
                       >
-                        {slide.primaryCta}
+                        {slide.second_button_text}
                       </Link>
                     )}
-                    <Link
-                      className="btn hero-catalog"
-                      href={slide.secondaryHref}
-                    >
-                      {slide.secondaryCta}
-                    </Link>
                   </div>
                 </div>
               </div>
@@ -160,45 +118,51 @@ export default function HeroSlider({ onOpenQuote }: HeroSliderProps) {
           );
         })}
 
-        <button
-          className="hero-slider-nav hero-prev"
-          type="button"
-          onPointerEnter={prepare}
-          onFocus={prepare}
-          onClick={() =>
-            show((current + slides.length - 1) % slides.length, "previous")
-          }
-          aria-label="Previous slide"
-        >
-          ‹
-        </button>
-        <button
-          className="hero-slider-nav hero-next"
-          type="button"
-          onPointerEnter={prepare}
-          onFocus={prepare}
-          onClick={() => show((current + 1) % slides.length, "next")}
-          aria-label="Next slide"
-        >
-          ›
-        </button>
-
-        <div
-          className="hero-slider-dots"
-          onPointerEnter={prepare}
-          onFocus={prepare}
-        >
-          {slides.map((slide, index) => (
+        {slides.length > 1 && (
+          <>
+            {" "}
             <button
-              key={slide.id}
-              className={`hero-dot ${index === current ? "active" : ""}`}
+              className="hero-slider-nav hero-prev"
               type="button"
-              aria-pressed={index === current}
-              onClick={() => show(index, index > current ? "next" : "previous")}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
-        </div>
+              onPointerEnter={prepare}
+              onFocus={prepare}
+              onClick={() =>
+                show((current + slides.length - 1) % slides.length, "previous")
+              }
+              aria-label="Previous slide"
+            >
+              ‹
+            </button>
+            <button
+              className="hero-slider-nav hero-next"
+              type="button"
+              onPointerEnter={prepare}
+              onFocus={prepare}
+              onClick={() => show((current + 1) % slides.length, "next")}
+              aria-label="Next slide"
+            >
+              ›
+            </button>
+            <div
+              className="hero-slider-dots"
+              onPointerEnter={prepare}
+              onFocus={prepare}
+            >
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  className={`hero-dot ${index === current ? "active" : ""}`}
+                  type="button"
+                  aria-pressed={index === current}
+                  onClick={() =>
+                    show(index, index > current ? "next" : "previous")
+                  }
+                  aria-label={`Go to slide ${index + 1}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

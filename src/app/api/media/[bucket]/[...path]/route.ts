@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { requireCatalogueConfig } from "@/lib/cms/client";
-import { catalogueWidths, mediaLocation } from "@/lib/cms/media";
+import { mediaWidths, mediaLocation } from "@/lib/cms/media";
 import { publicImage } from "@/lib/cms/public-images";
 import { HttpError } from "@/lib/http/errors";
 import { errorResponse } from "@/lib/http/responses";
@@ -41,7 +41,7 @@ export async function GET(
     const values = await params;
     const location = mediaLocation(values.bucket, values.path);
     const { search, searchParams } = request.nextUrl;
-    const width = catalogueWidths.find((size) => search === "?width=" + size);
+    const width = mediaWidths.find((size) => search === "?width=" + size);
     // The CDN caches each full URL separately. Accept one spelling per image
     // size so unused parameters cannot force repeated downloads and resizing.
     if (

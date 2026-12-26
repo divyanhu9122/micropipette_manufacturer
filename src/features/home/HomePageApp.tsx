@@ -13,14 +13,16 @@ import OemSection from "@/components/home/OemSection";
 import ApplicationsSection from "@/components/home/ApplicationsSection";
 import PartnerCtaBlock from "@/components/home/PartnerCtaBlock";
 import QuoteModal from "@/components/ui/QuoteModal";
-import type { Category, Brand } from "@/types/cms";
+import type { Banner, Category, Brand } from "@/types/cms";
 import type { ProductListItem } from "@/features/products/product-listing/product-listing.data";
 
 export default function HomePageApp({
+  banners = [],
   categories = [],
   brands = [],
   products = [],
 }: {
+  banners?: Banner[];
   categories?: Category[];
   brands?: Brand[];
   products?: ProductListItem[];
@@ -37,7 +39,7 @@ export default function HomePageApp({
     <main>
       <Header onOpenQuote={() => handleOpenQuote()} />
 
-      <HeroSlider onOpenQuote={() => handleOpenQuote()} />
+      <HeroSlider banners={banners} onOpenQuote={() => handleOpenQuote()} />
 
       <CmsCategories categories={categories} />
 

@@ -24,6 +24,7 @@ export default function AdminShell({
     blog: "Articles",
     resources: "Documents",
     pages: "Website pages",
+    banners: "Home page banners",
     settings: "Settings",
     staff: "Staff access",
     enquiries: "Enquiries",

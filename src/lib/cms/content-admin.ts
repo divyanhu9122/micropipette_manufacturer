@@ -92,7 +92,10 @@ export async function contentRequest(
           let query = client
             .from(definition.table)
             .select(fields, { count: "exact" })
-            .order("created_at", { ascending: false })
+            // Banners are listed in the order visitors see them.
+            .order(entity === "banners" ? "sort_order" : "created_at", {
+              ascending: entity === "banners",
+            })
             .order("id");
           if (search)
             query = query.ilike(

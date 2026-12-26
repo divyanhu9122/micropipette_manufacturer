@@ -1,4 +1,5 @@
 import {
+  getBanners,
   getFeaturedCatalogue,
   getCategories,
   getBrands,
@@ -37,7 +38,8 @@ export default async function Home() {
         <ManagedPage page={managed} />
       </>
     );
-  const [categories, brands, products] = await Promise.all([
+  const [banners, categories, brands, products] = await Promise.all([
+    getBanners(),
     getCategories(),
     getBrands(),
     getFeaturedCatalogue(),
@@ -46,6 +48,7 @@ export default async function Home() {
     <>
       {organization}
       <HomePageApp
+        banners={banners}
         categories={categories}
         brands={brands}
         products={products.map((p) => productListItem(p, categories))}

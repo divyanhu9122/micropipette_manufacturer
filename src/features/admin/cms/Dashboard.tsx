@@ -37,6 +37,7 @@ export default async function Dashboard() {
     blog_articles: { path: "blog", name: "title" },
     resources: { path: "resources", name: "title" },
     pages: { path: "pages", name: "title" },
+    banners: { path: "banners", name: "title" },
     settings: { path: "settings", name: "key" },
     enquiries: { path: "enquiries", name: "enquiry_id" },
   };
