@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/cms/browser";
+import { qrCodeSource } from "./authenticator";
 import styles from "./StaffSignIn.module.css";
 
 export default function StaffSignInApp({
@@ -213,7 +214,7 @@ export default function StaffSignInApp({
             {qrCode && (
               <>
                 <Image
-                  src={`data:image/svg+xml;utf8,${encodeURIComponent(qrCode)}`}
+                  src={qrCodeSource(qrCode)}
                   alt="Scan this code with your authenticator app"
                   width={220}
                   height={220}

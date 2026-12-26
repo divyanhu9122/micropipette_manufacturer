@@ -33,6 +33,30 @@ import { oemFaqs } from "@/features/oem/oem.data";
 import ProductGallery from "@/features/products/product-detail/ProductGallery";
 import CatalogueModal from "@/components/ui/CatalogueModal";
 import QuoteModal from "@/components/ui/QuoteModal";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import SetPassword from "@/features/auth/SetPassword";
+import { qrCodeSource } from "@/features/auth/authenticator";
+
+test("the authenticator QR code is one escaped SVG image, with or without the library prefix", () => {
+  const svg =
+    '<?xml version="1.0"?>\n<svg width="9" height="9"><rect style="fill:#000"/></svg>';
+  const source = qrCodeSource("data:image/svg+xml;utf-8," + svg);
+  assert.equal(source, qrCodeSource(svg));
+  assert.equal(source.split("data:").length, 2);
+  assert.doesNotMatch(source, /[#<>\s]/);
+  assert.equal(decodeURIComponent(source.slice(source.indexOf(",") + 1)), svg);
+});
+
+test("a password reset asks for a code only when an authenticator is connected", () => {
+  const render = (factorId?: string) =>
+    renderToStaticMarkup(
+      <AppRouterContext.Provider value={{} as never}>
+        <SetPassword factorId={factorId} />
+      </AppRouterContext.Provider>,
+    );
+  assert.match(render("factor"), /Six-digit code/);
+  assert.doesNotMatch(render(), /Six-digit code/);
+});
 
 test("article cards link the title, summary and action together", () => {
   const post = { ...BLOG_POSTS[0], featured: false, slug: "example" };
